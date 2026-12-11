@@ -5,7 +5,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
@@ -40,12 +40,12 @@ jobs:
       - name: Changelog has a section for the release
         run: |
           version="${GITHUB_REF_NAME#v}"
-          if ! grep -q "^## ${version} " CHANGELOG.md; then
+          if ! grep -Fq "## ${version} " CHANGELOG.md; then
             echo "::error::CHANGELOG.md has no '## ${version}' section"
             exit 1
           fi
-          if grep -q '^## Unreleased' CHANGELOG.md; then
-            echo "::error::CHANGELOG.md still contains an 'Unreleased' section"
+          if grep -Eq '^## .* - Unreleased$' CHANGELOG.md; then
+            echo "::error::CHANGELOG.md still marks a release section as Unreleased"
             exit 1
           fi
       - name: Build, test, check API compatibility and publish locally
@@ -53,10 +53,11 @@ jobs:
       - name: JitPack builds the release
         run: |
           url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/build.log"
-          # JitPack logs BUILD SUCCESSFUL before it lists the uploaded files, so poll until every module is listed.
+          # JitPack logs BUILD SUCCESSFUL before it lists the uploaded files, so poll for every jar and the BOM POM.
           modules=0
+          bom=0
           for attempt in $(seq 1 40); do
-            log="$(curl -fsS --max-time 600 "$url" || true)"
+            log="$(curl -fsS --max-time 30 "$url" || true)"
             if echo "$log" | grep -q 'BUILD FAILED'; then
               echo "$log" | tail -50
               echo "::error::JitPack build failed"
@@ -64,10 +65,35 @@ jobs:
             fi
             if echo "$log" | grep -q 'BUILD SUCCESSFUL'; then
               modules="$(echo "$log" | grep -oE 'qavlen-[a-z-]+-'"${GITHUB_REF_NAME}"'\.jar' | sort -u | wc -l)"
-              echo "JitPack lists ${modules} modules"
-              [ "$modules" -ge 16 ] && exit 0
+              bom="$(echo "$log" | grep -oE 'qavlen-bom-'"${GITHUB_REF_NAME}"'\.pom' | sort -u | wc -l)"
+              echo "JitPack lists ${modules} JAR modules and ${bom} BOM publications"
+              [ "$modules" -ge 19 ] && [ "$bom" -ge 1 ] && exit 0
             fi
             sleep 20
           done
-          echo "::error::JitPack listed only ${modules} of 16 modules"
+          echo "::error::JitPack listed ${modules} of 19 JAR modules and ${bom} of 1 BOM POM"
           exit 1
+      - name: Publish the public Gradle plugin
+        env:
+          GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+        run: ./gradlew :gradle-plugin:publishPlugins --no-configuration-cache
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v version="$version" '
+            index($0, "## " version " ") == 1 { emit = 1; next }
+            emit && /^## / { exit }
+            emit { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "::error::Could not extract release notes for ${version}"
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "GitHub release ${GITHUB_REF_NAME} already exists; leaving it unchanged."
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Qavlen ${version}" --notes-file release-notes.md
+          fi

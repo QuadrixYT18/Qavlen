@@ -30,13 +30,19 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
+      - name: Refresh Kotlin API dumps
+        run: ./gradlew updateKotlinAbi --no-configuration-cache
       - name: Build, test and analyse
         run: ./gradlew build --no-configuration-cache
       - name: Validate publications
         run: ./gradlew publishToMavenLocal -x test --no-configuration-cache
+      - name: Ensure Kotlin API dumps are committed
+        run: git diff --exit-code -- ':(glob)**/api/*.api'
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v5
         with:
           name: test-reports
-          path: '**/build/reports/tests/'
+          path: |
+            **/build/reports/tests/
+            **/api/*.api
