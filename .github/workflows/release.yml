@@ -73,7 +73,31 @@ jobs:
           done
           echo "::error::JitPack listed ${modules} of 19 JAR modules and ${bom} of 1 BOM POM"
           exit 1
+      - name: Check whether this plugin marker version is already published
+        id: portal-version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          metadata="https://plugins.gradle.org/m2/io/github/quadrixyt18/qavlen/io.github.quadrixyt18.qavlen.gradle.plugin/maven-metadata.xml"
+          status="$(curl -L -sS --max-time 30 -o marker-metadata.xml -w '%{http_code}' "$metadata")"
+          case "$status" in
+            200)
+              if grep -Fq "<version>${version}</version>" marker-metadata.xml; then
+                echo "already-published=true" >> "$GITHUB_OUTPUT"
+                echo "Plugin marker ${version} already exists; publication will be skipped."
+              else
+                echo "already-published=false" >> "$GITHUB_OUTPUT"
+              fi
+              ;;
+            404)
+              echo "already-published=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::Could not check Plugin Portal metadata (HTTP ${status})"
+              exit 1
+              ;;
+          esac
       - name: Publish the public Gradle plugin
+        if: steps.portal-version.outputs.already-published != 'true'
         env:
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
