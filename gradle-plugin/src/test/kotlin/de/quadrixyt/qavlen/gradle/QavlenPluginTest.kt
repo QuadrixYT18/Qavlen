@@ -11,12 +11,18 @@ class QavlenPluginTest {
     @TempDir
     lateinit var projectDir: Path
 
+    private val qavlenVersion: String
+        get() = System.getProperty("qavlen.test.version")
+
+    private val testRepositoryUrl: String
+        get() = File(System.getProperty("qavlen.test.repository")).toURI().toString()
+
     private fun writeSettings(projectName: String) {
         File(projectDir.toFile(), "settings.gradle.kts").writeText(
             """
             dependencyResolutionManagement {
                 repositories {
-                    mavenLocal()
+                    maven { url = uri("$testRepositoryUrl") }
                     mavenCentral()
                     maven("https://repo.papermc.io/repository/maven-public/")
                 }
@@ -38,7 +44,7 @@ class QavlenPluginTest {
             }
 
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 platform("minestom")
                 modules { game() }
             }
@@ -68,7 +74,7 @@ class QavlenPluginTest {
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             java { toolchain.languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(21)) }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 developmentJavaVersion.set(25)
                 modules { core() }
             }
@@ -97,7 +103,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { game() }
                 platform("paper")
             }
@@ -110,8 +116,9 @@ class QavlenPluginTest {
             .withArguments("qavlenCheck", "qavlenDependencies")
             .build()
 
-        assertTrue(result.output.contains("qavlen-game-api"), result.output)
-        assertTrue(result.output.contains("qavlen-game-paper"), result.output)
+        assertTrue(result.output.contains("Qavlen module: game-api"), result.output)
+        assertTrue(result.output.contains("Qavlen module: game-paper"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: implementation:game-api"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: implementation:game-paper"), result.output)
     }
 
@@ -122,7 +129,7 @@ class QavlenPluginTest {
             """
             plugins { id("java-library"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { module("game-api", "api") }
                 platform("paper")
             }
@@ -147,7 +154,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { api("core") }
             }
             """.trimIndent(),
@@ -169,7 +176,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 platform("paper")
                 platform("velocity")
                 modules { core() }
@@ -193,7 +200,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { runtimeOnly("config") }
             }
             """.trimIndent(),
@@ -216,7 +223,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { core() }
                 shadow { relocate("not a package", "example.libs.qavlen") }
             }
@@ -243,7 +250,7 @@ class QavlenPluginTest {
             }
 
             qavlen {
-                version.set('0.5.5')
+                version.set('$qavlenVersion')
                 platform 'paper'
                 modules {
                     config()
@@ -272,7 +279,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 processors { commandsJavac() }
             }
             """.trimIndent(),
@@ -295,7 +302,7 @@ class QavlenPluginTest {
             """
             plugins { id 'java'; id 'de.quadrixyt.qavlen' }
             qavlen {
-                version.set('0.5.5')
+                version.set('$qavlenVersion')
                 processors { commandsKsp() }
             }
             """.trimIndent(),
@@ -318,7 +325,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 modules { commands() }
                 processors { commandsKsp() }
             }
@@ -341,7 +348,7 @@ class QavlenPluginTest {
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             qavlen {
-                version.set("0.5.5-SNAPSHOT")
+                version.set("$qavlenVersion")
                 projectVersion.set("1.0.0")
                 platform("paper")
                 developmentJavaVersion.set(21)
@@ -382,7 +389,7 @@ class QavlenPluginTest {
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             version = "1.2.3"
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 platform("paper")
                 modules { core() }
                 paper {
@@ -427,7 +434,7 @@ class QavlenPluginTest {
             plugins { id("java"); id("de.quadrixyt.qavlen") }
             version = "2.0.0"
             qavlen {
-                version.set("0.5.5")
+                version.set("$qavlenVersion")
                 platform("velocity")
                 modules { core() }
                 velocity {
