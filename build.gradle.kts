@@ -22,12 +22,12 @@ val gradlePluginTestPublicationProjects = setOf(
 subprojects {
     if (path in gradlePluginTestPublicationProjects) {
         plugins.withId("maven-publish") {
-            val publishing = extensions.getByType(org.gradle.api.publish.PublishingExtension::class.java)
-            val repository = publishing.repositories.create(
-                "testKit",
-                org.gradle.api.artifacts.repositories.MavenArtifactRepository::class.java,
-            )
-            repository.url = gradlePluginTestRepository.get().asFile.toURI()
+            extensions.configure<org.gradle.api.publish.PublishingExtension> {
+                repositories.maven {
+                    name = "testKit"
+                    url = gradlePluginTestRepository.get().asFile.toURI()
+                }
+            }
         }
     }
 }
