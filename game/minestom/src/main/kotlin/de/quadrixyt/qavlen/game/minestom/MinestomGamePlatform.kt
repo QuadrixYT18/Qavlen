@@ -383,12 +383,12 @@ private class MinestomWorlds : GameWorldAccess {
             requireWorldName(name)
             requireWorldName(template)
             removeWorld(name).thenCompose { removed ->
-            if (removed) {
-                cloneWorld(template, name)
-            } else {
-                CompletableFuture.failedFuture(IllegalStateException("World $name could not be removed for reset"))
+                if (removed) {
+                    cloneWorld(template, name)
+                } else {
+                    CompletableFuture.failedFuture(IllegalStateException("World $name could not be removed for reset"))
+                }
             }
-        }
         }
 
     private fun requireWorldName(name: String) {

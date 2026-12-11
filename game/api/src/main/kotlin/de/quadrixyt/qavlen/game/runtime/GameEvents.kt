@@ -63,6 +63,7 @@ public object GameEventJava {
     }
 
     @JvmStatic public fun teamId(event: GameEvent): String? = (event as? GameEvent.TeamChanged)?.team?.value
+
     @JvmStatic public fun gameId(event: GameEvent): String? = when (event) {
         is GameEvent.MatchStarted -> event.gameId
         is GameEvent.MatchReset -> event.gameId

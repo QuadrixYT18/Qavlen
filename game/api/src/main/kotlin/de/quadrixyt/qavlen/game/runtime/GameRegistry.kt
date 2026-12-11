@@ -76,9 +76,14 @@ public class GameRegistry(private val factory: GameFactory) : AutoCloseable {
 /** Java-friendly access to registry operations that use Kotlin inline game identifiers. */
 public object GameRegistryJava {
     @JvmStatic public fun register(registry: GameRegistry, definition: GameDefinition): Boolean = registry.register(definition)
+
     @JvmStatic public fun unregister(registry: GameRegistry, gameId: String): Boolean = registry.unregister(GameId(gameId))
+
     @JvmStatic public fun definition(registry: GameRegistry, gameId: String): GameDefinition? = registry.definition(GameId(gameId))
+
     @JvmStatic public fun createMatch(registry: GameRegistry, gameId: String): GameMatch = registry.createMatch(GameId(gameId))
+
     @JvmStatic public fun tryCreateMatch(registry: GameRegistry, gameId: String): GameMatch? = registry.tryCreateMatch(GameId(gameId))
+
     @JvmStatic public fun matches(registry: GameRegistry, gameId: String): Collection<GameMatch> = registry.matches(GameId(gameId))
 }

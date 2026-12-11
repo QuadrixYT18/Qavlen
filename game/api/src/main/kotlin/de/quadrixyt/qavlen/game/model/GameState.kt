@@ -136,7 +136,8 @@ public data class GameResult(
 
 /** Java-friendly constructor and accessors for results whose game and team IDs are inline Kotlin values. */
 public object GameResultJava {
-    @JvmStatic @JvmOverloads public fun create(
+    @JvmStatic @JvmOverloads
+    public fun create(
         gameId: String,
         winnerIds: Collection<String>,
         winningTeamId: String? = null,
@@ -151,7 +152,9 @@ public object GameResultJava {
     )
 
     @JvmStatic public fun gameId(result: GameResult): String = result.gameId.value
+
     @JvmStatic public fun winnerIds(result: GameResult): Set<String> = result.winners.mapTo(linkedSetOf(), GamePlayerId::value)
+
     @JvmStatic public fun winningTeamId(result: GameResult): String? = result.winningTeam?.value
 }
 

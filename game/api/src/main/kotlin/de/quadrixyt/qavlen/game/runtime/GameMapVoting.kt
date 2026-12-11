@@ -42,8 +42,11 @@ public class GameMapVoting(maps: Collection<GameMap>) {
 public object GameMapVotingJava {
     @JvmStatic public fun vote(voting: GameMapVoting, playerId: String, mapId: String): Boolean =
         voting.vote(GamePlayerId(playerId), mapId)
+
     @JvmStatic public fun removeVote(voting: GameMapVoting, playerId: String): Boolean =
         voting.removeVote(GamePlayerId(playerId))
+
     @JvmStatic public fun results(voting: GameMapVoting): Map<GameMap, Int> = voting.results()
+
     @JvmStatic public fun select(voting: GameMapVoting): GameMap = voting.select()
 }

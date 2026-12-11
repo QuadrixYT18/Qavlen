@@ -9,6 +9,7 @@ public interface GameArena {
     public val definition: ArenaDefinition
     public val world: de.quadrixyt.qavlen.game.platform.GameWorld
     public fun spawnFor(playerIndex: Int): GameLocation
+
     /** Returns a team spawn when defined, otherwise uses the standard player spawn list. */
     public fun spawnFor(team: TeamId, playerIndex: Int): GameLocation =
         definition.teamSpawns[team]?.let { spawns -> spawns[Math.floorMod(playerIndex, spawns.size)] }
@@ -57,6 +58,7 @@ public fun arenaDefinition(id: String, configure: ArenaDefinitionSpec.() -> Unit
 public object GameArenaJava {
     @JvmStatic public fun spawnFor(arena: GameArena, teamId: String, playerIndex: Int): GameLocation =
         arena.spawnFor(TeamId(teamId), playerIndex)
+
     @JvmStatic public fun spawnFor(arena: GameArena, playerIndex: Int): GameLocation = arena.spawnFor(playerIndex)
 }
 

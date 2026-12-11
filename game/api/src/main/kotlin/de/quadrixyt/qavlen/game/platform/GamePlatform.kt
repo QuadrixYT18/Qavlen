@@ -20,48 +20,69 @@ public interface GamePlatform {
 public object GamePlayerDirectoryJava {
     @JvmStatic public fun onlinePlayers(directory: GamePlayerDirectory): Collection<String> =
         directory.onlinePlayers().map(GamePlayerId::value)
+
     @JvmStatic public fun onlinePlayersAsync(directory: GamePlayerDirectory): CompletableFuture<Collection<String>> =
         directory.onlinePlayersAsync().thenApply { players -> players.map(GamePlayerId::value) }
+
     @JvmStatic public fun name(directory: GamePlayerDirectory, playerId: String): String? = directory.name(GamePlayerId(playerId))
+
     @JvmStatic public fun nameAsync(directory: GamePlayerDirectory, playerId: String): CompletableFuture<String?> =
         directory.nameAsync(GamePlayerId(playerId))
+
     @JvmStatic public fun sendMessage(directory: GamePlayerDirectory, playerId: String, message: String): Unit =
         directory.sendMessage(GamePlayerId(playerId), message)
+
     @JvmStatic public fun teleport(directory: GamePlayerDirectory, playerId: String, location: GameLocation): CompletableFuture<Boolean> =
         directory.teleport(GamePlayerId(playerId), location)
+
     @JvmStatic public fun setGameMode(directory: GamePlayerDirectory, playerId: String, mode: GameMode): Unit =
         directory.setGameMode(GamePlayerId(playerId), mode)
+
     @JvmStatic public fun setHealth(directory: GamePlayerDirectory, playerId: String, health: Double): Unit =
         directory.setHealth(GamePlayerId(playerId), health)
+
     @JvmStatic public fun setFood(directory: GamePlayerDirectory, playerId: String, food: Int): Unit =
         directory.setFood(GamePlayerId(playerId), food)
+
     @JvmStatic public fun setAllowFlight(directory: GamePlayerDirectory, playerId: String, allow: Boolean): Unit =
         directory.setAllowFlight(GamePlayerId(playerId), allow)
+
     @JvmStatic public fun setFlying(directory: GamePlayerDirectory, playerId: String, flying: Boolean): Unit =
         directory.setFlying(GamePlayerId(playerId), flying)
+
     @JvmStatic public fun clearInventory(directory: GamePlayerDirectory, playerId: String): Unit =
         directory.clearInventory(GamePlayerId(playerId))
+
     @JvmStatic public fun setInventoryItem(directory: GamePlayerDirectory, playerId: String, slot: Int, item: GameItem): Unit =
         directory.setInventoryItem(GamePlayerId(playerId), slot, item)
+
     @JvmStatic public fun giveItem(directory: GamePlayerDirectory, playerId: String, item: GameItem): CompletableFuture<Boolean> =
         directory.giveItem(GamePlayerId(playerId), item)
+
     @JvmStatic public fun setExperience(directory: GamePlayerDirectory, playerId: String, level: Int, progress: Float): Unit =
         directory.setExperience(GamePlayerId(playerId), level, progress)
+
     @JvmStatic public fun setFireTicks(directory: GamePlayerDirectory, playerId: String, ticks: Int): Unit =
         directory.setFireTicks(GamePlayerId(playerId), ticks)
+
     @JvmStatic public fun setInvulnerable(directory: GamePlayerDirectory, playerId: String, value: Boolean): Unit =
         directory.setInvulnerable(GamePlayerId(playerId), value)
+
     @JvmStatic public fun setGlowing(directory: GamePlayerDirectory, playerId: String, value: Boolean): Unit =
         directory.setGlowing(GamePlayerId(playerId), value)
+
     @JvmStatic public fun setInvisible(directory: GamePlayerDirectory, playerId: String, value: Boolean): Unit =
         directory.setInvisible(GamePlayerId(playerId), value)
+
     @JvmStatic public fun offerResourcePack(
         directory: GamePlayerDirectory,
         playerId: String,
         pack: GameResourcePack,
     ): CompletableFuture<Boolean> = directory.offerResourcePack(GamePlayerId(playerId), pack)
+
     @JvmStatic public fun clearResourcePacks(directory: GamePlayerDirectory, playerId: String): CompletableFuture<Boolean> =
         directory.clearResourcePacks(GamePlayerId(playerId))
+
     @JvmStatic public fun listenResourcePackStatus(
         directory: GamePlayerDirectory,
         listener: java.util.function.Consumer<GameResourcePackStatusUpdate>,
@@ -77,12 +98,16 @@ public object GameResourcePackStatusJava {
 public object GamePlayerVisibilityJava {
     @JvmStatic public fun hide(visibility: GamePlayerVisibility, viewerId: String, targetId: String): Unit =
         visibility.hide(GamePlayerId(viewerId), GamePlayerId(targetId))
+
     @JvmStatic public fun show(visibility: GamePlayerVisibility, viewerId: String, targetId: String): Unit =
         visibility.show(GamePlayerId(viewerId), GamePlayerId(targetId))
+
     @JvmStatic public fun spectate(visibility: GamePlayerVisibility, playerId: String, targetId: String): CompletableFuture<Boolean> =
         visibility.spectate(GamePlayerId(playerId), GamePlayerId(targetId))
+
     @JvmStatic public fun stopSpectating(visibility: GamePlayerVisibility, playerId: String): Unit =
         visibility.stopSpectating(GamePlayerId(playerId))
+
     @JvmStatic public fun showTabListEntry(
         visibility: GamePlayerVisibility,
         viewerId: String,
@@ -93,7 +118,8 @@ public object GamePlayerVisibilityJava {
 
 /** Java-friendly access to presentation methods that use Kotlin inline player identifiers. */
 public object GamePresentationJava {
-    @JvmStatic @JvmOverloads public fun title(
+    @JvmStatic @JvmOverloads
+    public fun title(
         presentation: GamePresentation,
         playerId: String,
         title: String,
@@ -102,16 +128,21 @@ public object GamePresentationJava {
         stay: Duration = Duration.ofSeconds(2),
         fadeOut: Duration = Duration.ofMillis(500),
     ): Unit = presentation.title(GamePlayerId(playerId), title, subtitle, fadeIn, stay, fadeOut)
+
     @JvmStatic public fun actionBar(presentation: GamePresentation, playerId: String, message: String): Unit =
         presentation.actionBar(GamePlayerId(playerId), message)
-    @JvmStatic @JvmOverloads public fun sound(
+
+    @JvmStatic @JvmOverloads
+    public fun sound(
         presentation: GamePresentation,
         playerId: String,
         key: String,
         volume: Float = 1f,
         pitch: Float = 1f,
     ): Unit = presentation.sound(GamePlayerId(playerId), key, volume, pitch)
-    @JvmStatic @JvmOverloads public fun bossBar(
+
+    @JvmStatic @JvmOverloads
+    public fun bossBar(
         presentation: GamePresentation,
         playerId: String,
         id: UUID,
@@ -119,27 +150,35 @@ public object GamePresentationJava {
         progress: Float,
         color: String = "WHITE",
     ): Unit = presentation.bossBar(GamePlayerId(playerId), id, title, progress, color)
+
     @JvmStatic public fun removeBossBar(presentation: GamePresentation, playerId: String, id: UUID): Unit =
         presentation.removeBossBar(GamePlayerId(playerId), id)
+
     @JvmStatic public fun scoreboard(
         presentation: GamePresentation,
         playerId: String,
         title: String,
         lines: List<GameScoreboardLine>,
     ): Unit = presentation.scoreboard(GamePlayerId(playerId), title, lines)
+
     @JvmStatic public fun updateScoreboardLine(
         presentation: GamePresentation,
         playerId: String,
         line: GameScoreboardLine,
     ): Unit = presentation.updateScoreboardLine(GamePlayerId(playerId), line)
+
     @JvmStatic public fun clearScoreboard(presentation: GamePresentation, playerId: String): Unit =
         presentation.clearScoreboard(GamePlayerId(playerId))
+
     @JvmStatic public fun headerFooter(presentation: GamePresentation, playerId: String, header: String, footer: String): Unit =
         presentation.headerFooter(GamePlayerId(playerId), header, footer)
+
     @JvmStatic public fun tabListName(presentation: GamePresentation, playerId: String, name: String?): Unit =
         presentation.tabListName(GamePlayerId(playerId), name)
+
     @JvmStatic public fun teamNameTag(presentation: GamePresentation, playerId: String, prefix: String, suffix: String): Unit =
         presentation.teamNameTag(GamePlayerId(playerId), prefix, suffix)
+
     @JvmStatic public fun resetTeamNameTag(presentation: GamePresentation, playerId: String): Unit =
         presentation.resetTeamNameTag(GamePlayerId(playerId))
 }

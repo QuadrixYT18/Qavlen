@@ -130,41 +130,65 @@ public fun interface GameFactory : AutoCloseable {
 public object GameInstanceJava {
     @JvmStatic public fun clock(game: GameInstance, period: Duration, onTick: LongConsumer): AutoCloseable =
         game.clock(period, onTick::accept)
+
     @JvmStatic public fun startCountdown(game: GameInstance, onTick: Consumer<Duration>): AutoCloseable =
         game.startCountdown(onTick::accept)
+
     @JvmStatic public fun countdown(
         game: GameInstance,
         duration: Duration,
         onTick: Consumer<Duration>,
         onComplete: Runnable,
     ): AutoCloseable = game.countdown(duration, onTick::accept, onComplete::run)
+
     @JvmStatic public fun join(game: GameInstance, playerId: String): Boolean = game.join(GamePlayerId(playerId))
+
     @JvmStatic public fun leave(game: GameInstance, playerId: String): Boolean = game.leave(GamePlayerId(playerId))
+
     @JvmStatic public fun disconnect(game: GameInstance, playerId: String): Boolean = game.disconnect(GamePlayerId(playerId))
+
     @JvmStatic public fun reconnect(game: GameInstance, playerId: String): Boolean = game.reconnect(GamePlayerId(playerId))
-    @JvmStatic @JvmOverloads public fun eliminate(game: GameInstance, playerId: String, cause: String? = null): Boolean =
+
+    @JvmStatic @JvmOverloads
+    public fun eliminate(game: GameInstance, playerId: String, cause: String? = null): Boolean =
         game.eliminate(GamePlayerId(playerId), cause)
+
     @JvmStatic public fun isEliminated(game: GameInstance, playerId: String): Boolean = game.isEliminated(GamePlayerId(playerId))
+
     @JvmStatic public fun respawn(game: GameInstance, playerId: String): Boolean = game.respawn(GamePlayerId(playerId))
+
     @JvmStatic public fun teamOf(game: GameInstance, playerId: String): String? = game.teamOf(GamePlayerId(playerId))?.value
+
     @JvmStatic public fun score(game: GameInstance, playerId: String): Long = game.score(GamePlayerId(playerId))
+
     @JvmStatic public fun addScore(game: GameInstance, playerId: String, delta: Long): Long =
         game.addScore(GamePlayerId(playerId), delta)
+
     @JvmStatic public fun setScore(game: GameInstance, playerId: String, score: Long): Unit =
         game.setScore(GamePlayerId(playerId), score)
+
     @JvmStatic public fun addTeam(game: GameInstance, id: String, displayName: String, maxPlayers: Int, color: String? = null): Unit =
         game.addTeam(GameTeam(TeamId(id), displayName, maxPlayers, color))
+
     @JvmStatic public fun assignTeam(game: GameInstance, playerId: String, teamId: String): Boolean =
         game.assignTeam(GamePlayerId(playerId), TeamId(teamId))
+
     @JvmStatic public fun assignTeamBalanced(game: GameInstance, playerId: String): String? =
         game.assignTeamBalanced(GamePlayerId(playerId))?.value
+
     @JvmStatic public fun setTeamLocked(game: GameInstance, teamId: String, locked: Boolean): Unit =
         game.setTeamLocked(TeamId(teamId), locked)
+
     @JvmStatic public fun isTeamLocked(game: GameInstance, teamId: String): Boolean = game.isTeamLocked(TeamId(teamId))
-    @JvmStatic @JvmOverloads public fun finishForPlayer(game: GameInstance, playerId: String, reason: String? = null): Boolean =
+
+    @JvmStatic @JvmOverloads
+    public fun finishForPlayer(game: GameInstance, playerId: String, reason: String? = null): Boolean =
         game.finishForPlayer(GamePlayerId(playerId), reason)
-    @JvmStatic @JvmOverloads public fun finishForTeam(game: GameInstance, teamId: String, reason: String? = null): Boolean =
+
+    @JvmStatic @JvmOverloads
+    public fun finishForTeam(game: GameInstance, teamId: String, reason: String? = null): Boolean =
         game.finishForTeam(TeamId(teamId), reason)
+
     @JvmStatic public fun finish(
         game: GameInstance,
         winnerIds: Collection<String>,
