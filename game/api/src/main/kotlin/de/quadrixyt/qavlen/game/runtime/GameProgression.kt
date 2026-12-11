@@ -54,8 +54,17 @@ public object GameProgressionJava {
     @JvmStatic public fun provider(javaProvider: GameProgressionProviderJava): GameProgressionProvider =
         object : GameProgressionProvider {
             override fun statistics(player: GamePlayerId): CompletableFuture<GameStatistics> = javaProvider.statistics(player.value)
-            override fun reward(resultId: String, result: GameResult): CompletableFuture<Unit> =
-                javaProvider.reward(resultId, result).thenApply { Unit }
+            override fun reward(resultId: String, result: GameResult): CompletableFuture<Unit> {
+                val completion = CompletableFuture<Unit>()
+                javaProvider.reward(resultId, result).whenComplete { _, failure ->
+                    if (failure == null) {
+                        completion.complete(Unit)
+                    } else {
+                        completion.completeExceptionally(failure)
+                    }
+                }
+                return completion
+            }
         }
 
     @JvmStatic public fun create(
