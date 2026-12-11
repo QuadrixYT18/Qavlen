@@ -1,4 +1,4 @@
-Qavlen is a set of Kotlin and Java libraries for JVM applications, with integrations for Paper, Velocity and JDA. The general modules work without Minecraft or Discord; the platform modules build on them.
+Qavlen is a set of Kotlin and Java libraries for JVM applications, with integrations for Paper, Minestom, Velocity and JDA. The general modules work without Minecraft or Discord; the platform modules build on them.
 
 | Module | Artifact | Purpose |
 | --- | --- | --- |
@@ -10,6 +10,8 @@ Qavlen is a set of Kotlin and Java libraries for JVM applications, with integrat
 | [Adventure](Adventure) | `qavlen-config`, `qavlen-language` | MiniMessage components from configurations and translations, with injection-safe placeholders |
 | [Brigadier](Brigadier) | `qavlen-brigadier` | Shared Brigadier tree builder used by Paper and Velocity |
 | [Paper](Paper) | `qavlen-paper` | Brigadier commands, menus, items, plugin messaging, Folia-aware scheduling, events, persistent data, safe teleports |
+| [Game Framework](Game-Framework) | `qavlen-game-api`, `qavlen-game-paper`, `qavlen-game-minestom` | Shared match and arena logic with Paper/Folia and Minestom adapters |
+| [Gradle Plugin](Gradle-Plugin) | `de.quadrixyt.qavlen` | BOM-managed dependencies, processor configuration, platform metadata and development tasks |
 | [Velocity](Velocity) | `qavlen-velocity` | Proxy commands and plugin messaging |
 | [JDA](JDA) | `qavlen-jda` | Localized slash commands with autocomplete and change-aware registration |
 | [Storage](Storage) | `qavlen-storage` | HikariCP pool, prepared statements, transactions, migrations |

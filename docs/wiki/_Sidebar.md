@@ -1,5 +1,7 @@
 **Qavlen**
 
+- [0.5.5 Release](Release-0.5.5)
+
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Installation](Installation)
@@ -18,6 +20,8 @@
 - [Adventure & MiniMessage](Adventure)
 - [Brigadier](Brigadier)
 - [Paper](Paper)
+- [Game Framework](Game-Framework)
+- [Gradle Plugin](Gradle-Plugin)
 - [Velocity](Velocity)
 - [JDA](JDA)
 - [Storage](Storage)
