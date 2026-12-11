@@ -1,0 +1,21 @@
+public final class de/quadrixyt/qavlen/game/minestom/MinestomGamePlatform : de/quadrixyt/qavlen/game/platform/GamePlatform, java/lang/AutoCloseable {
+	public fun <init> ()V
+	public fun <init> (Lnet/minestom/server/network/socket/Server;)V
+	public synthetic fun <init> (Lnet/minestom/server/network/socket/Server;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun close ()V
+	public final fun createGame (Lde/quadrixyt/qavlen/game/model/GameDefinition;)Lde/quadrixyt/qavlen/game/runtime/DefaultGameInstance;
+	public final fun getArenas ()Lde/quadrixyt/qavlen/game/runtime/GameArenaManager;
+	public fun getPlayers ()Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;
+	public fun getPresentation ()Lde/quadrixyt/qavlen/game/platform/GamePresentation;
+	public fun getScheduler ()Lde/quadrixyt/qavlen/game/platform/GameScheduler;
+	public final fun getServer ()Lnet/minestom/server/network/socket/Server;
+	public fun getVisibility ()Lde/quadrixyt/qavlen/game/platform/GamePlayerVisibility;
+	public fun getWorld ()Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;
+}
+
+public final class de/quadrixyt/qavlen/game/minestom/MinestomGames {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/game/minestom/MinestomGames;
+	public static final fun factory (Lnet/minestom/server/network/socket/Server;)Lde/quadrixyt/qavlen/game/runtime/GameFactory;
+	public static synthetic fun factory$default (Lnet/minestom/server/network/socket/Server;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameFactory;
+}
+

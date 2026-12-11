@@ -1,0 +1,19 @@
+public final class de/quadrixyt/qavlen/game/paper/PaperGamePlatform : de/quadrixyt/qavlen/game/platform/GamePlatform, java/lang/AutoCloseable {
+	public fun <init> (Lorg/bukkit/plugin/Plugin;)V
+	public fun close ()V
+	public final fun closeAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final fun createGame (Lde/quadrixyt/qavlen/game/model/GameDefinition;)Lde/quadrixyt/qavlen/game/runtime/DefaultGameInstance;
+	public final fun getArenas ()Lde/quadrixyt/qavlen/game/runtime/GameArenaManager;
+	public fun getPlayers ()Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;
+	public final fun getPlugin ()Lorg/bukkit/plugin/Plugin;
+	public fun getPresentation ()Lde/quadrixyt/qavlen/game/platform/GamePresentation;
+	public fun getScheduler ()Lde/quadrixyt/qavlen/game/platform/GameScheduler;
+	public fun getVisibility ()Lde/quadrixyt/qavlen/game/platform/GamePlayerVisibility;
+	public fun getWorld ()Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;
+}
+
+public final class de/quadrixyt/qavlen/game/paper/PaperGames {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/game/paper/PaperGames;
+	public static final fun factory (Lorg/bukkit/plugin/Plugin;)Lde/quadrixyt/qavlen/game/runtime/GameFactory;
+}
+

@@ -6,9 +6,11 @@ paper = "26.3.build.256-stable"
 velocity = "4.3.1"
 jda = "6.7.0"
 adventure = "5.2.0"
+minestom = "2026.12.07b-26.3"
 shadow = "9.6.1"
 ktlint = "14.2.0"
 detekt = "2.0.0-alpha.6"
+gradle-plugin-publish = "2.2.1"
 
 [libraries]
 jackson-databind = "tools.jackson.core:jackson-databind:3.3.0"
@@ -29,6 +31,7 @@ adventure-api = { module = "net.kyori:adventure-api", version.ref = "adventure" 
 adventure-minimessage = { module = "net.kyori:adventure-text-minimessage", version.ref = "adventure" }
 adventure-plain = { module = "net.kyori:adventure-text-serializer-plain", version.ref = "adventure" }
 paper-api = { module = "io.papermc.paper:paper-api", version.ref = "paper" }
+minestom = { module = "net.minestom:minestom", version.ref = "minestom" }
 brigadier = "com.mojang:brigadier:1.3.11"
 velocity-api = { module = "com.velocitypowered:velocity-api", version.ref = "velocity" }
 jda = { module = "net.dv8tion:JDA", version.ref = "jda" }
@@ -46,5 +49,7 @@ detekt-gradle-plugin = { module = "dev.detekt:detekt-gradle-plugin", version.ref
 shadow-gradle-plugin = { module = "com.gradleup.shadow:shadow-gradle-plugin", version.ref = "shadow" }
 
 [plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 shadow = { id = "com.gradleup.shadow", version.ref = "shadow" }
+gradle-plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "gradle-plugin-publish" }

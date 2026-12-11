@@ -1,0 +1,791 @@
+public final class de/quadrixyt/qavlen/game/model/ArenaDefinition {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/util/List;Lde/quadrixyt/qavlen/game/model/GameLocation;Lde/quadrixyt/qavlen/game/model/GameBoundary;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/util/List;Lde/quadrixyt/qavlen/game/model/GameLocation;Lde/quadrixyt/qavlen/game/model/GameBoundary;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public final fun component6 ()Lde/quadrixyt/qavlen/game/model/GameBoundary;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/util/List;Lde/quadrixyt/qavlen/game/model/GameLocation;Lde/quadrixyt/qavlen/game/model/GameBoundary;Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/ArenaDefinition;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/model/ArenaDefinition;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/util/List;Lde/quadrixyt/qavlen/game/model/GameLocation;Lde/quadrixyt/qavlen/game/model/GameBoundary;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/ArenaDefinition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getBoundary ()Lde/quadrixyt/qavlen/game/model/GameBoundary;
+	public final fun getId ()Ljava/lang/String;
+	public final fun getPlayerSpawns ()Ljava/util/List;
+	public final fun getSpectatorSpawn ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public final fun getTemplate ()Ljava/lang/String;
+	public final fun getWaitingSpawn ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public final fun getWorld ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameBoundary {
+	public fun <init> (DDDDDD)V
+	public final fun component1 ()D
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()D
+	public final fun component6 ()D
+	public final fun contains (Lde/quadrixyt/qavlen/game/model/GameLocation;)Z
+	public final fun copy (DDDDDD)Lde/quadrixyt/qavlen/game/model/GameBoundary;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/model/GameBoundary;DDDDDDILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameBoundary;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getMaxX ()D
+	public final fun getMaxY ()D
+	public final fun getMaxZ ()D
+	public final fun getMinX ()D
+	public final fun getMinY ()D
+	public final fun getMinZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameDefinition {
+	public synthetic fun <init> (Ljava/lang/String;IIZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;IIZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-lH_7IVc ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()I
+	public final fun component4 ()Z
+	public final fun copy-kDp_Az0 (Ljava/lang/String;IIZ)Lde/quadrixyt/qavlen/game/model/GameDefinition;
+	public static synthetic fun copy-kDp_Az0$default (Lde/quadrixyt/qavlen/game/model/GameDefinition;Ljava/lang/String;IIZILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameDefinition;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAutoStart ()Z
+	public final fun getId-lH_7IVc ()Ljava/lang/String;
+	public final fun getMaxPlayers ()I
+	public final fun getMinPlayers ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/GameId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameLocation {
+	public fun <init> (Ljava/lang/String;DDDFF)V
+	public synthetic fun <init> (Ljava/lang/String;DDDFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()D
+	public final fun component3 ()D
+	public final fun component4 ()D
+	public final fun component5 ()F
+	public final fun component6 ()F
+	public final fun copy (Ljava/lang/String;DDDFF)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/lang/String;DDDFFILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPitch ()F
+	public final fun getWorld ()Ljava/lang/String;
+	public final fun getX ()D
+	public final fun getY ()D
+	public final fun getYaw ()F
+	public final fun getZ ()D
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GamePlayerId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/GamePlayerId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameResourcePack {
+	public fun <init> (Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)V
+	public synthetic fun <init> (Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/util/UUID;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Z
+	public final fun component5 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;)Lde/quadrixyt/qavlen/game/model/GameResourcePack;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/model/GameResourcePack;Ljava/util/UUID;Ljava/lang/String;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameResourcePack;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/util/UUID;
+	public final fun getPrompt ()Ljava/lang/String;
+	public final fun getRequired ()Z
+	public final fun getSha1 ()Ljava/lang/String;
+	public final fun getUrl ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameResult {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-lH_7IVc ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/Set;
+	public final fun component3-2oxCuWw ()Ljava/lang/String;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy-l5jktT4 (Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/GameResult;
+	public static synthetic fun copy-l5jktT4$default (Lde/quadrixyt/qavlen/game/model/GameResult;Ljava/lang/String;Ljava/util/Set;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameResult;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGameId-lH_7IVc ()Ljava/lang/String;
+	public final fun getReason ()Ljava/lang/String;
+	public final fun getWinners ()Ljava/util/Set;
+	public final fun getWinningTeam-2oxCuWw ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/model/GameState : java/lang/Enum {
+	public static final field CLOSED Lde/quadrixyt/qavlen/game/model/GameState;
+	public static final field ENDING Lde/quadrixyt/qavlen/game/model/GameState;
+	public static final field RUNNING Lde/quadrixyt/qavlen/game/model/GameState;
+	public static final field STARTING Lde/quadrixyt/qavlen/game/model/GameState;
+	public static final field WAITING Lde/quadrixyt/qavlen/game/model/GameState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/GameState;
+	public static fun values ()[Lde/quadrixyt/qavlen/game/model/GameState;
+}
+
+public final class de/quadrixyt/qavlen/game/model/TeamId {
+	public static final synthetic fun box-impl (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/model/TeamId;
+	public static fun constructor-impl (Ljava/lang/String;)Ljava/lang/String;
+	public fun equals (Ljava/lang/Object;)Z
+	public static fun equals-impl (Ljava/lang/String;Ljava/lang/Object;)Z
+	public static final fun equals-impl0 (Ljava/lang/String;Ljava/lang/String;)Z
+	public final fun getValue ()Ljava/lang/String;
+	public fun hashCode ()I
+	public static fun hashCode-impl (Ljava/lang/String;)I
+	public fun toString ()Ljava/lang/String;
+	public static fun toString-impl (Ljava/lang/String;)Ljava/lang/String;
+	public final synthetic fun unbox-impl ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GameEntity {
+	public abstract fun getId ()Ljava/util/UUID;
+	public abstract fun getLocation ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public abstract fun getName ()Ljava/lang/String;
+	public abstract fun getType ()Ljava/lang/String;
+	public fun locationAsync ()Ljava/util/concurrent/CompletableFuture;
+	public fun nameAsync ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun remove ()V
+	public fun removeAsync ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setLocation (Lde/quadrixyt/qavlen/game/model/GameLocation;)V
+	public fun setLocationAsync (Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setName (Ljava/lang/String;)V
+	public fun setNameAsync (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameEntity$DefaultImpls {
+	public static fun locationAsync (Lde/quadrixyt/qavlen/game/platform/GameEntity;)Ljava/util/concurrent/CompletableFuture;
+	public static fun nameAsync (Lde/quadrixyt/qavlen/game/platform/GameEntity;)Ljava/util/concurrent/CompletableFuture;
+	public static fun removeAsync (Lde/quadrixyt/qavlen/game/platform/GameEntity;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setLocationAsync (Lde/quadrixyt/qavlen/game/platform/GameEntity;Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setNameAsync (Lde/quadrixyt/qavlen/game/platform/GameEntity;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameItem {
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/util/Map;)V
+	public synthetic fun <init> (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()I
+	public final fun component3 ()Ljava/lang/String;
+	public final fun component4 ()Ljava/util/List;
+	public final fun component5 ()Ljava/util/Map;
+	public final fun copy (Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/util/Map;)Lde/quadrixyt/qavlen/game/platform/GameItem;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/platform/GameItem;Ljava/lang/String;ILjava/lang/String;Ljava/util/List;Ljava/util/Map;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/platform/GameItem;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAmount ()I
+	public final fun getData ()Ljava/util/Map;
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getLore ()Ljava/util/List;
+	public final fun getMaterial ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameMode : java/lang/Enum {
+	public static final field ADVENTURE Lde/quadrixyt/qavlen/game/platform/GameMode;
+	public static final field CREATIVE Lde/quadrixyt/qavlen/game/platform/GameMode;
+	public static final field SPECTATOR Lde/quadrixyt/qavlen/game/platform/GameMode;
+	public static final field SURVIVAL Lde/quadrixyt/qavlen/game/platform/GameMode;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/platform/GameMode;
+	public static fun values ()[Lde/quadrixyt/qavlen/game/platform/GameMode;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GamePlatform {
+	public abstract fun getPlayers ()Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;
+	public abstract fun getPresentation ()Lde/quadrixyt/qavlen/game/platform/GamePresentation;
+	public abstract fun getScheduler ()Lde/quadrixyt/qavlen/game/platform/GameScheduler;
+	public abstract fun getVisibility ()Lde/quadrixyt/qavlen/game/platform/GamePlayerVisibility;
+	public abstract fun getWorld ()Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GamePlayerDirectory {
+	public abstract fun clearInventory-BF59dx0 (Ljava/lang/String;)V
+	public abstract fun clearResourcePacks-BF59dx0 (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun giveItem-VnWFNtw (Ljava/lang/String;Lde/quadrixyt/qavlen/game/platform/GameItem;)Ljava/util/concurrent/CompletableFuture;
+	public fun listenResourcePackStatus (Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public abstract fun name-BF59dx0 (Ljava/lang/String;)Ljava/lang/String;
+	public fun nameAsync-BF59dx0 (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun offerResourcePack-VnWFNtw (Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameResourcePack;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun onlinePlayers ()Ljava/util/Collection;
+	public fun onlinePlayersAsync ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun sendMessage-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun setAllowFlight-VnWFNtw (Ljava/lang/String;Z)V
+	public abstract fun setExperience-BrCULwk (Ljava/lang/String;IF)V
+	public abstract fun setFireTicks-VnWFNtw (Ljava/lang/String;I)V
+	public abstract fun setFlying-VnWFNtw (Ljava/lang/String;Z)V
+	public abstract fun setFood-VnWFNtw (Ljava/lang/String;I)V
+	public abstract fun setGameMode-VnWFNtw (Ljava/lang/String;Lde/quadrixyt/qavlen/game/platform/GameMode;)V
+	public abstract fun setGlowing-VnWFNtw (Ljava/lang/String;Z)V
+	public abstract fun setHealth-VnWFNtw (Ljava/lang/String;D)V
+	public abstract fun setInventoryItem-BrCULwk (Ljava/lang/String;ILde/quadrixyt/qavlen/game/platform/GameItem;)V
+	public abstract fun setInvisible-VnWFNtw (Ljava/lang/String;Z)V
+	public abstract fun setInvulnerable-VnWFNtw (Ljava/lang/String;Z)V
+	public abstract fun teleport-VnWFNtw (Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GamePlayerDirectory$DefaultImpls {
+	public static fun listenResourcePackStatus (Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public static fun nameAsync-BF59dx0 (Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static fun onlinePlayersAsync (Lde/quadrixyt/qavlen/game/platform/GamePlayerDirectory;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GamePlayerVisibility {
+	public abstract fun hide-LzkNfbw (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun show-LzkNfbw (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun showTabListEntry-r5cBTwA (Ljava/lang/String;Ljava/lang/String;Z)V
+	public abstract fun spectate-LzkNfbw (Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun stopSpectating-BF59dx0 (Ljava/lang/String;)V
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GamePresentation {
+	public abstract fun actionBar-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun bossBar-nC7xSBQ (Ljava/lang/String;Ljava/util/UUID;Ljava/lang/String;FLjava/lang/String;)V
+	public static synthetic fun bossBar-nC7xSBQ$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/util/UUID;Ljava/lang/String;FLjava/lang/String;ILjava/lang/Object;)V
+	public abstract fun clearScoreboard-BF59dx0 (Ljava/lang/String;)V
+	public abstract fun headerFooter-BrCULwk (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun removeBossBar-VnWFNtw (Ljava/lang/String;Ljava/util/UUID;)V
+	public abstract fun resetTeamNameTag-BF59dx0 (Ljava/lang/String;)V
+	public abstract fun scoreboard-BrCULwk (Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V
+	public abstract fun sound-KyHnc84 (Ljava/lang/String;Ljava/lang/String;FF)V
+	public static synthetic fun sound-KyHnc84$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/lang/String;FFILjava/lang/Object;)V
+	public abstract fun tabListName-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun teamNameTag-BrCULwk (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public abstract fun title-jL8B4AU (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;Ljava/time/Duration;)V
+	public static synthetic fun title-jL8B4AU$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;Ljava/time/Duration;ILjava/lang/Object;)V
+	public abstract fun updateScoreboardLine-VnWFNtw (Ljava/lang/String;Lde/quadrixyt/qavlen/game/platform/GameScoreboardLine;)V
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GamePresentation$DefaultImpls {
+	public static synthetic fun bossBar-nC7xSBQ$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/util/UUID;Ljava/lang/String;FLjava/lang/String;ILjava/lang/Object;)V
+	public static synthetic fun sound-KyHnc84$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/lang/String;FFILjava/lang/Object;)V
+	public static synthetic fun title-jL8B4AU$default (Lde/quadrixyt/qavlen/game/platform/GamePresentation;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/time/Duration;Ljava/time/Duration;Ljava/time/Duration;ILjava/lang/Object;)V
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameResourcePackStatus : java/lang/Enum {
+	public static final field ACCEPTED Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static final field DECLINED Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static final field DISCARDED Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static final field DOWNLOADED Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static final field FAILED Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static final field UNKNOWN Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public static fun values ()[Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameResourcePackStatusUpdate {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/util/UUID;Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/UUID;
+	public final fun component3 ()Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public final fun copy-BrCULwk (Ljava/lang/String;Ljava/util/UUID;Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;)Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatusUpdate;
+	public static synthetic fun copy-BrCULwk$default (Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatusUpdate;Ljava/lang/String;Ljava/util/UUID;Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatusUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPackId ()Ljava/util/UUID;
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public final fun getStatus ()Lde/quadrixyt/qavlen/game/platform/GameResourcePackStatus;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GameScheduler {
+	public abstract fun execute (Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun executeAt (Lde/quadrixyt/qavlen/game/model/GameLocation;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun executeForPlayer-VnWFNtw (Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun later (Ljava/time/Duration;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun laterAt (Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/time/Duration;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun laterForPlayer-BrCULwk (Ljava/lang/String;Ljava/time/Duration;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun repeating (Ljava/time/Duration;Ljava/time/Duration;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameSchedulerJava {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/game/platform/GameSchedulerJava;
+	public static final fun executeAt (Lde/quadrixyt/qavlen/game/platform/GameScheduler;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public static final fun executeForPlayer (Lde/quadrixyt/qavlen/game/platform/GameScheduler;Ljava/lang/String;Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public static final fun laterAt (Lde/quadrixyt/qavlen/game/platform/GameScheduler;Lde/quadrixyt/qavlen/game/model/GameLocation;Ljava/time/Duration;Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+	public static final fun laterForPlayer (Lde/quadrixyt/qavlen/game/platform/GameScheduler;Ljava/lang/String;Ljava/time/Duration;Ljava/lang/Runnable;)Ljava/lang/AutoCloseable;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameScoreboardLine {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;I)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;I)Lde/quadrixyt/qavlen/game/platform/GameScoreboardLine;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/platform/GameScoreboardLine;Ljava/lang/String;Ljava/lang/String;IILjava/lang/Object;)Lde/quadrixyt/qavlen/game/platform/GameScoreboardLine;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getId ()Ljava/lang/String;
+	public final fun getScore ()I
+	public final fun getText ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GameWorld {
+	public abstract fun block (III)Ljava/lang/String;
+	public fun blockAsync (III)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun entities ()Ljava/util/Collection;
+	public fun entitiesAsync ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun getName ()Ljava/lang/String;
+	public fun reset ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setBlock (IIILjava/lang/String;)Z
+	public fun setBlockAsync (IIILjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setGameRule (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun setGameRuleAsync (Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setSpawnLocation (Lde/quadrixyt/qavlen/game/model/GameLocation;)V
+	public fun setSpawnLocationAsync (Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setStorming (Z)V
+	public fun setStormingAsync (Z)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun setTime (J)V
+	public fun setTimeAsync (J)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun spawnEntity (Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;)Lde/quadrixyt/qavlen/game/platform/GameEntity;
+	public fun spawnEntityAsync (Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun spawnLocation ()Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public fun spawnLocationAsync ()Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameWorld$DefaultImpls {
+	public static fun blockAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;III)Ljava/util/concurrent/CompletableFuture;
+	public static fun entitiesAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;)Ljava/util/concurrent/CompletableFuture;
+	public static fun reset (Lde/quadrixyt/qavlen/game/platform/GameWorld;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setBlockAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;IIILjava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setGameRuleAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setSpawnLocationAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setStormingAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;Z)Ljava/util/concurrent/CompletableFuture;
+	public static fun setTimeAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;J)Ljava/util/concurrent/CompletableFuture;
+	public static fun spawnEntityAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameLocation;)Ljava/util/concurrent/CompletableFuture;
+	public static fun spawnLocationAsync (Lde/quadrixyt/qavlen/game/platform/GameWorld;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/platform/GameWorldAccess {
+	public fun cloneWorld (Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun createWorld (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public fun location (Ljava/lang/String;DDDFF)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public static synthetic fun location$default (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;DDDFFILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public abstract fun removeWorld (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public fun resetWorld (Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun world (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/platform/GameWorld;
+	public fun worldAsync (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/platform/GameWorldAccess$DefaultImpls {
+	public static fun cloneWorld (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static fun location (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;DDDFF)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public static synthetic fun location$default (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;DDDFFILjava/lang/Object;)Lde/quadrixyt/qavlen/game/model/GameLocation;
+	public static fun resetWorld (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public static fun worldAsync (Lde/quadrixyt/qavlen/game/platform/GameWorldAccess;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/CancellableGameEvent : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public abstract fun getCancellationReason ()Ljava/lang/String;
+	public abstract fun getCancelled ()Z
+	public abstract fun setCancellationReason (Ljava/lang/String;)V
+	public abstract fun setCancelled (Z)V
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/DefaultGameInstance : de/quadrixyt/qavlen/game/runtime/GameInstance {
+	public fun <init> (Lde/quadrixyt/qavlen/game/model/GameDefinition;Lde/quadrixyt/qavlen/game/runtime/GameCountdownScheduler;Lde/quadrixyt/qavlen/game/runtime/GameClockTaskScheduler;)V
+	public fun addScore-VnWFNtw (Ljava/lang/String;J)J
+	public fun addTeam (Lde/quadrixyt/qavlen/game/runtime/GameTeam;)V
+	public fun assignTeam-9xkThF8 (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun assignTeamBalanced-PkDgvws (Ljava/lang/String;)Ljava/lang/String;
+	public fun begin ()Z
+	public fun clock (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public fun close ()V
+	public fun countdown (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public fun disconnect-BF59dx0 (Ljava/lang/String;)Z
+	public fun eliminate-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun end ()Z
+	public fun finish (Lde/quadrixyt/qavlen/game/model/GameResult;)Z
+	public fun getDefinition ()Lde/quadrixyt/qavlen/game/model/GameDefinition;
+	public fun getPlayers ()Ljava/util/Set;
+	public fun getResult ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public fun getState ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public fun getTeams ()Ljava/util/Map;
+	public fun isEliminated-BF59dx0 (Ljava/lang/String;)Z
+	public fun isTeamLocked-TAWd-WU (Ljava/lang/String;)Z
+	public fun join-BF59dx0 (Ljava/lang/String;)Z
+	public fun leave-BF59dx0 (Ljava/lang/String;)Z
+	public fun listen (Lde/quadrixyt/qavlen/game/runtime/GameEventListener;)Ljava/lang/AutoCloseable;
+	public fun reconnect-BF59dx0 (Ljava/lang/String;)Z
+	public fun reset ()Z
+	public fun respawn-BF59dx0 (Ljava/lang/String;)Z
+	public fun score-BF59dx0 (Ljava/lang/String;)J
+	public fun setScore-VnWFNtw (Ljava/lang/String;J)V
+	public fun setTeamLocked-i0YW-Bs (Ljava/lang/String;Z)V
+	public fun start ()Z
+	public fun teamOf-PkDgvws (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameArena {
+	public fun block (III)Ljava/lang/String;
+	public fun block (IIILjava/lang/String;)Z
+	public abstract fun close ()Ljava/util/concurrent/CompletableFuture;
+	public abstract fun contains (Lde/quadrixyt/qavlen/game/model/GameLocation;)Z
+	public abstract fun getDefinition ()Lde/quadrixyt/qavlen/game/model/ArenaDefinition;
+	public abstract fun getWorld ()Lde/quadrixyt/qavlen/game/platform/GameWorld;
+	public fun reset ()Ljava/util/concurrent/CompletableFuture;
+	public fun setGameRule (Ljava/lang/String;Ljava/lang/String;)Z
+	public fun setStorming (Z)V
+	public fun setTime (J)V
+	public abstract fun spawnFor (I)Lde/quadrixyt/qavlen/game/model/GameLocation;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameArena$DefaultImpls {
+	public static fun block (Lde/quadrixyt/qavlen/game/runtime/GameArena;III)Ljava/lang/String;
+	public static fun block (Lde/quadrixyt/qavlen/game/runtime/GameArena;IIILjava/lang/String;)Z
+	public static fun reset (Lde/quadrixyt/qavlen/game/runtime/GameArena;)Ljava/util/concurrent/CompletableFuture;
+	public static fun setGameRule (Lde/quadrixyt/qavlen/game/runtime/GameArena;Ljava/lang/String;Ljava/lang/String;)Z
+	public static fun setStorming (Lde/quadrixyt/qavlen/game/runtime/GameArena;Z)V
+	public static fun setTime (Lde/quadrixyt/qavlen/game/runtime/GameArena;J)V
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameArenaAllocator {
+	public abstract fun allocate (Lde/quadrixyt/qavlen/game/model/ArenaDefinition;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameArenaManager {
+	public abstract fun active ()Ljava/util/Collection;
+	public abstract fun allocate (Lde/quadrixyt/qavlen/game/model/ArenaDefinition;Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun prepare (Lde/quadrixyt/qavlen/game/model/ArenaDefinition;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun reset (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameClockTaskScheduler {
+	public abstract fun schedule (Ljava/time/Duration;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameCountdownScheduler {
+	public abstract fun countdown (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameEvent {
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$Completed : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public fun <init> (Lde/quadrixyt/qavlen/game/model/GameResult;)V
+	public final fun component1 ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public final fun copy (Lde/quadrixyt/qavlen/game/model/GameResult;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$Completed;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$Completed;Lde/quadrixyt/qavlen/game/model/GameResult;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$Completed;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResult ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnded : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public fun <init> (Lde/quadrixyt/qavlen/game/model/GameResult;)V
+	public final fun component1 ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public final fun copy (Lde/quadrixyt/qavlen/game/model/GameResult;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnded;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnded;Lde/quadrixyt/qavlen/game/model/GameResult;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnded;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResult ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnding : de/quadrixyt/qavlen/game/runtime/CancellableGameEvent {
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnding;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnding;ZLjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchEnding;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCancellationReason ()Ljava/lang/String;
+	public fun getCancelled ()Z
+	public fun hashCode ()I
+	public fun setCancellationReason (Ljava/lang/String;)V
+	public fun setCancelled (Z)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$MatchReset : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchReset;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchReset;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchReset;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGameId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarted : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarted;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarted;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarted;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getGameId ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarting : de/quadrixyt/qavlen/game/runtime/CancellableGameEvent {
+	public fun <init> ()V
+	public fun <init> (ZLjava/lang/String;)V
+	public synthetic fun <init> (ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Z
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (ZLjava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarting;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarting;ZLjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$MatchStarting;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCancellationReason ()Ljava/lang/String;
+	public fun getCancelled ()Z
+	public fun hashCode ()I
+	public fun setCancellationReason (Ljava/lang/String;)V
+	public fun setCancelled (Z)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerDisconnected : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun copy-BF59dx0 (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerDisconnected;
+	public static synthetic fun copy-BF59dx0$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerDisconnected;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerDisconnected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerEliminated : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerEliminated;
+	public static synthetic fun copy-VnWFNtw$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerEliminated;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerEliminated;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCause ()Ljava/lang/String;
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoined : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun copy-BF59dx0 (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoined;
+	public static synthetic fun copy-BF59dx0$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoined;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoined;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoining : de/quadrixyt/qavlen/game/runtime/CancellableGameEvent {
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;ZLjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun component2 ()Z
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy-BrCULwk (Ljava/lang/String;ZLjava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoining;
+	public static synthetic fun copy-BrCULwk$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoining;Ljava/lang/String;ZLjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerJoining;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun getCancellationReason ()Ljava/lang/String;
+	public fun getCancelled ()Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun setCancellationReason (Ljava/lang/String;)V
+	public fun setCancelled (Z)V
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerLeft : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun copy-BF59dx0 (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerLeft;
+	public static synthetic fun copy-BF59dx0$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerLeft;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerLeft;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerReconnected : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun copy-BF59dx0 (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerReconnected;
+	public static synthetic fun copy-BF59dx0$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerReconnected;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerReconnected;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$PlayerRespawned : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun copy-BF59dx0 (Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerRespawned;
+	public static synthetic fun copy-BF59dx0$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerRespawned;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$PlayerRespawned;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$ScoreChanged : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun component2 ()J
+	public final fun copy-VnWFNtw (Ljava/lang/String;J)Lde/quadrixyt/qavlen/game/runtime/GameEvent$ScoreChanged;
+	public static synthetic fun copy-VnWFNtw$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$ScoreChanged;Ljava/lang/String;JILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$ScoreChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public final fun getScore ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$StateChanged : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public fun <init> (Lde/quadrixyt/qavlen/game/model/GameState;Lde/quadrixyt/qavlen/game/model/GameState;)V
+	public final fun component1 ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public final fun component2 ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public final fun copy (Lde/quadrixyt/qavlen/game/model/GameState;Lde/quadrixyt/qavlen/game/model/GameState;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$StateChanged;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$StateChanged;Lde/quadrixyt/qavlen/game/model/GameState;Lde/quadrixyt/qavlen/game/model/GameState;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$StateChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCurrent ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public final fun getPrevious ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameEvent$TeamChanged : de/quadrixyt/qavlen/game/runtime/GameEvent {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-Y2t4YDg ()Ljava/lang/String;
+	public final fun component2-2oxCuWw ()Ljava/lang/String;
+	public final fun copy-7uKUgtk (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$TeamChanged;
+	public static synthetic fun copy-7uKUgtk$default (Lde/quadrixyt/qavlen/game/runtime/GameEvent$TeamChanged;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameEvent$TeamChanged;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getPlayer-Y2t4YDg ()Ljava/lang/String;
+	public final fun getTeam-2oxCuWw ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameEventListener {
+	public abstract fun onEvent (Lde/quadrixyt/qavlen/game/runtime/GameEvent;)V
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameFactory {
+	public abstract fun create (Lde/quadrixyt/qavlen/game/model/GameDefinition;)Lde/quadrixyt/qavlen/game/runtime/GameInstance;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameInstance : java/lang/AutoCloseable {
+	public abstract fun addScore-VnWFNtw (Ljava/lang/String;J)J
+	public abstract fun addTeam (Lde/quadrixyt/qavlen/game/runtime/GameTeam;)V
+	public abstract fun assignTeam-9xkThF8 (Ljava/lang/String;Ljava/lang/String;)Z
+	public abstract fun assignTeamBalanced-PkDgvws (Ljava/lang/String;)Ljava/lang/String;
+	public abstract fun begin ()Z
+	public abstract fun clock (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;)Ljava/lang/AutoCloseable;
+	public abstract fun close ()V
+	public abstract fun countdown (Ljava/time/Duration;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Ljava/lang/AutoCloseable;
+	public abstract fun disconnect-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun eliminate-VnWFNtw (Ljava/lang/String;Ljava/lang/String;)Z
+	public static synthetic fun eliminate-VnWFNtw$default (Lde/quadrixyt/qavlen/game/runtime/GameInstance;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Z
+	public abstract fun end ()Z
+	public abstract fun finish (Lde/quadrixyt/qavlen/game/model/GameResult;)Z
+	public abstract fun getDefinition ()Lde/quadrixyt/qavlen/game/model/GameDefinition;
+	public abstract fun getPlayers ()Ljava/util/Set;
+	public abstract fun getResult ()Lde/quadrixyt/qavlen/game/model/GameResult;
+	public abstract fun getState ()Lde/quadrixyt/qavlen/game/model/GameState;
+	public abstract fun getTeams ()Ljava/util/Map;
+	public abstract fun isEliminated-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun isTeamLocked-TAWd-WU (Ljava/lang/String;)Z
+	public abstract fun join-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun leave-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun listen (Lde/quadrixyt/qavlen/game/runtime/GameEventListener;)Ljava/lang/AutoCloseable;
+	public abstract fun reconnect-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun reset ()Z
+	public abstract fun respawn-BF59dx0 (Ljava/lang/String;)Z
+	public abstract fun score-BF59dx0 (Ljava/lang/String;)J
+	public abstract fun setScore-VnWFNtw (Ljava/lang/String;J)V
+	public abstract fun setTeamLocked-i0YW-Bs (Ljava/lang/String;Z)V
+	public abstract fun start ()Z
+	public abstract fun teamOf-PkDgvws (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameInstance$DefaultImpls {
+	public static synthetic fun eliminate-VnWFNtw$default (Lde/quadrixyt/qavlen/game/runtime/GameInstance;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Z
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameProgression {
+	public fun <init> (Lde/quadrixyt/qavlen/game/runtime/GameProgressionProvider;Lkotlin/jvm/functions/Function1;)V
+	public final fun attach (Lde/quadrixyt/qavlen/game/runtime/GameInstance;)Ljava/lang/AutoCloseable;
+	public final fun statistics-BF59dx0 (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/game/runtime/GameProgressionProvider {
+	public abstract fun reward (Ljava/lang/String;Lde/quadrixyt/qavlen/game/model/GameResult;)Ljava/util/concurrent/CompletableFuture;
+	public abstract fun statistics-BF59dx0 (Ljava/lang/String;)Ljava/util/concurrent/CompletableFuture;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameStatistics {
+	public fun <init> (Ljava/util/Map;)V
+	public final fun component1 ()Ljava/util/Map;
+	public final fun copy (Ljava/util/Map;)Lde/quadrixyt/qavlen/game/runtime/GameStatistics;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/game/runtime/GameStatistics;Ljava/util/Map;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameStatistics;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getValues ()Ljava/util/Map;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/game/runtime/GameTeam {
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-HcHRuaE ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()I
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy-CkvLfiY (Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;)Lde/quadrixyt/qavlen/game/runtime/GameTeam;
+	public static synthetic fun copy-CkvLfiY$default (Lde/quadrixyt/qavlen/game/runtime/GameTeam;Ljava/lang/String;Ljava/lang/String;ILjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/game/runtime/GameTeam;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColor ()Ljava/lang/String;
+	public final fun getDisplayName ()Ljava/lang/String;
+	public final fun getId-HcHRuaE ()Ljava/lang/String;
+	public final fun getMaxPlayers ()I
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+

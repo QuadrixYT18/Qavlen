@@ -1,0 +1,99 @@
+package com.example.qavlen.minestom
+
+import de.quadrixyt.qavlen.game.minestom.MinestomGamePlatform
+import de.quadrixyt.qavlen.game.model.ArenaDefinition
+import de.quadrixyt.qavlen.game.model.GameDefinition
+import de.quadrixyt.qavlen.game.model.GameId
+import de.quadrixyt.qavlen.game.model.GameLocation
+import de.quadrixyt.qavlen.game.model.GamePlayerId
+import de.quadrixyt.qavlen.game.model.GameState
+import de.quadrixyt.qavlen.game.model.TeamId
+import de.quadrixyt.qavlen.game.runtime.GameTeam
+import net.minestom.server.MinecraftServer
+import net.minestom.server.event.player.PlayerDisconnectEvent
+import net.minestom.server.event.player.PlayerSpawnEvent
+import java.time.Duration
+import java.util.concurrent.ConcurrentHashMap
+
+fun main() {
+    MinecraftServer.init()
+    val platform = MinestomGamePlatform()
+    val arenaDefinition = ArenaDefinition(
+        id = "example-arena",
+        world = "example-arena-world",
+        waitingSpawn = GameLocation("example-arena-world", 0.5, 65.0, 0.5),
+        playerSpawns = listOf(
+            GameLocation("example-arena-world", -3.5, 65.0, 0.5),
+            GameLocation("example-arena-world", 3.5, 65.0, 0.5),
+        ),
+        spectatorSpawn = GameLocation("example-arena-world", 0.5, 70.0, 0.5),
+        teamSpawns = mapOf(
+            TeamId("red") to listOf(GameLocation("example-arena-world", -3.5, 65.0, 0.5)),
+            TeamId("blue") to listOf(GameLocation("example-arena-world", 3.5, 65.0, 0.5)),
+        ),
+    )
+    val arena = platform.arenas.prepare(arenaDefinition).join()
+    for (x in -8..8) {
+        for (z in -8..8) {
+            arena.block(x, 63, z, "stone")
+        }
+    }
+
+    val match = platform.createGame(
+        GameDefinition(
+            id = GameId("example-round"),
+            name = "Example Round",
+            minPlayers = 2,
+            maxPlayers = 16,
+            countdown = Duration.ofSeconds(15),
+        ),
+    )
+    match.addTeam(GameTeam(TeamId("red"), "Red", 8, "#d94a4a"))
+    match.addTeam(GameTeam(TeamId("blue"), "Blue", 8, "#4779d1"))
+    match.listen { event ->
+        if (event is de.quadrixyt.qavlen.game.runtime.GameEvent.StateChanged && event.current == GameState.STARTING) {
+            match.begin()
+        }
+    }
+    val reconnectTimeouts = ConcurrentHashMap<String, AutoCloseable>()
+
+    MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent::class.java) { event ->
+        if (!event.isFirstSpawn) return@addListener
+        val playerId = GamePlayerId(event.player.uuid.toString())
+        val joined = match.join(playerId)
+        if (!joined && !match.reconnect(playerId)) return@addListener
+        reconnectTimeouts.remove(playerId.value)?.close()
+        val team = match.teamOf(playerId) ?: match.assignTeamBalanced(playerId)
+        val spawn = team?.let { arena.spawnFor(it, 0) } ?: arena.definition.waitingSpawn
+        platform.players.teleport(playerId, spawn).thenAccept { moved ->
+            if (moved) {
+                platform.presentation.scoreboard(
+                    playerId,
+                    "Example Round",
+                    listOf(
+                        de.quadrixyt.qavlen.game.platform.GameScoreboardLine("players", "Players: ${match.players.size}", 2),
+                        de.quadrixyt.qavlen.game.platform.GameScoreboardLine("state", "State: ${match.state.name}", 1),
+                    ),
+                )
+            }
+        }
+    }
+    MinecraftServer.getGlobalEventHandler().addListener(PlayerDisconnectEvent::class.java) { event ->
+        val playerId = GamePlayerId(event.player.uuid.toString())
+        if (match.disconnect(playerId)) {
+            reconnectTimeouts[playerId.value] = platform.scheduler.later(Duration.ofSeconds(30)) {
+                reconnectTimeouts.remove(playerId.value)?.let { timeout ->
+                    match.leave(playerId)
+                    timeout.close()
+                }
+            }
+        }
+    }
+
+    Runtime.getRuntime().addShutdownHook(Thread {
+        reconnectTimeouts.values.forEach(AutoCloseable::close)
+        platform.close()
+        MinecraftServer.stopCleanly()
+    })
+    MinecraftServer.getServer().start("0.0.0.0", 25565)
+}
