@@ -16,7 +16,7 @@ import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 fun main() {
-    MinecraftServer.init()
+    val server = MinecraftServer.init()
     val platform = MinestomGamePlatform()
     val arenaDefinition = ArenaDefinition(
         id = "example-arena",
@@ -95,5 +95,5 @@ fun main() {
         platform.close()
         MinecraftServer.stopCleanly()
     })
-    MinecraftServer.getServer().start("0.0.0.0", 25565)
+    server.start("0.0.0.0", 25565)
 }

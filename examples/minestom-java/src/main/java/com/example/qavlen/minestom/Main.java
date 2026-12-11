@@ -27,7 +27,7 @@ public final class Main {
     private Main() { }
 
     public static void main(String[] args) {
-        MinecraftServer.init();
+        MinecraftServer server = MinecraftServer.init();
         MinestomGamePlatform platform = new MinestomGamePlatform();
         ArenaDefinition definition = new ArenaDefinitionBuilder("java-example-arena", "java-example-world")
             .waitingSpawn(new GameLocation("java-example-world", 0.5, 65.0, 0.5, 0.0f, 0.0f))
@@ -100,7 +100,7 @@ public final class Main {
             platform.close();
             MinecraftServer.stopCleanly();
         }));
-        MinecraftServer.getServer().start("0.0.0.0", 25565);
+        server.start("0.0.0.0", 25565);
     }
 
     private static void closeQuietly(AutoCloseable closeable) {
