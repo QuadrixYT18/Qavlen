@@ -1,4 +1,5 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
+import org.gradle.api.file.DuplicatesStrategy
 
 plugins {
     id("qavlen.example")
@@ -13,6 +14,11 @@ tasks.named<ShadowJar>("shadowJar") {
     relocate("de.quadrixyt.qavlen", "$prefix.qavlen")
     relocate("org.yaml.snakeyaml", "$prefix.snakeyaml")
     relocate("com.google.gson", "$prefix.gson")
+    eachFile {
+        if (path.startsWith("META-INF/services/") || path.endsWith(".kotlin_module")) {
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+    }
     mergeServiceFiles()
     dependencies {
         exclude(dependency("com.google.errorprone:.*"))
