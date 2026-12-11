@@ -1,38 +1,39 @@
-**Qavlen**
-
-- [0.5.5 Release](Release-0.5.5)
-
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Installation](Installation)
-- [Kotlin Usage](Kotlin-Usage)
-- [Java Usage](Java-Usage)
-- [Compatibility](Compatibility)
+- [Examples](Examples)
+
+**Plugin and integrations**
+
+- [Gradle Plugin](Gradle-Plugin)
+- [Paper](Paper)
+- [Velocity](Velocity)
+- [JDA](JDA)
+- [Game Framework](Game-Framework)
 
 **Modules**
 
 - [Core](Core)
 - [Configuration](Configuration)
 - [Typed Configuration](Typed-Configuration)
-- [Language & Localization](Language-and-Localization)
+- [Serialization](Serialization)
+- [Language and Localization](Language-and-Localization)
 - [Commands](Commands)
 - [Annotations](Annotations)
-- [Adventure & MiniMessage](Adventure)
 - [Brigadier](Brigadier)
-- [Paper](Paper)
-- [Game Framework](Game-Framework)
-- [Gradle Plugin](Gradle-Plugin)
-- [Velocity](Velocity)
-- [JDA](JDA)
 - [Storage](Storage)
-- [Cache](Cache)
+- [Caching](Cache)
 - [Redis](Redis)
-- [Serialization](Serialization)
 - [Networking](Networking)
-- [Scheduler](Scheduler)
+- [Scheduling](Scheduler)
 - [Update Checker](Update-Checker)
+- [Adventure](Adventure)
 
-**Help**
+**Reference**
 
+- [Kotlin Usage](Kotlin-Usage)
+- [Java Usage](Java-Usage)
+- [Compatibility](Compatibility)
+- [Migration Guides](Migration-Guides)
 - [Troubleshooting](Troubleshooting)
 - [Contributing](Contributing)

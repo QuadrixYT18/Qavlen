@@ -1,3 +1,5 @@
+# Commands
+
 `qavlen-commands` defines commands once and runs them on every platform. The platform adapters translate the same `CommandDefinition` into Brigadier trees ([Paper](Paper), [Velocity](Velocity)) or slash commands ([JDA](JDA)); the `CommandDispatcher` parses plain text for console applications and tests.
 
 ## Defining commands
@@ -54,14 +56,22 @@ Conditions are requirements beyond permissions, checked every time a command run
 
 ```kotlin
 command("arena") { root ->
-    root.condition { source -> if (matches.isRunning) throw CommandException("arena.running") }
-    root.subcommand("join") { it.executes { ... } }
+    root.condition { source ->
+        if (!source.hasPermission("arena.join")) throw CommandException("arena.no-permission")
+    }
+    root.subcommand("join") { node ->
+        node.executes { context -> context.reply("Joined the arena") }
+    }
 }
 ```
 
 ```java
 CommandDefinition.builder("arena")
-    .condition(source -> { if (matches.isRunning()) throw new CommandException("arena.running"); })
+    .condition(source -> {
+        if (!source.hasPermission("arena.join")) throw new CommandException("arena.no-permission");
+    })
+    .subcommand("join", join -> join.executes(context -> context.reply("Joined the arena")))
+    .build();
 ```
 
 ## Validation

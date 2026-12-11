@@ -1,3 +1,5 @@
+# Update Checker
+
 `qavlen-updater` checks whether a newer version of **your** plugin or application is published on Modrinth, GitHub Releases or Hangar. It does not depend on Paper, Velocity or JDA and works in any JVM application.
 
 Nothing is downloaded or installed: a result only links to the release page and, where the provider has one, the file.

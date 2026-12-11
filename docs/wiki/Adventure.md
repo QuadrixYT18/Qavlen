@@ -1,3 +1,5 @@
+# Adventure and MiniMessage
+
 Qavlen renders MiniMessage texts as [Adventure](https://docs.advntr.dev) components. Texts stored in a configuration need only `qavlen-config`; translations add `qavlen-language`.
 
 ## Dependencies
@@ -12,7 +14,7 @@ Qavlen compiles against Adventure but does not bring it along: `compileOnly` mea
 
 ```kotlin
 dependencies {
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config:v0.4.1")
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config:v0.5.4")
     implementation("net.kyori:adventure-api:5.2.0")
     implementation("net.kyori:adventure-text-minimessage:5.2.0")
 }

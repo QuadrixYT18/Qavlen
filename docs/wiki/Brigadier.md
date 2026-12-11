@@ -1,3 +1,5 @@
+# Brigadier
+
 `qavlen-brigadier` converts [command definitions](Commands) into [Brigadier](https://github.com/Mojang/brigadier) trees. [Paper](Paper) and [Velocity](Velocity) use it internally, so most projects never touch it directly. It is useful for other Brigadier-based platforms or to register nodes manually.
 
 The module compiles against `com.mojang:brigadier` but does not bundle it. Paper ships Mojang's Brigadier and Velocity ships an API-compatible fork; both are tested.

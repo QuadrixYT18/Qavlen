@@ -1,3 +1,5 @@
+# Velocity
+
 `qavlen-velocity` targets the Velocity API 4.3. Declare `velocity-api` as `compileOnly`.
 
 ```kotlin
@@ -23,7 +25,9 @@ Commands are registered as Brigadier commands with their aliases. Arguments of t
 Server switching uses Velocity's API directly:
 
 ```kotlin
-player.createConnectionRequest(target).connect().thenAccept { result -> ... }
+player.createConnectionRequest(target).connect().thenAccept { result ->
+    logger.info("Connection result: $result")
+}
 ```
 
 ## Configuration files

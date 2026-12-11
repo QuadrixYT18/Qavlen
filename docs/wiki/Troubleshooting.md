@@ -1,23 +1,69 @@
-**`No generated command descriptor ..._QavlenCommand`**
-The annotation processor did not run. Add `qavlen-commands-processor` with `ksp(...)` (Kotlin, requires the KSP plugin) or `annotationProcessor(...)` (Java). Shading must keep the generated classes; do not minimize them away.
+# Troubleshooting
 
-**`No argument type registered for ...`**
-A parameter type has no `ArgumentType`. Platform types are registered when you create `PaperCommands`, `VelocityCommands` or `JdaCommands`; create the adapter before registering commands. Register custom types with `dispatcher.argumentTypes.register(...)`.
+## Plugin not found
 
-**`Key conflict at '...'` when loading a configuration**
-The file contains a value where the defaults define a section, or the other way round. Qavlen refuses to overwrite it; fix the file or add a migration.
+**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.5'] was not found`
 
-**Translations show the key instead of text**
-The key is missing for the locale and all fallbacks. Check the file name (`de.yml`, `de_DE.yml`), the namespace (`lang/<namespace>/<locale>.yml` is addressed as `namespace:key`) and run `translations.validate()`.
+1. Confirm the requested plugin ID and version appear in the Plugin Portal listing. A not-yet-listed version cannot resolve from `plugins {}`.
+2. Add `gradlePluginPortal()` to `pluginManagement.repositories` in `settings.gradle.kts`.
+3. Check that the ID and version exactly match the Portal listing.
+4. If the requested version is not listed, use the manual JitPack setup in [Installation](Installation).
 
-**`Blocking database call on Server thread`**
-A synchronous `Database` method ran while `forbidBlockingWhen` returned `true`. Use the `Async` variants and switch back to the right thread with `PaperScheduler`.
+## JitPack dependencies cannot be resolved
 
-**Slash commands do not appear**
-Global commands can take time to reach clients. Use `syncGuild` during development. `register` throws if a structure cannot be expressed as a slash command.
+**Error:** `Could not find com.github.QuadrixYT18.Qavlen:qavlen-bom:<version>`
 
-**`ClassNotFoundException` for Kotlin classes on Paper**
-Either list `kotlin-stdlib` under `libraries` in `plugin.yml` or bundle it in the shadow jar.
+- Add `maven("https://jitpack.io")` to dependency resolution in `settings.gradle.kts` when repository mode is centralized.
+- Manual coordinates use the full published Git tag, including its `v` prefix (for example `v0.5.4`).
+- The Gradle plugin maps numeric versions such as `0.5.4` to `v0.5.4`. If overriding `qavlen.version`, use an existing JitPack tag, branch snapshot or commit hash.
+- Open the JitPack build log for the exact tag and check that all module JARs and `qavlen-bom` were published.
 
-**Build fails with "Unsupported class file major version"**
-Qavlen targets Java 25. Use a JDK 25 toolchain.
+## Wrong Java version
+
+**Error:** `UnsupportedClassVersionError` or `Execution failed for task ...: Kotlin compilation ... JVM target`
+
+Qavlen 0.5.5 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
+
+## Missing KSP plugin
+
+**Error:** `The Qavlen KSP processor is selected, but the 'com.google.devtools.ksp' plugin is not applied.`
+
+For Kotlin commands, apply both Kotlin JVM and KSP in `plugins {}`, then select `processors { commandsKsp() }`. The Qavlen plugin does not apply KSP automatically.
+
+## Missing command processor
+
+**Symptom:** command annotations compile, but generated command bindings are absent.
+
+Select `processors { commandsKsp() }` for Kotlin or `processors { commandsJavac() }` for Java. The helper adds `qavlen-commands-processor`; add only one matching processor path. For manual dependencies, use `ksp` or `annotationProcessor`, not `implementation`.
+
+## Invalid platform or adapter selection
+
+**Error:** `The game-paper adapter requires platform('paper').` or a missing platform module diagnostic.
+
+Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.5.
+
+## Platform API is missing
+
+**Error:** `Unresolved reference: org.bukkit...`, `com.velocitypowered...`, or `net.minestom...`
+
+Qavlen platform artifacts do not bundle their server APIs. Add Paper or Velocity APIs as `compileOnly`; add Minestom as `implementation` for a standalone server. A JDA application also declares JDA with `implementation`. See [Installation](Installation).
+
+## Shadow and relocation issues
+
+**Symptom:** duplicate service-file warnings, Kotlin metadata warnings or `NoClassDefFoundError` after deployment.
+
+- Keep platform APIs on `compileOnly` so they are not bundled.
+- Apply Shadow and build the `shadowJar` artifact; do not deploy the thin `jar` if your plugin needs Qavlen classes bundled.
+- Relocate Qavlen and any bundled third-party libraries that can conflict with other plugins.
+- Merge Java service descriptors. Qavlen's plugin and examples use targeted duplicate strategies for `META-INF/services/**` and `.kotlin_module` resources.
+- On Paper, Kotlin can be declared in Paper's `libraries`; on Velocity, bundle and relocate Kotlin when the plugin uses it.
+
+## Missing plugin metadata
+
+**Error:** `Paper JAR is missing plugin.yml or paper-plugin.yml` or `Velocity JAR is missing velocity-plugin.json`.
+
+Either keep valid metadata under `src/main/resources` or configure the matching `qavlen.paper` or `qavlen.velocity` block with a main class and `generateMetadata.set(true)`. The generated file is attached to `processResources`; build the JAR after enabling it. Check the JAR with `qavlenVerifyJar`.
+
+## Configuration Cache problems
+
+Run the failing task with `--configuration-cache` and read Gradle's report under `build/reports/configuration-cache/`. The Qavlen plugin's tested tasks support the cache, but another plugin or build script may be responsible. Update or configure that plugin separately, then repeat the same task twice and confirm Gradle reuses the cache. Report a Qavlen issue with the minimal task and report if the failure points into Qavlen's implementation.

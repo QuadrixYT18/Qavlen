@@ -1,19 +1,24 @@
+# Command Annotations
+
 Annotated command classes are processed at build time. The processor validates them and generates one small Java class per command, `<Class>_QavlenCommand`, which builds the `CommandDefinition` and calls your methods directly. There is no classpath scanning and no reflective method invocation at runtime; `dispatcher.register(instance)` loads the generated class by name.
 
 ```kotlin
-@Command("coins", aliases = ["money"], description = "coins.description")
-@Permission("coins.use")
-class CoinsCommand(private val economy: Economy) {
+@Command("ping")
+class PingCommand {
     @Execute
-    fun balance(@Sender player: Player) { ... }
+    fun ping(context: CommandContext) {
+        context.reply("Pong!")
+    }
+}
+```
 
-    @Subcommand("give")
-    @Permission("coins.admin")
-    @Cooldown(5)
-    fun give(@Sender sender: CommandSender, target: Player, @Range(min = 1.0, max = 1_000_000.0) amount: Int) { ... }
-
-    @Subcommand("admin reset")
-    fun reset(context: CommandContext, @Arg("player-name") name: String, @Greedy @Optional reason: String?) { ... }
+```java
+@Command(name = "ping")
+public final class PingCommand {
+    @Execute
+    public void ping(CommandContext context) {
+        context.reply("Pong!");
+    }
 }
 ```
 

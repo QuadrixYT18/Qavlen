@@ -1,0 +1,23 @@
+# Examples
+
+The repository contains runnable examples under `examples/`. Kotlin and Java versions are provided for each supported target where the API supports both languages.
+
+## Minimal examples
+
+The small configuration example in [Getting Started](Getting-Started) is the minimal starting point. The runnable projects below demonstrate complete integrations and include setup beyond the minimum.
+
+## Practical examples
+
+- [Standalone JVM, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jvm-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jvm-java): annotated commands in a console application.
+- [Paper, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java): platform commands and game integration.
+- [Velocity, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/velocity-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/velocity-java): proxy commands and plugin messaging.
+- [JDA, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jda-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jda-java): Discord slash commands.
+
+## Advanced game examples
+
+- [Paper, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java): arena lifecycle, teams and reconnect handling.
+- [Minestom, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java): a standalone server using the game adapter.
+
+The Paper and Minestom game samples combine arena lifecycle, teams and reconnect handling. The JVM Kotlin example combines commands, typed configuration and translations.
+
+Run tasks and required environment variables are documented in each example's `README.md`. Do not put bot tokens in source files or Gradle scripts.

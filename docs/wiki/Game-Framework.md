@@ -1,54 +1,170 @@
 # Game Framework
 
-Qavlen's game modules are optional. `qavlen-game-api` has no Paper or Minestom dependency. Add `qavlen-game-paper` or `qavlen-game-minestom` only when using that platform.
+The optional Game Framework gives Paper and Minestom games the same match model. `qavlen-game-api` has no Minecraft dependency. `qavlen-game-paper` and `qavlen-game-minestom` provide the platform operations. A simple match needs only a definition, a platform adapter and an arena.
+
+## Install
+
+With the Gradle plugin:
 
 ```kotlin
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
-}
-
-dependencies {
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-game-api:VERSION")
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-game-minestom:VERSION") // or qavlen-game-paper
+qavlen {
+    platform("paper") // or "minestom"
+    modules { game() }
 }
 ```
 
-## Shared match logic
+Paper also needs its API as `compileOnly`. Minestom needs `net.minestom:minestom` as `implementation`; the Qavlen plugin does not add it. For manual installation, add `qavlen-game-api` and one adapter using the same version from a JitPack tag that contains these modules. Confirm that tag exists before resolving the dependencies. See [Installation](Installation).
 
-`GameDefinition` sets a stable game id, player limits, display metadata and the automatic start countdown. Kotlin callers can use `gameDefinition { ... }`, and Java callers can use `GameDefinitionBuilder`. With `autoStart = true`, joining the minimum player count starts the configured countdown; when it completes the match moves to `STARTING`. Set `countdown = Duration.ZERO` for immediate start, or `autoStart = false` to manage the start yourself. A `GameInstance` tracks membership, teams, eliminations, lifecycle state, results, events and countdown subscriptions:
+## A match, step by step
+
+### 1. Define the game
+
+Kotlin can use the typed model directly:
 
 ```kotlin
-val platform = MinestomGamePlatform() // use PaperGamePlatform(plugin) on Paper
-val game = platform.createGame(definition)
-game.listen { event -> logger.info("Game event: $event") }
-game.join(playerId)
-game.start() // only needed when autoStart = false
-game.begin() // STARTING -> RUNNING
-game.end() // RUNNING -> ENDING
-game.finish(GameResult(definition.id, winners = setOf(playerId)))
+val definition = GameDefinition(
+    id = GameId("capture"),
+    name = "Capture the Flag",
+    minPlayers = 2,
+    maxPlayers = 16,
+    countdown = Duration.ofSeconds(10),
+)
 ```
 
-The model-level `arenaDefinition { ... }` builder creates a validated arena layout without platform types; Java callers can use `ArenaDefinitionBuilder`. `GameArenaManager` prepares a world or allocates an isolated instance by name. Team spawn locations are remapped when the arena is cloned. A complete map reset needs a template: Paper copies an offline world directory, while Minestom clones a registered template instance. An arena without a template can still be closed, but reset reports that no clean map source is available. `finishForPlayer` and `finishForTeam` run the cancellable end event before recording a result.
+Java uses `GameDefinitionBuilder` so it does not have to construct a Kotlin value class:
 
-Disconnect handling retains a player's match membership through `disconnect` and `reconnect`; the game mode chooses its grace period and schedules permanent removal with `leave`. The Paper and Minestom examples use 30 seconds.
+```java
+GameDefinition definition = new GameDefinitionBuilder("capture")
+    .name("Capture the Flag")
+    .minPlayers(2)
+    .maxPlayers(16)
+    .countdown(Duration.ofSeconds(10))
+    .build();
+```
 
-Java callers can use `GameInstanceJava`, `GameRegistryJava`, `GameResultJava`, `GameEventJava`, `GameProgressionJava`, `GamePlayerDirectoryJava`, `GamePlayerVisibilityJava`, `GamePresentationJava`, `GameSchedulerJava`, and `GameArenaJava` where Kotlin inline identifiers would otherwise require a mangled JVM method name. These helpers take player, team, and game IDs as ordinary strings; Java can also use the `GameDefinitionBuilder` and `ArenaDefinitionBuilder` constructors.
+`autoStart` defaults to `true`. Once enough players join, the configured countdown starts automatically. Set `autoStart = false` if your mode controls when the countdown starts.
 
-Valid lifecycle transitions are `WAITING -> STARTING -> RUNNING -> ENDING -> CLOSED`; call `end()` and then `finish(result)` to complete a match. A closed instance can be reset to `WAITING`. Closing an instance cancels its countdowns and clears event listeners.
+### 2. Create the platform and game
 
-## Platform services
+Paper plugin:
 
-`GamePlatform` provides player lookup and controls, flight and spectator visibility, main game-thread scheduling, world and instance access, resource-pack delivery and status subscriptions, and titles, action bars, sounds, boss bars, tab-list and scoreboards. `GameLocation`, `GameItem` and `GameResourcePack` keep shared game code free of server API types. A game instance tracks team membership, eliminations and per-player scores and emits typed events for those changes. Arena definitions provide waiting, player and spectator spawns with optional bounds and a platform-specific template name. The adapters can prepare and allocate individual worlds or instances.
+```kotlin
+val platform = PaperGamePlatform(this)
+val match = platform.createGame(definition)
+```
 
-The Paper adapter uses Paper's global, region and entity schedulers through Qavlen's shared `PaperScheduler`. Player changes run on the player's entity scheduler, block operations run on the owning region, and global world settings run on the global scheduler. The Minestom adapter uses its server scheduler; Minestom has no Folia-style region or entity scheduler, so all four scheduling methods use that server scheduler. `PaperGames.factory(plugin)` and `MinestomGames.factory(server)` create one tracked platform per factory and release its games and arenas when the factory is closed.
+Minestom server:
 
-On Folia, worlds must be loaded before the server starts. `createWorld` can only return an already loaded world; it fails with an explanation if the requested world is absent. `removeWorld` returns `false` because runtime world unloading is not supported by this adapter. This means dynamic arena allocation works only when its named world was preloaded. The adapter does not clone map templates. World-wide entity enumeration is rejected on Folia because it would cross region ownership; use region-scoped entity work through `executeAt`/`laterAt` instead. For calls made outside a known owner thread, prefer the `*Async` player, world, and entity methods. Synchronous entity and block methods require the caller to already be on the owning entity or region thread.
+```kotlin
+val platform = MinestomGamePlatform()
+val match = platform.createGame(definition)
+```
 
-Paper and Folia use the same `plugin.yml` entry, `folia-supported: true`, only for plugins whose own event listeners and other server API calls also meet Folia's threading rules. The framework cannot make unrelated plugin code Folia-safe automatically. Minestom adapter tests start a real Minestom server; Paper adapter tests cover the adapter lifecycle with a test plugin proxy, and the Java scheduler facade is compile- and signature-tested. A live Folia server is not available in the automated test environment, so no live Folia startup or operation test has been completed.
+Keep the platform for the plugin or server lifetime, then close it during shutdown.
 
-For Paper, templates are copied from offline world directories, then loaded as separate named worlds. Folia cannot load or unload worlds dynamically, so arena worlds must be preloaded; runtime template copying and resets are rejected. Minestom templates are registered template instances: loaded chunks are copied into an allocated instance and can be restored by discarding changed chunks and loading clean copies again. Minestom currently returns `false` for generic game-rule changes because its instance API does not expose a compatible generic rule setter.
+### 3. Prepare an arena
 
-## Current scope
+```kotlin
+val arenaDefinition = ArenaDefinition(
+    id = "capture-map",
+    world = "capture-world",
+    waitingSpawn = GameLocation("capture-world", 0.5, 65.0, 0.5),
+    playerSpawns = listOf(
+        GameLocation("capture-world", -4.5, 65.0, 0.5),
+        GameLocation("capture-world", 4.5, 65.0, 0.5),
+    ),
+    spectatorSpawn = GameLocation("capture-world", 0.5, 70.0, 0.5),
+)
+val arena = platform.arenas.prepare(arenaDefinition).join()
+```
 
-`GameProgressionProvider` is an optional boundary for external statistics and reward storage. `GameProgression` connects it to a match completion event; provider implementations own persistence, idempotency and reward policy. The framework does not bundle a database, economy, matchmaking queue or cross-server Redis coordination.
+Paper prepares a world; Minestom prepares an instance. Register an appropriate clean template if the arena must be reset between rounds. On Folia, worlds must be loaded before startup and dynamic world creation or removal is unavailable. See the [Paper and Folia limits](#platform-differences).
+
+### 4. Add players
+
+Call `match.join(GamePlayerId(playerId))` after the platform reports a player joining. Use the player's UUID string as the ID on Minecraft platforms. The join returns `false` if the game is full, not waiting, already contains that player, or an event listener cancels the join.
+
+The Java facade `GameInstanceJava.join(match, playerId)` accepts a regular string. The full Paper and Minestom Java examples show platform event registration and teleporting players to the selected spawn.
+
+### 5. Start the countdown
+
+With `autoStart = true`, the match starts a countdown when `minPlayers` is reached. To manage it manually, use `match.startCountdown { remaining -> ... }` after enough players have joined. The returned `AutoCloseable` cancels that countdown. A player leaving below the minimum also cancels an automatic countdown.
+
+### 6. Start the round
+
+When the countdown expires, the state changes from `WAITING` to `STARTING`. Listen for that state and call `match.begin()` after the mode has finished preparing its round:
+
+```kotlin
+match.listen { event ->
+    if (event is GameEvent.StateChanged && event.current == GameState.STARTING) {
+        match.begin()
+    }
+}
+```
+
+`begin()` changes `STARTING` to `RUNNING`. It returns `false` if the match is in another state.
+
+### 7. Teams and points
+
+Create teams before play starts and assign players with `assignTeam` or `assignTeamBalanced`:
+
+```kotlin
+match.addTeam(GameTeam(TeamId("red"), "Red", maxPlayers = 8))
+match.addTeam(GameTeam(TeamId("blue"), "Blue", maxPlayers = 8))
+val team = match.assignTeamBalanced(playerId)
+match.addScore(playerId, 1)
+```
+
+Team capacity, locks, player score, elimination and respawn are part of the shared match model. Platform scoreboards and team presentation are separate services on `GamePlatform`.
+
+### 8. Choose a winner
+
+Use `finishForTeam(teamId)` or `finishForPlayer(playerId)` to record a winner and close the match. These methods run the cancellable end event before saving the result. `draw(reason)` records a draw. A custom `GameResult` can be passed to `end()` and `finish(result)` when the mode needs explicit winner validation.
+
+### 9. Finish and clean up
+
+A completed match reaches `CLOSED`. Close the match or platform during shutdown. Use a listener to clear temporary mode state or distribute rewards through your own service.
+
+### 10. Reset the arena
+
+After the match closes, `match.reset()` returns its logical state to `WAITING`. `arena.reset()` restores the world or instance from its registered template. These are separate operations. Without a clean template, arena reset cannot restore changed blocks or map state. Paper copies an offline world directory; Minestom copies a registered template instance.
+
+## Complete examples
+
+Start with the complete runnable code for your platform and language:
+
+| Platform | Kotlin | Java |
+| --- | --- | --- |
+| Paper | [Paper Kotlin example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) | [Paper Java example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java) |
+| Minestom | [Minestom Kotlin example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) | [Minestom Java example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java) |
+
+These examples include platform lifecycle wiring, team setup, arena preparation, player joins, reconnect handling and presentation. The examples compile in CI. Extensive live Minecraft server runtime tests were not performed for this release.
+
+## Platform differences
+
+| Concern | Paper | Minestom |
+| --- | --- | --- |
+| Adapter | `PaperGamePlatform(plugin)` | `MinestomGamePlatform()` |
+| Player and world work | Paper global, region and entity schedulers | Minestom server scheduler |
+| Arena | Named Paper world | Minestom instance |
+| Template reset | Copies an offline world directory; not available as dynamic loading/unloading on Folia | Clones a registered template instance |
+| Server API | Provided by Paper; declare as `compileOnly` | Add Minestom as `implementation` |
+
+Use the platform's scheduler for entity and world changes. On Folia, synchronous calls must run on the owning entity or region thread. The adapter does not make unrelated plugin code Folia-safe.
+
+## Advanced features
+
+- **Reconnect:** `disconnect(playerId)` retains match membership; `reconnect(playerId)` restores it. Your mode chooses the grace period and schedules `leave` after expiry.
+- **Spectators:** use the configured spectator spawn and platform player APIs to set spectator mode, visibility and presentation. Game logic does not automatically add late joiners as spectators.
+- **Map voting:** `GameMapVoting` stores one map vote per player and returns the winning map ID. Your mode decides when voting opens and allocates the selected arena.
+- **Resource packs:** `GameResourcePack` describes an HTTP(S) pack, hash and prompt. Platform status callbacks report the client's response; the mode chooses whether refusal blocks play.
+- **Scheduling:** use the game scheduler for countdowns and platform scheduler for server operations. Paper/Folia and Minestom have different thread ownership rules.
+- **Rewards and statistics:** `GameProgressionProvider` is an optional integration boundary. Qavlen does not include an economy, database, reward policy or persistent statistics implementation.
+
+## Java API
+
+Kotlin model properties stay typed with `GameId`, `TeamId` and `GamePlayerId`. Java-facing helpers such as `GameInstanceJava`, `GameResultJava`, `GameEventJava`, `GameRegistryJava`, `GameArenaJava`, `GamePlayerDirectoryJava` and `GamePresentationJava` accept ordinary string IDs where value-class mangling would otherwise make a method awkward to call. Use `GameDefinitionBuilder` and `ArenaDefinitionBuilder` when creating definitions from Java.
+
+## Limits
+
+The shared API handles one in-process game instance. It does not provide matchmaking, a multi-server coordinator, a module loader, an economy, a persistence backend or automatic spectator policy. Statistics and rewards need an application-owned `GameProgressionProvider`.

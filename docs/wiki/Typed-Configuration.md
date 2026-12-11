@@ -1,3 +1,5 @@
+# Typed Configuration
+
 Typed configurations bind a whole file to a class: a Kotlin data class with default values, a Java record or a Java bean. They live in `qavlen-serialization`, so plugins that only need the path-based [Configuration](Configuration) API do not pull in Jackson.
 
 ```kotlin

@@ -1,3 +1,5 @@
+# Storage
+
 `qavlen-storage` provides pooled JDBC access with HikariCP. Add the JDBC driver yourself.
 
 ```kotlin
@@ -12,7 +14,7 @@ Migrations(database)
     .migrate()
 
 database.queryFirstAsync("SELECT coins FROM players WHERE uuid = ?", { it.getLong(1) }, player.uniqueId.toString())
-    .thenAccept { coins -> ... }
+    .thenAccept { coins -> logger.info("Player balance: $coins") }
 ```
 
 ```java

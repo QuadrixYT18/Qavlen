@@ -1,3 +1,5 @@
+# Paper
+
 `qavlen-paper` targets Paper 26.3 and is safe to use on Folia when you follow the threading notes below. Declare `paper-api` as `compileOnly`.
 
 ## Commands
@@ -76,12 +78,15 @@ Items cannot be moved in or out of menus unless `allowItemMovement` is enabled; 
 ## Events
 
 ```kotlin
-val subscription = Events.listen(plugin, PlayerJoinEvent::class.java) { event -> ... }
+val subscription = Events.listen(plugin, PlayerJoinEvent::class.java) { event ->
+    plugin.logger.info("${event.player.name} joined")
+}
 subscription.close() // unregisters
 ```
 
 ```java
-EventSubscription subscription = Events.listen(plugin, PlayerJoinEvent.class, event -> ...);
+EventSubscription subscription = Events.listen(plugin, PlayerJoinEvent.class,
+    event -> plugin.getLogger().info(event.getPlayer().getName() + " joined"));
 ```
 
 `plugin.listen<PlayerJoinEvent> { ... }` is the Kotlin shorthand. Priority and `ignoreCancelled` are optional parameters.
@@ -119,7 +124,9 @@ In multi-line translations, close MiniMessage tags on the line that opens them, 
 ## Plugin messaging
 
 ```kotlin
-val channel = PluginChannel(plugin, "myplugin:sync") { player, data -> ... }
+val channel = PluginChannel(plugin, "myplugin:sync") { player, data ->
+    plugin.logger.info("Received ${data.size} bytes from ${player.name}")
+}
 channel.send(player, bytes) // through this player's connection
 channel.send(bytes)         // through any online player; false if nobody is online
 channel.close()

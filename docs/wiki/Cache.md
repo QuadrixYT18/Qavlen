@@ -1,3 +1,5 @@
+# Caching
+
 `qavlen-cache` provides `LocalCache`, an in-memory cache backed by Caffeine, behind the `Cache` interface that [Redis](Redis) implements as well.
 
 ```kotlin
@@ -7,7 +9,7 @@ val profiles = LocalCache.builder()
     .build<UUID, Profile>()
 
 val profile = profiles.get(uuid) { loadProfile(it) }
-profiles.getAsync(uuid) { database.queryFirstAsync(...) }
+val pendingProfile = profiles.getAsync(uuid) { key -> loadProfileAsync(key) }
 ```
 
 ```java

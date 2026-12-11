@@ -1,33 +1,46 @@
-Qavlen requires **Java 25**. Kotlin projects need Kotlin 2.4 or newer.
+# Getting Started
 
-1. Add the JitPack repository and the modules you need, see [Installation](Installation).
-2. If you declare commands with annotations, add `qavlen-commands-processor` to `ksp` (Kotlin) or `annotationProcessor` (Java).
-3. Create a `CommandDispatcher`, register your commands and connect it to your platform.
+This guide creates a small JVM application using Qavlen's configuration module. Qavlen 0.5.4 is the latest published library release; Java 25 or newer is required.
 
-A complete console application:
+## 1. Add the dependency
+
+In `build.gradle.kts`:
 
 ```kotlin
-@Command("hello")
-class HelloCommand {
-    @Execute
-    fun greet(context: CommandContext, @Optional name: String?) {
-        context.reply("Hello ${name ?: context.source.name}!")
-    }
+repositories {
+    mavenCentral()
+    maven("https://jitpack.io")
 }
 
-fun main() {
-    val dispatcher = CommandDispatcher()
-    dispatcher.register(HelloCommand())
-    val console = object : CommandSource {
-        override val name = "console"
-        override val id = "console"
-        override val locale: Locale = Locale.ENGLISH
-        override val handle: Any = this
-        override fun hasPermission(permission: String) = true
-        override fun sendMessage(message: String) = println(message)
-    }
-    generateSequence(::readlnOrNull).forEach { dispatcher.execute(console, it) }
+dependencies {
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.4"))
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
 
-On Paper, Velocity and Discord the platform module provides the `CommandSource`; see [Paper](Paper), [Velocity](Velocity) and [JDA](JDA).
+## 2. Load a configuration
+
+```kotlin
+import de.quadrixyt.qavlen.config.YamlConfig
+import java.nio.file.Path
+
+fun main() {
+    val config = YamlConfig.load(Path.of("config.yml"))
+    val serverName = config.getString("server.name", "lobby")
+    println("Starting $serverName")
+}
+```
+
+On the first run, Qavlen creates the YAML file when needed. The fallback value is used when `server.name` is absent.
+
+## 3. Run it
+
+Apply Gradle's `application` plugin and set the main class, then run `./gradlew run`. For Kotlin, use the `main` function's generated class name (for example `example.MainKt`); for Java, use the fully qualified class name.
+
+## Choose a platform
+
+For Paper or Velocity, add the platform API as `compileOnly` and use the matching Qavlen adapter. For Minestom or JDA applications, add that API as `implementation`. The platform API is not supplied by Qavlen. See [Installation](Installation), then follow the relevant [platform guide](Home#platforms).
+
+Kotlin annotated commands need the Kotlin JVM and KSP plugins, with `commandsKsp()` selected in the Qavlen plugin. Java annotated commands use `java` and `commandsJavac()`. See [Annotations](Annotations) for a complete command example.
+
+The Gradle plugin uses ID `io.github.quadrixyt18.qavlen`. Confirm the ID and version are listed in the Gradle Plugin Portal before using its plugin DSL; the [Gradle Plugin guide](Gradle-Plugin) documents its configuration.
