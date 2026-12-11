@@ -221,7 +221,9 @@ public class QavlenPlugin : Plugin<Project> {
 
 /** Configuration for Qavlen coordinates and optional modules. */
 public open class QavlenExtension internal constructor(private val project: Project) {
-    public val version: Property<String> = project.objects.property(String::class.java).convention(project.version.toString())
+    private val implementationVersion = QavlenPlugin::class.java.`package`.implementationVersion
+    public val version: Property<String> = project.objects.property(String::class.java)
+        .convention(implementationVersion?.takeIf(String::isNotBlank) ?: project.version.toString())
     public val projectVersion: Property<String> = project.objects.property(String::class.java)
         .convention(project.provider { project.version.toString() })
     public val selectedModules: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
@@ -321,7 +323,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         val configuration = project.configurations.findByName(configurationName)
             ?: project.configurations.create(configurationName)
         if (bomConfigurations.add(configurationName)) {
-            val bom = project.providers.provider { "$GROUP_ID:qavlen-bom:${version.get()}" }
+            val bom = project.providers.provider { "$GROUP_ID:qavlen-bom:${jitPackVersion(version.get())}" }
                 .map { notation -> project.dependencies.platform(notation) }
             project.dependencies.addProvider(configuration.name, bom)
         }
@@ -367,6 +369,11 @@ public open class QavlenExtension internal constructor(private val project: Proj
 
     private companion object {
         const val GROUP_ID = "com.github.QuadrixYT18.Qavlen"
+        val releaseVersionPattern = Regex("\\d+\\.\\d+\\.\\d+")
+
+        fun jitPackVersion(version: String): String =
+            if (releaseVersionPattern.matches(version)) "v$version" else version
+
         val supportedConfigurations = setOf(
             "api",
             "implementation",

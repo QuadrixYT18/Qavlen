@@ -40,7 +40,7 @@ class QavlenPluginTest {
             plugins {
                 id("java")
                 id("application")
-                id("de.quadrixyt.qavlen")
+                id("io.github.quadrixyt18.qavlen")
             }
 
             qavlen {
@@ -71,7 +71,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"toolchain-sample\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             java { toolchain.languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(21)) }
             qavlen {
                 version.set("$qavlenVersion")
@@ -101,7 +101,7 @@ class QavlenPluginTest {
         writeSettings("late-platform")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { game() }
@@ -127,7 +127,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"api-game\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java-library"); id("de.quadrixyt.qavlen") }
+            plugins { id("java-library"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { module("game-api", "api") }
@@ -152,7 +152,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"invalid-api-scope\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { api("core") }
@@ -174,7 +174,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"multiple-platforms\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 platform("paper")
@@ -198,7 +198,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"runtime-scope\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { runtimeOnly("config") }
@@ -221,7 +221,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"invalid-relocation\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { core() }
@@ -246,7 +246,7 @@ class QavlenPluginTest {
             """
             plugins {
                 id 'java'
-                id 'de.quadrixyt.qavlen'
+                id 'io.github.quadrixyt18.qavlen'
             }
 
             qavlen {
@@ -277,7 +277,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"processor-sample\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 processors { commandsJavac() }
@@ -300,7 +300,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle").writeText("rootProject.name = 'processor-sample'")
         File(projectDir.toFile(), "build.gradle").writeText(
             """
-            plugins { id 'java'; id 'de.quadrixyt.qavlen' }
+            plugins { id 'java'; id 'io.github.quadrixyt18.qavlen' }
             qavlen {
                 version.set('$qavlenVersion')
                 processors { commandsKsp() }
@@ -323,7 +323,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"missing-ksp\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 modules { commands() }
@@ -346,7 +346,7 @@ class QavlenPluginTest {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"paper-sample\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
                 projectVersion.set("1.0.0")
@@ -386,7 +386,7 @@ class QavlenPluginTest {
         writeSettings("paper-plugin")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             version = "1.2.3"
             qavlen {
                 version.set("$qavlenVersion")
@@ -431,7 +431,7 @@ class QavlenPluginTest {
         writeSettings("velocity-plugin")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
-            plugins { id("java"); id("de.quadrixyt.qavlen") }
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             version = "2.0.0"
             qavlen {
                 version.set("$qavlenVersion")

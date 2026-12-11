@@ -1,7 +1,18 @@
+import org.gradle.plugin.compatibility.compatibility
+
 plugins {
     id("qavlen.library")
     `java-gradle-plugin`
     alias(libs.plugins.gradle.plugin.publish)
+}
+
+val pluginPortalGroup = "io.github.quadrixyt18.qavlen"
+group = pluginPortalGroup
+
+publishing {
+    publications.withType<org.gradle.api.publish.maven.MavenPublication>().configureEach {
+        groupId = pluginPortalGroup
+    }
 }
 
 gradlePlugin {
@@ -9,13 +20,22 @@ gradlePlugin {
     vcsUrl.set("https://github.com/QuadrixYT18/Qavlen")
     plugins {
         create("qavlen") {
-            id = "de.quadrixyt.qavlen"
+            id = "io.github.quadrixyt18.qavlen"
             implementationClass = "de.quadrixyt.qavlen.gradle.QavlenPlugin"
             displayName = "Qavlen Gradle Plugin"
             description = "Configures Qavlen modules and platform integrations."
             tags.set(listOf("qavlen", "minecraft", "paper", "velocity", "minestom"))
+            compatibility {
+                features {
+                    configurationCache = true
+                }
+            }
         }
     }
+}
+
+tasks.jar {
+    manifest.attributes["Implementation-Version"] = project.version
 }
 
 dependencies {
@@ -26,12 +46,24 @@ val gradlePluginTestRepository = rootProject.layout.buildDirectory.dir("testkit-
 val gradlePluginTestPublicationTasks = listOf(
     ":bom",
     ":brigadier",
+    ":cache",
+    ":cache-redis",
     ":commands",
+    ":commands-processor",
     ":config",
     ":core",
+    ":game:api",
+    ":game:minestom",
+    ":game:paper",
     ":language",
+    ":network",
     ":platform:paper",
     ":platform:velocity",
+    ":platform:jda",
+    ":scheduler",
+    ":serialization",
+    ":storage",
+    ":updater",
 ).map { path -> rootProject.project(path).tasks.matching { it.name == "publishMavenPublicationToTestKitRepository" } }
 
 val publishGradlePluginTestFixtures = tasks.register("publishGradlePluginTestFixtures") {
@@ -39,6 +71,8 @@ val publishGradlePluginTestFixtures = tasks.register("publishGradlePluginTestFix
     description = "Publishes Qavlen modules used by Gradle plugin TestKit projects to an isolated local Maven repository."
     dependsOn(gradlePluginTestPublicationTasks)
 }
+
+publishGradlePluginTestFixtures.configure { dependsOn(rootProject.tasks.named("cleanGradlePluginTestRepository")) }
 
 tasks.test {
     dependsOn(publishGradlePluginTestFixtures)
