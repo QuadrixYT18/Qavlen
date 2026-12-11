@@ -11,6 +11,21 @@ class QavlenPluginTest {
     @TempDir
     lateinit var projectDir: Path
 
+    private fun writeSettings(projectName: String) {
+        File(projectDir.toFile(), "settings.gradle.kts").writeText(
+            """
+            dependencyResolutionManagement {
+                repositories {
+                    mavenLocal()
+                    mavenCentral()
+                    maven("https://repo.papermc.io/repository/maven-public/")
+                }
+            }
+            rootProject.name = "$projectName"
+            """.trimIndent(),
+        )
+    }
+
     @Test
     fun `selected game adapter follows platform`() {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"sample\"")
@@ -77,7 +92,7 @@ class QavlenPluginTest {
 
     @Test
     fun `platform selected after game modules adds matching adapter`() {
-        File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"late-platform\"")
+        writeSettings("late-platform")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
@@ -92,7 +107,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "qavlenDependencies", "--configuration", "implementation")
+            .withArguments("qavlenCheck", "qavlenDependencies")
             .build()
 
         assertTrue(result.output.contains("qavlen-game-api"), result.output)
@@ -361,7 +376,7 @@ class QavlenPluginTest {
 
     @Test
     fun `paper metadata is packaged and verified in the built jar`() {
-        File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"paper-plugin\"")
+        writeSettings("paper-plugin")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }
@@ -406,7 +421,7 @@ class QavlenPluginTest {
 
     @Test
     fun `velocity metadata is packaged and verified in the built jar`() {
-        File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"velocity-plugin\"")
+        writeSettings("velocity-plugin")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
             plugins { id("java"); id("de.quadrixyt.qavlen") }

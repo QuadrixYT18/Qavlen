@@ -61,7 +61,8 @@ public class QavlenPlugin : Plugin<Project> {
             val metadataTask = project.tasks.named("qavlenGenerateMetadata", QavlenGenerateMetadataTask::class.java)
             project.tasks.named("processResources", ProcessResources::class.java).configure { resources ->
                 resources.from(metadataTask.flatMap { it.outputFile })
-                val velocityMetadata = project.tasks.named("qavlenGenerateVelocityMetadata", QavlenGenerateVelocityMetadataTask::class.java)
+                val velocityMetadata =
+                    project.tasks.named("qavlenGenerateVelocityMetadata", QavlenGenerateVelocityMetadataTask::class.java)
                 resources.from(velocityMetadata.flatMap { it.outputFile })
             }
             project.pluginManager.withPlugin("application") {
@@ -164,9 +165,10 @@ public class QavlenPlugin : Plugin<Project> {
                 if (task.name == "shadowJar") {
                     extension.relocations.get().forEach { (source, target) ->
                         val methods = task.javaClass.methods.filter { method ->
-                            method.name == "relocate" && method.parameterTypes
-                                .take(2)
-                                .all { it == String::class.java }
+                            method.name == "relocate" &&
+                                method.parameterTypes
+                                    .take(2)
+                                    .all { it == String::class.java }
                         }
                         val simpleRelocation = methods.firstOrNull { it.parameterTypes.size == 2 }
                         if (simpleRelocation != null) {
@@ -199,7 +201,9 @@ public open class QavlenExtension internal constructor(private val project: Proj
     public val selectedProcessors: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
     internal val kspPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
     internal val javaPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
+
     public val selectedPlatform: Property<String> = project.objects.property(String::class.java).convention("standalone")
+
     /** Java version used only by Qavlen's local server launch tasks. */
     public val developmentJavaVersion: Property<Int> = project.objects.property(Int::class.java).convention(25)
     public val relocations: MapProperty<String, String> = project.objects.mapProperty(
@@ -456,6 +460,7 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun jda(): Unit = extension.platform("jda")
     public fun minestom(): Unit = extension.platform("minestom")
     public fun standalone(): Unit = extension.platform("standalone")
+
     /** Adds a module by its published artifact short name, for modules not yet given a dedicated DSL method. */
     public fun module(name: String): Unit = extension.module(name)
     public fun module(name: String, configuration: String): Unit = extension.module(name, configuration)
@@ -634,39 +639,56 @@ public abstract class QavlenDependenciesTask : DefaultTask() {
 /** Generates a Paper plugin.yml only when explicitly requested. */
 @DisableCachingByDefault(because = "The task writes optional project-specific metadata.")
 public abstract class QavlenGenerateMetadataTask : DefaultTask() {
-    @get:Input public abstract val pluginName: Property<String>
+    @get:Input
+    public abstract val pluginName: Property<String>
 
-    @get:Input public abstract val pluginDescription: Property<String>
+    @get:Input
+    public abstract val pluginDescription: Property<String>
 
-    @get:Input public abstract val authors: ListProperty<String>
+    @get:Input
+    public abstract val authors: ListProperty<String>
 
-    @get:Input public abstract val website: Property<String>
+    @get:Input
+    public abstract val website: Property<String>
 
-    @get:Input public abstract val prefix: Property<String>
+    @get:Input
+    public abstract val prefix: Property<String>
 
-    @get:Input public abstract val load: Property<String>
+    @get:Input
+    public abstract val load: Property<String>
 
-    @get:Input public abstract val dependencies: ListProperty<String>
+    @get:Input
+    public abstract val dependencies: ListProperty<String>
 
-    @get:Input public abstract val softDependencies: ListProperty<String>
+    @get:Input
+    public abstract val softDependencies: ListProperty<String>
 
-    @get:Input public abstract val loadBefore: ListProperty<String>
+    @get:Input
+    public abstract val loadBefore: ListProperty<String>
 
-    @get:Input public abstract val provides: ListProperty<String>
+    @get:Input
+    public abstract val provides: ListProperty<String>
 
-    @get:Input public abstract val libraries: ListProperty<String>
+    @get:Input
+    public abstract val libraries: ListProperty<String>
 
-    @get:Input public abstract val mainClass: Property<String>
+    @get:Input
+    public abstract val mainClass: Property<String>
 
-    @get:Input public abstract val version: Property<String>
+    @get:Input
+    public abstract val version: Property<String>
 
-    @get:Input public abstract val apiVersion: Property<String>
+    @get:Input
+    public abstract val apiVersion: Property<String>
 
-    @get:Input public abstract val foliaSupported: Property<Boolean>
+    @get:Input
+    public abstract val foliaSupported: Property<Boolean>
 
-    @get:Input public abstract val enabledByConfiguration: Property<Boolean>
+    @get:Input
+    public abstract val enabledByConfiguration: Property<Boolean>
 
-    @get:OutputFile public abstract val outputFile: RegularFileProperty
+    @get:OutputFile
+    public abstract val outputFile: RegularFileProperty
 
     init {
         onlyIf("Paper metadata generation is enabled in qavlen.paper.generateMetadata") { enabledByConfiguration.get() }
@@ -741,20 +763,44 @@ public abstract class QavlenGenerateMetadataTask : DefaultTask() {
 }
 
 /** Generates the Velocity metadata file for an explicitly configured Kotlin or Java entry point. */
+
 @DisableCachingByDefault(because = "The task writes optional project-specific metadata.")
 public abstract class QavlenGenerateVelocityMetadataTask : DefaultTask() {
-    @get:Input public abstract val id: Property<String>
-    @get:Input public abstract val pluginName: Property<String>
-    @get:Input public abstract val pluginDescription: Property<String>
-    @get:Input public abstract val url: Property<String>
-    @get:Input public abstract val authors: ListProperty<String>
-    @get:Input public abstract val version: Property<String>
-    @get:Input public abstract val mainClass: Property<String>
-    @get:Input public abstract val dependencies: ListProperty<String>
-    @get:Input public abstract val optionalDependencies: ListProperty<String>
-    @get:Input public abstract val provides: ListProperty<String>
-    @get:Input public abstract val enabledByConfiguration: Property<Boolean>
-    @get:OutputFile public abstract val outputFile: RegularFileProperty
+    @get:Input
+    public abstract val id: Property<String>
+
+    @get:Input
+    public abstract val pluginName: Property<String>
+
+    @get:Input
+    public abstract val pluginDescription: Property<String>
+
+    @get:Input
+    public abstract val url: Property<String>
+
+    @get:Input
+    public abstract val authors: ListProperty<String>
+
+    @get:Input
+    public abstract val version: Property<String>
+
+    @get:Input
+    public abstract val mainClass: Property<String>
+
+    @get:Input
+    public abstract val dependencies: ListProperty<String>
+
+    @get:Input
+    public abstract val optionalDependencies: ListProperty<String>
+
+    @get:Input
+    public abstract val provides: ListProperty<String>
+
+    @get:Input
+    public abstract val enabledByConfiguration: Property<Boolean>
+
+    @get:OutputFile
+    public abstract val outputFile: RegularFileProperty
 
     init {
         onlyIf("Velocity metadata generation is enabled in qavlen.velocity.generateMetadata") {
@@ -850,7 +896,8 @@ public abstract class QavlenVerifyJarTask : DefaultTask() {
     @get:PathSensitive(PathSensitivity.RELATIVE)
     public abstract val jarFile: RegularFileProperty
 
-    @get:Input public abstract val platform: Property<String>
+    @get:Input
+    public abstract val platform: Property<String>
 
     @TaskAction
     public fun verify() {
