@@ -5,11 +5,14 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.DuplicatesStrategy
+import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
+import org.gradle.api.tasks.AbstractCopyTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
@@ -163,6 +166,31 @@ public class QavlenPlugin : Plugin<Project> {
         project.pluginManager.withPlugin("com.gradleup.shadow") {
             project.tasks.configureEach { task ->
                 if (task.name == "shadowJar") {
+                    val copyTask = task as? AbstractCopyTask
+                        ?: error("The applied Shadow plugin's shadowJar task is not a Gradle copy task.")
+                    copyTask.eachFile(
+                        Action<FileCopyDetails> { details ->
+                            if (details.path.startsWith("META-INF/services/") || details.path.endsWith(".kotlin_module")) {
+                                details.duplicatesStrategy = DuplicatesStrategy.INCLUDE
+                            }
+                        },
+                    )
+                    val transformersMethod = task.javaClass.methods.firstOrNull { method ->
+                        method.name == "getTransformers" && method.parameterCount == 0
+                    }
+                    val transformers = transformersMethod?.invoke(task)
+                    val transformerValues = transformers?.javaClass?.methods
+                        ?.firstOrNull { method -> method.name == "get" && method.parameterCount == 0 }
+                        ?.invoke(transformers) as? Iterable<*>
+                    val serviceTransformerRegistered = transformerValues
+                        ?.any { transformer -> transformer?.javaClass?.simpleName == "ServiceFileTransformer" }
+                        ?: false
+                    if (!serviceTransformerRegistered) {
+                        val mergeServices = task.javaClass.methods.firstOrNull { method ->
+                            method.name == "mergeServiceFiles" && method.parameterCount == 0
+                        } ?: error("The applied Shadow plugin does not support mergeServiceFiles().")
+                        mergeServices.invoke(task)
+                    }
                     extension.relocations.get().forEach { (source, target) ->
                         val methods = task.javaClass.methods.filter { method ->
                             method.name == "relocate" &&

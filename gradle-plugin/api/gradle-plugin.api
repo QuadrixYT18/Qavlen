@@ -1,7 +1,11 @@
 public abstract class de/quadrixyt/qavlen/gradle/QavlenCheckTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
+	public abstract fun getJavaPluginApplied ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKspPluginApplied ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModules ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getPlatform ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProcessors ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getScopes ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
 	public final fun validate ()V
 }
@@ -10,27 +14,41 @@ public abstract class de/quadrixyt/qavlen/gradle/QavlenDependenciesTask : org/gr
 	public fun <init> ()V
 	public abstract fun getModules ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getPlatform ()Lorg/gradle/api/provider/Property;
+	public abstract fun getScopes ()Lorg/gradle/api/provider/SetProperty;
 	public final fun printDependencies ()V
 }
 
 public abstract class de/quadrixyt/qavlen/gradle/QavlenDoctorTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public final fun diagnose ()V
+	public abstract fun getDevelopmentJavaVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getJavaPluginApplied ()Lorg/gradle/api/provider/Property;
+	public abstract fun getKspPluginApplied ()Lorg/gradle/api/provider/Property;
 	public abstract fun getModules ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getPlatform ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProcessors ()Lorg/gradle/api/provider/SetProperty;
+	public abstract fun getScopes ()Lorg/gradle/api/provider/SetProperty;
 	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
 }
 
 public class de/quadrixyt/qavlen/gradle/QavlenExtension {
+	public final fun getDevelopmentJavaVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getMinestomArguments ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getMinestomMainClass ()Lorg/gradle/api/provider/Property;
 	public final fun getPaper ()Lde/quadrixyt/qavlen/gradle/QavlenPaperConfiguration;
 	public final fun getPaperServerArguments ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getPaperServerDirectory ()Lorg/gradle/api/file/DirectoryProperty;
 	public final fun getPaperServerJar ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun getProjectVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getRelocations ()Lorg/gradle/api/provider/MapProperty;
+	public final fun getSelectedDependencyScopes ()Lorg/gradle/api/provider/SetProperty;
 	public final fun getSelectedModules ()Lorg/gradle/api/provider/SetProperty;
 	public final fun getSelectedPlatform ()Lorg/gradle/api/provider/Property;
+	public final fun getSelectedProcessors ()Lorg/gradle/api/provider/SetProperty;
+	public final fun getVelocity ()Lde/quadrixyt/qavlen/gradle/QavlenVelocityConfiguration;
 	public final fun getVersion ()Lorg/gradle/api/provider/Property;
+	public final fun module (Ljava/lang/String;)V
+	public final fun module (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun modules (Lkotlin/jvm/functions/Function1;)V
 	public final fun modules (Lorg/gradle/api/Action;)V
 	public final fun paper (Lkotlin/jvm/functions/Function1;)V
@@ -40,16 +58,46 @@ public class de/quadrixyt/qavlen/gradle/QavlenExtension {
 	public final fun processors (Lorg/gradle/api/Action;)V
 	public final fun shadow (Lkotlin/jvm/functions/Function1;)V
 	public final fun shadow (Lorg/gradle/api/Action;)V
+	public final fun velocity (Lkotlin/jvm/functions/Function1;)V
+	public final fun velocity (Lorg/gradle/api/Action;)V
 }
 
 public abstract class de/quadrixyt/qavlen/gradle/QavlenGenerateMetadataTask : org/gradle/api/DefaultTask {
 	public fun <init> ()V
 	public final fun generate ()V
 	public abstract fun getApiVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getAuthors ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getEnabledByConfiguration ()Lorg/gradle/api/provider/Property;
 	public abstract fun getFoliaSupported ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLibraries ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getLoad ()Lorg/gradle/api/provider/Property;
+	public abstract fun getLoadBefore ()Lorg/gradle/api/provider/ListProperty;
 	public abstract fun getMainClass ()Lorg/gradle/api/provider/Property;
 	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPluginDescription ()Lorg/gradle/api/provider/Property;
 	public abstract fun getPluginName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPrefix ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProvides ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getSoftDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getWebsite ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract class de/quadrixyt/qavlen/gradle/QavlenGenerateVelocityMetadataTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public final fun generate ()V
+	public abstract fun getAuthors ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getEnabledByConfiguration ()Lorg/gradle/api/provider/Property;
+	public abstract fun getId ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMainClass ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOptionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getOutputFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPluginDescription ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPluginName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProvides ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getUrl ()Lorg/gradle/api/provider/Property;
 	public abstract fun getVersion ()Lorg/gradle/api/provider/Property;
 }
 
@@ -62,26 +110,59 @@ public abstract class de/quadrixyt/qavlen/gradle/QavlenInfoTask : org/gradle/api
 }
 
 public final class de/quadrixyt/qavlen/gradle/QavlenModules {
+	public final fun annotationProcessor (Ljava/lang/String;)V
+	public final fun api (Ljava/lang/String;)V
 	public final fun brigadier ()V
 	public final fun cache ()V
 	public final fun commands ()V
+	public final fun commandsProcessor ()V
+	public final fun compileOnly (Ljava/lang/String;)V
+	public final fun compileOnlyApi (Ljava/lang/String;)V
 	public final fun config ()V
 	public final fun core ()V
 	public final fun game ()V
+	public final fun game (Ljava/lang/String;)V
+	public final fun gameApi ()V
+	public final fun gameMinestom ()V
+	public final fun gamePaper ()V
+	public final fun implementation (Ljava/lang/String;)V
+	public final fun jda ()V
+	public final fun ksp (Ljava/lang/String;)V
 	public final fun language ()V
+	public final fun minestom ()V
+	public final fun module (Ljava/lang/String;)V
+	public final fun module (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun network ()V
+	public final fun paper ()V
 	public final fun redis ()V
+	public final fun runtimeOnly (Ljava/lang/String;)V
 	public final fun scheduler ()V
 	public final fun serialization ()V
+	public final fun standalone ()V
 	public final fun storage ()V
+	public final fun testCompileOnly (Ljava/lang/String;)V
+	public final fun testImplementation (Ljava/lang/String;)V
+	public final fun testRuntimeOnly (Ljava/lang/String;)V
 	public final fun updater ()V
+	public final fun velocity ()V
 }
 
 public class de/quadrixyt/qavlen/gradle/QavlenPaperConfiguration {
 	public final fun getApiVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getAuthors ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getDescription ()Lorg/gradle/api/provider/Property;
 	public final fun getFoliaSupported ()Lorg/gradle/api/provider/Property;
+	public final fun getGenerateMetadata ()Lorg/gradle/api/provider/Property;
+	public final fun getLibraries ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getLoad ()Lorg/gradle/api/provider/Property;
+	public final fun getLoadBefore ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getMainClass ()Lorg/gradle/api/provider/Property;
 	public final fun getName ()Lorg/gradle/api/provider/Property;
+	public final fun getPrefix ()Lorg/gradle/api/provider/Property;
+	public final fun getProvides ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getSoftDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getWebsite ()Lorg/gradle/api/provider/Property;
 }
 
 public abstract class de/quadrixyt/qavlen/gradle/QavlenPaperRunTask : org/gradle/api/DefaultTask {
@@ -106,6 +187,19 @@ public final class de/quadrixyt/qavlen/gradle/QavlenProcessors {
 
 public final class de/quadrixyt/qavlen/gradle/QavlenShadow {
 	public final fun relocate (Ljava/lang/String;Ljava/lang/String;)V
+}
+
+public class de/quadrixyt/qavlen/gradle/QavlenVelocityConfiguration {
+	public final fun getAuthors ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getDescription ()Lorg/gradle/api/provider/Property;
+	public final fun getGenerateMetadata ()Lorg/gradle/api/provider/Property;
+	public final fun getId ()Lorg/gradle/api/provider/Property;
+	public final fun getMainClass ()Lorg/gradle/api/provider/Property;
+	public final fun getName ()Lorg/gradle/api/provider/Property;
+	public final fun getOptionalDependencies ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getProvides ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getUrl ()Lorg/gradle/api/provider/Property;
 }
 
 public abstract class de/quadrixyt/qavlen/gradle/QavlenVerifyJarTask : org/gradle/api/DefaultTask {
