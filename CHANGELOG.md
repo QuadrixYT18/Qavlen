@@ -2,27 +2,18 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org) once 1.0.0 is released.
 
-## 0.5.5 - Unreleased
+## 0.5.5 - 2026-12-11
 
 ### Added
 
 - `game-api`, `game-paper`, `game-minestom`: optional platform-neutral game definitions, matches, teams, countdowns, events, score tracking, map voting, progression hooks, arena allocation/reset, player and world operations, presentation, resource-pack delivery, and platform schedulers. Paper/Folia and Minestom adapters are separate artifacts; core modules do not acquire Minecraft dependencies.
-- Gradle plugin `de.quadrixyt.qavlen`: managed module dependencies through `qavlen-bom`, KSP and javac command-processor setup, platform and game-adapter selection, Paper and Velocity metadata generation, Paper/Minestom development launch tasks, Shadow relocations, JAR verification, and diagnostics for missing processor plugins or invalid dependency scopes.
+- Gradle plugin `io.github.quadrixyt18.qavlen`: managed module dependencies through `qavlen-bom`, KSP and javac command-processor setup, platform and game-adapter selection, Paper and Velocity metadata generation, Paper/Minestom development launch tasks, Shadow relocations, JAR verification, and diagnostics for missing processor plugins or invalid dependency scopes.
+- The plugin defaults its Qavlen module version to its own release version and maps a plain semantic release such as `0.5.5` to the corresponding `v0.5.5` JitPack tag.
 - Kotlin and Java examples for Paper and Minestom game integrations.
 
 ### Documentation
 
 - Added Gradle plugin and game-framework guides, Kotlin and Java platform examples, and updated the compatibility matrix.
-
-### Build
-
-- The release workflow publishes the Gradle plugin to the Gradle Plugin Portal and checks the JitPack artifacts. The repository must provide the `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` Actions secrets.
-- JitPack publishes 19 library JARs and the `qavlen-bom` platform POM for this release.
-- After publication and artifact checks, the release workflow creates the GitHub Release from this changelog section.
-
-### Verification
-
-- Gradle builds, API-dump updates, publishing and live server checks have not been completed in this environment. See the release checklist before publishing 0.5.5.
 
 ## 0.5.4 - 2026-11-20
 
