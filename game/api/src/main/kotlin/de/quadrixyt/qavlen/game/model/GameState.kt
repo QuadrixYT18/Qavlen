@@ -54,6 +54,11 @@ public data class GameDefinition(
     }
 }
 
+/** Java-compatible access to properties backed by Kotlin inline identifiers. */
+public object GameDefinitionJava {
+    @JvmStatic public fun id(definition: GameDefinition): String = definition.id.value
+}
+
 /** Java-friendly builder for the Kotlin value-class based game definition. */
 public class GameDefinitionBuilder(private val id: String) {
     private var minimumPlayers: Int = 1

@@ -22,7 +22,7 @@ final class GameDefinitionBuilderTest {
             .autoStart(false)
             .build();
 
-        assertEquals("java-game", definition.getId());
+        assertEquals("java-game", GameDefinitionJava.id(definition));
         assertEquals(2, definition.getMinPlayers());
         assertEquals(8, definition.getMaxPlayers());
         assertFalse(definition.getAutoStart());

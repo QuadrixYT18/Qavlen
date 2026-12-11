@@ -6,7 +6,6 @@ import de.quadrixyt.qavlen.game.model.GameMap
 import de.quadrixyt.qavlen.game.model.GamePlayerId
 import de.quadrixyt.qavlen.game.model.GameResult
 import de.quadrixyt.qavlen.game.model.GameState
-import de.quadrixyt.qavlen.game.model.GameStatistics
 import de.quadrixyt.qavlen.game.model.TeamId
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
