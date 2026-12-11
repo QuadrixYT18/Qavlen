@@ -21,3 +21,27 @@ gradlePlugin {
 dependencies {
     testImplementation(gradleTestKit())
 }
+
+val gradlePluginTestRepository = rootProject.layout.buildDirectory.dir("testkit-maven-repository")
+val gradlePluginTestPublicationTasks = listOf(
+    ":bom",
+    ":brigadier",
+    ":commands",
+    ":config",
+    ":core",
+    ":language",
+    ":platform:paper",
+    ":platform:velocity",
+).map { path -> rootProject.project(path).tasks.matching { it.name == "publishMavenPublicationToTestKitRepository" } }
+
+val publishGradlePluginTestFixtures = tasks.register("publishGradlePluginTestFixtures") {
+    group = "verification"
+    description = "Publishes Qavlen modules used by Gradle plugin TestKit projects to an isolated local Maven repository."
+    dependsOn(gradlePluginTestPublicationTasks)
+}
+
+tasks.test {
+    dependsOn(publishGradlePluginTestFixtures)
+    systemProperty("qavlen.test.version", project.version.toString())
+    systemProperty("qavlen.test.repository", gradlePluginTestRepository.get().asFile.absolutePath)
+}
