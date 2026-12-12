@@ -9,14 +9,27 @@ import de.quadrixyt.qavlen.game.model.GamePlayerId
 import de.quadrixyt.qavlen.game.model.GameState
 import de.quadrixyt.qavlen.game.model.TeamId
 import de.quadrixyt.qavlen.game.runtime.GameTeam
+import de.quadrixyt.qavlen.menu.menu
+import de.quadrixyt.qavlen.menu.minestom.MinestomMenus
 import net.minestom.server.MinecraftServer
+import net.minestom.server.entity.Player
 import net.minestom.server.event.player.PlayerDisconnectEvent
 import net.minestom.server.event.player.PlayerSpawnEvent
+import net.minestom.server.item.ItemStack
+import net.minestom.server.item.Material
+import net.kyori.adventure.text.Component
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 
 fun main() {
     val server = MinecraftServer.init()
+    val menus = MinestomMenus()
+    val welcomeMenu = menu<Player, ItemStack>("welcome", Component.text("Example server"), 1) {
+        item(4, ItemStack.of(Material.DIAMOND)) { click ->
+            click.player.sendMessage(Component.text("This menu is private to your session."))
+            menus.runtime.close(click.player, closeInventory = true)
+        }
+    }
     val platform = MinestomGamePlatform()
     val arenaDefinition = ArenaDefinition(
         id = "example-arena",
@@ -59,6 +72,7 @@ fun main() {
 
     MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent::class.java) { event ->
         if (!event.isFirstSpawn) return@addListener
+        menus.open(event.player, welcomeMenu)
         val playerId = GamePlayerId(event.player.uuid.toString())
         val joined = match.join(playerId)
         if (!joined && !match.reconnect(playerId)) return@addListener
@@ -92,6 +106,7 @@ fun main() {
 
     Runtime.getRuntime().addShutdownHook(Thread {
         reconnectTimeouts.values.forEach(AutoCloseable::close)
+        menus.close()
         platform.close()
         MinecraftServer.stopCleanly()
     })

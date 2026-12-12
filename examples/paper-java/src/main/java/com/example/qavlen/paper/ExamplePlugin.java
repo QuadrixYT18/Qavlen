@@ -5,6 +5,7 @@ import de.quadrixyt.qavlen.config.ConfigOptions;
 import de.quadrixyt.qavlen.config.YamlConfig;
 import de.quadrixyt.qavlen.language.Placeholder;
 import de.quadrixyt.qavlen.language.Translations;
+import de.quadrixyt.qavlen.menu.paper.PaperMenus;
 import de.quadrixyt.qavlen.game.model.ArenaDefinitionBuilder;
 import de.quadrixyt.qavlen.game.model.GameDefinitionBuilder;
 import de.quadrixyt.qavlen.game.model.GameLocation;
@@ -39,6 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ExamplePlugin extends JavaPlugin {
     private UpdateChecker updates;
     private PaperGamePlatform gamePlatform;
+    private PaperMenus menus;
     private DefaultGameInstance match;
     private CompletableFuture<GameArena> arena;
     private final Map<String, AutoCloseable> reconnectTimeouts = new ConcurrentHashMap<>();
@@ -67,6 +69,8 @@ public final class ExamplePlugin extends JavaPlugin {
             .build());
         PaperCommands commands = new PaperCommands(this, new CommandDispatcher(translations));
         commands.register(new HealCommand(commands.getMessages()));
+        menus = new PaperMenus(this);
+        commands.register(new MenuCommand(menus));
 
         gamePlatform = new PaperGamePlatform(this);
         match = gamePlatform.createGame(new GameDefinitionBuilder("java-example-round")
@@ -139,6 +143,7 @@ public final class ExamplePlugin extends JavaPlugin {
         if (updates != null) {
             updates.close();
         }
+        if (menus != null) menus.close();
         reconnectTimeouts.values().forEach(ExamplePlugin::closeQuietly);
         reconnectTimeouts.clear();
         if (gamePlatform != null) {

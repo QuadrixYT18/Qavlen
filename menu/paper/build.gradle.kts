@@ -1,0 +1,13 @@
+plugins {
+    id("qavlen.library")
+}
+
+publishing.publications.named<org.gradle.api.publish.maven.MavenPublication>("maven") {
+    artifactId = "qavlen-menu-paper"
+}
+
+dependencies {
+    api(project(":menu:core"))
+    compileOnly(libs.paper.api)
+    testImplementation(libs.paper.api)
+}

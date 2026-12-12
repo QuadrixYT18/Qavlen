@@ -29,6 +29,10 @@ dependencies {
             "qavlen-game-api",
             "qavlen-game-paper",
             "qavlen-game-minestom",
+            "qavlen-menu-api",
+            "qavlen-menu-core",
+            "qavlen-menu-paper",
+            "qavlen-menu-minestom",
         ).forEach { artifact ->
             api("com.github.QuadrixYT18.Qavlen:$artifact:${project.version}")
         }

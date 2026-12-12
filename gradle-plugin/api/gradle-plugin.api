@@ -129,6 +129,12 @@ public final class de/quadrixyt/qavlen/gradle/QavlenModules {
 	public final fun jda ()V
 	public final fun ksp (Ljava/lang/String;)V
 	public final fun language ()V
+	public final fun menu ()V
+	public final fun menu (Ljava/lang/String;)V
+	public final fun menuApi ()V
+	public final fun menuCore ()V
+	public final fun menuMinestom ()V
+	public final fun menuPaper ()V
 	public final fun minestom ()V
 	public final fun module (Ljava/lang/String;)V
 	public final fun module (Ljava/lang/String;Ljava/lang/String;)V

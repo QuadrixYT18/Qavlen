@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
 }
 
+val qavlenGroup = "com.github.QuadrixYT18.Qavlen"
 val releaseVersion = providers.gradleProperty("qavlenVersion").get()
 val requestedVersion = providers.environmentVariable("VERSION")
     .orElse(releaseVersion)
@@ -15,8 +16,25 @@ val libraryVersion =
     }
 
 allprojects {
-    group = "com.github.QuadrixYT18.Qavlen"
+    group = if (path.startsWith(":menu:")) "$qavlenGroup.menu" else qavlenGroup
     version = if (path == ":gradle-plugin") releaseVersion else libraryVersion
+}
+
+subprojects {
+    if (path.startsWith(":menu:")) {
+        plugins.withId("base") {
+            extensions.configure<org.gradle.api.plugins.BasePluginExtension> {
+                archivesName.set("qavlen-menu-$name")
+            }
+        }
+        plugins.withId("maven-publish") {
+            extensions.configure<org.gradle.api.publish.PublishingExtension> {
+                publications.withType<org.gradle.api.publish.maven.MavenPublication>().configureEach {
+                    groupId = qavlenGroup
+                }
+            }
+        }
+    }
 }
 
 val gradlePluginTestRepository = layout.buildDirectory.dir("testkit-maven-repository")
@@ -32,6 +50,10 @@ val gradlePluginTestPublicationProjects = setOf(
     ":game:api",
     ":game:minestom",
     ":game:paper",
+    ":menu:api",
+    ":menu:core",
+    ":menu:paper",
+    ":menu:minestom",
     ":language",
     ":network",
     ":platform:paper",

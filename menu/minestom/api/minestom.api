@@ -1,0 +1,35 @@
+public final class de/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder {
+	public static final field Companion Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder$Companion;
+	public final fun amount (I)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun build ()Lnet/minestom/server/item/ItemStack;
+	public final fun customModelData (Ljava/util/List;Ljava/util/List;Ljava/util/List;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public static synthetic fun customModelData$default (Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;Ljava/util/List;Ljava/util/List;Ljava/util/List;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun data (Lnet/minestom/server/component/DataComponent;Ljava/lang/Object;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun glowing (Z)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public static synthetic fun glowing$default (Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;ZILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun lore ([Lnet/kyori/adventure/text/Component;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun model (Ljava/lang/String;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun name (Lnet/kyori/adventure/text/Component;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public static final fun of (Lnet/minestom/server/item/Material;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public final fun unbreakable (Z)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+	public static synthetic fun unbreakable$default (Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;ZILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+}
+
+public final class de/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder$Companion {
+	public final fun of (Lnet/minestom/server/item/Material;)Lde/quadrixyt/qavlen/menu/minestom/MinestomItemBuilder;
+}
+
+public final class de/quadrixyt/qavlen/menu/minestom/MinestomMenus : de/quadrixyt/qavlen/menu/MenuTextInput, java/lang/AutoCloseable {
+	public fun <init> ()V
+	public synthetic fun cancel (Ljava/lang/Object;)V
+	public fun cancel (Lnet/minestom/server/entity/Player;)V
+	public fun close ()V
+	public final fun getRuntime ()Lde/quadrixyt/qavlen/menu/MenuRuntime;
+	public final fun open (Lnet/minestom/server/entity/Player;Lde/quadrixyt/qavlen/menu/MenuSpec;)Lde/quadrixyt/qavlen/menu/MenuSession;
+	public synthetic fun request (Ljava/lang/Object;Lnet/kyori/adventure/text/Component;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public fun request (Lnet/minestom/server/entity/Player;Lnet/kyori/adventure/text/Component;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public final fun requestText (Lnet/minestom/server/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;)V
+	public final fun requestText (Lnet/minestom/server/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
+	public static synthetic fun requestText$default (Lde/quadrixyt/qavlen/menu/minestom/MinestomMenus;Lnet/minestom/server/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;Ljava/lang/Runnable;ILjava/lang/Object;)V
+}
+

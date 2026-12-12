@@ -16,7 +16,7 @@ import de.quadrixyt.qavlen.game.runtime.DefaultGameInstance
 import de.quadrixyt.qavlen.game.runtime.GameArena
 import de.quadrixyt.qavlen.game.runtime.GameTeam
 import de.quadrixyt.qavlen.language.Translations
-import de.quadrixyt.qavlen.paper.Menus
+import de.quadrixyt.qavlen.menu.paper.PaperMenus
 import de.quadrixyt.qavlen.paper.PaperCommands
 import de.quadrixyt.qavlen.paper.PaperScheduler
 import de.quadrixyt.qavlen.paper.PersistentKey
@@ -35,6 +35,7 @@ import java.util.concurrent.ConcurrentHashMap
 class ExamplePlugin : JavaPlugin() {
     private lateinit var updates: UpdateChecker
     private lateinit var gamePlatform: PaperGamePlatform
+    private lateinit var menus: PaperMenus
     private lateinit var match: DefaultGameInstance
     private lateinit var arena: CompletableFuture<GameArena>
     private val reconnectTimeouts = ConcurrentHashMap<String, AutoCloseable>()
@@ -105,10 +106,10 @@ class ExamplePlugin : JavaPlugin() {
             }
         }
 
-        Menus.install(this)
+        menus = PaperMenus(this)
         val scheduler = PaperScheduler(this)
         commands.register(CoinsCommand(coins, scheduler, messages, config.getLong("coins.starting-balance", 100)))
-        commands.register(PlayersCommand(messages))
+        commands.register(PlayersCommand(messages, menus))
         commands.register(SpawnCommand(scheduler, messages))
         listen<PlayerJoinEvent> { event ->
             event.joinMessage(config.getComponent("join-message", "player" to event.player.name))
@@ -150,6 +151,7 @@ class ExamplePlugin : JavaPlugin() {
 
     override fun onDisable() {
         if (::updates.isInitialized) updates.close()
+        if (::menus.isInitialized) menus.close()
         reconnectTimeouts.values.forEach(AutoCloseable::close)
         reconnectTimeouts.clear()
         if (::gamePlatform.isInitialized) gamePlatform.close()

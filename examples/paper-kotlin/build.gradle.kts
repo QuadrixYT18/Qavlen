@@ -8,6 +8,7 @@ dependencies {
     implementation(project(":config"))
     implementation(project(":updater"))
     implementation(project(":game:paper"))
+    implementation(project(":menu:paper"))
     ksp(project(":commands-processor"))
 }
 

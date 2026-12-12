@@ -222,58 +222,98 @@ public class QavlenPlugin : Plugin<Project> {
 /** Configuration for Qavlen coordinates and optional modules. */
 public open class QavlenExtension internal constructor(private val project: Project) {
     private val implementationVersion = QavlenPlugin::class.java.`package`.implementationVersion
+
+    /** Qavlen library and BOM version. Defaults to the version of the applied plugin. */
     public val version: Property<String> = project.objects.property(String::class.java)
         .convention(implementationVersion?.takeIf(String::isNotBlank) ?: project.version.toString())
+
+    /** Version written to generated platform metadata. Defaults to the consuming project's `version`. */
     public val projectVersion: Property<String> = project.objects.property(String::class.java)
         .convention(project.provider { project.version.toString() })
+
+    /** Names of the Qavlen modules selected by this extension. */
     public val selectedModules: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
+
+    /** Dependency scopes and module keys selected by this extension. */
     public val selectedDependencyScopes: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
+
+    /** Compiler configurations selected for command annotation processing. */
     public val selectedProcessors: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
     internal val kspPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
     internal val javaPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
 
+    /** Platform selected for this project; defaults to `standalone`. */
     public val selectedPlatform: Property<String> = project.objects.property(String::class.java).convention("standalone")
 
     /** Java version used only by Qavlen's local server launch tasks. */
     public val developmentJavaVersion: Property<Int> = project.objects.property(Int::class.java).convention(25)
+
+    /** Package relocations to apply to the Shadow `shadowJar` task when Shadow is applied. */
     public val relocations: MapProperty<String, String> = project.objects.mapProperty(
         String::class.java,
         String::class.java,
     ).convention(emptyMap())
+
+    /** Paper server JAR used by `qavlenPaperRun`. */
     public val paperServerJar: RegularFileProperty = project.objects.fileProperty()
         .convention(project.layout.projectDirectory.file("run/paper/server.jar"))
+
+    /** Working directory used by `qavlenPaperRun`. */
     public val paperServerDirectory: DirectoryProperty = project.objects.directoryProperty()
         .convention(project.layout.projectDirectory.dir("run/paper"))
+
+    /** Arguments passed to the Paper server process. */
     public val paperServerArguments: ListProperty<String> = project.objects.listProperty(String::class.java)
         .convention(listOf("nogui"))
+
+    /** Arguments passed to the Minestom application launch task. */
     public val minestomArguments: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Main class used by `qavlenMinestomRun`; set this when the Application plugin is applied. */
     public val minestomMainClass: Property<String> = project.objects.property(String::class.java)
+
+    /** Paper metadata settings used by `qavlenGenerateMetadata`. */
     public val paper: QavlenPaperConfiguration = QavlenPaperConfiguration(project)
+
+    /** Velocity metadata settings used by `qavlenGenerateVelocityMetadata`. */
     public val velocity: QavlenVelocityConfiguration = QavlenVelocityConfiguration(project)
     private val bomConfigurations: MutableSet<String> = linkedSetOf()
     private val managedModuleConfigurations: MutableSet<Pair<String, String>> = linkedSetOf()
     private var gameConfiguration: String = "implementation"
+    private var menuConfiguration: String = "implementation"
     private var explicitlySelectedPlatform: String? = null
+
+    /** Configures Qavlen modules using the Kotlin DSL. */
     public fun modules(action: QavlenModules.() -> Unit): Unit = QavlenModules(this).action()
 
+    /** Configures Qavlen modules using a Gradle [Action], including from Groovy DSL. */
     public fun modules(action: Action<QavlenModules>): Unit = action.execute(QavlenModules(this))
 
+    /** Configures the command annotation processor used by Kotlin or Java sources. */
     public fun processors(action: QavlenProcessors.() -> Unit): Unit = QavlenProcessors(this).action()
 
+    /** Configures the command annotation processor using a Gradle [Action]. */
     public fun processors(action: Action<QavlenProcessors>): Unit = action.execute(QavlenProcessors(this))
 
+    /** Configures Shadow relocations when the Shadow plugin is applied. */
     public fun shadow(action: QavlenShadow.() -> Unit): Unit = QavlenShadow(this).action()
 
+    /** Configures Shadow relocations using a Gradle [Action]. */
     public fun shadow(action: Action<QavlenShadow>): Unit = action.execute(QavlenShadow(this))
 
+    /** Configures generated Paper metadata. */
     public fun paper(action: QavlenPaperConfiguration.() -> Unit): Unit = paper.action()
 
+    /** Configures generated Paper metadata using a Gradle [Action]. */
     public fun paper(action: Action<QavlenPaperConfiguration>): Unit = action.execute(paper)
 
+    /** Configures generated Velocity metadata. */
     public fun velocity(action: QavlenVelocityConfiguration.() -> Unit): Unit = velocity.action()
 
+    /** Configures generated Velocity metadata using a Gradle [Action]. */
     public fun velocity(action: Action<QavlenVelocityConfiguration>): Unit = action.execute(velocity)
 
+    /** Selects one supported platform and its Qavlen adapter, if it has one. */
     public fun platform(name: String) {
         require(name in platforms) { "Unsupported Qavlen platform '$name'." }
         val previous = explicitlySelectedPlatform
@@ -285,6 +325,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         platforms[name]?.let(::addModule)
         // A platform may be selected after modules { game() } in either DSL.
         if ("game-api" in selectedModules.get()) addGameAdapter()
+        if ("menu-api" in selectedModules.get()) addMenuAdapter()
     }
 
     internal fun addModule(module: String, configurationName: String = "implementation") {
@@ -345,6 +386,26 @@ public open class QavlenExtension internal constructor(private val project: Proj
         gameConfiguration = configuration
         addModule("game-api", configuration)
         addGameAdapter()
+    }
+
+    /** Adds the platform-neutral menu modules and the selected native adapter. */
+    internal fun addMenuModule(configuration: String = "implementation") {
+        require(configuration in supportedConfigurations) {
+            "Unsupported dependency configuration '$configuration'. Supported: ${supportedConfigurations.sorted().joinToString()}"
+        }
+        menuConfiguration = configuration
+        addModule("menu-api", configuration)
+        addModule("menu-core", configuration)
+        addMenuAdapter()
+    }
+
+    private fun addMenuAdapter() {
+        val adapter = when (selectedPlatform.get()) {
+            "paper" -> "menu-paper"
+            "minestom" -> "menu-minestom"
+            else -> null
+        }
+        adapter?.let { addModule(it, menuConfiguration) }
     }
 
     /** Adds a module using the plugin's managed dependency version. */
@@ -416,6 +477,10 @@ public open class QavlenExtension internal constructor(private val project: Proj
             "game-minestom" to "qavlen-game-minestom",
             "game-paper" to "qavlen-game-paper",
             "jda" to "qavlen-jda",
+            "menu-api" to "qavlen-menu-api",
+            "menu-core" to "qavlen-menu-core",
+            "menu-paper" to "qavlen-menu-paper",
+            "menu-minestom" to "qavlen-menu-minestom",
         )
         val gameAdapters = mapOf("paper" to "game-paper", "minestom" to "game-minestom")
     }
@@ -423,36 +488,84 @@ public open class QavlenExtension internal constructor(private val project: Proj
 
 /** Optional Paper metadata used by the explicit qavlenGenerateMetadata task. */
 public open class QavlenPaperConfiguration internal constructor(project: Project) {
+    /** Plugin name written to `plugin.yml`; defaults to the Gradle project name. */
     public val name: Property<String> = project.objects.property(String::class.java).convention(project.name)
+
+    /** Optional short description written to metadata. */
     public val description: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Authors written to metadata, in display order. */
     public val authors: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Optional project website URL. */
     public val website: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Optional log prefix. */
     public val prefix: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Plugin load phase; must be `STARTUP` or `POSTWORLD`. */
     public val load: Property<String> = project.objects.property(String::class.java).convention("POSTWORLD")
+
+    /** Required plugin dependencies. */
     public val dependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Optional plugin dependencies. */
     public val softDependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Plugins that should load after this plugin. */
     public val loadBefore: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Plugin names this plugin provides. */
     public val provides: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Maven coordinates of libraries Paper should load for the plugin. */
     public val libraries: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Fully qualified plugin entry-point class name. */
     public val mainClass: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Optional Paper API version written to metadata. */
     public val apiVersion: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Whether generated metadata declares Folia support. Defaults to `false`. */
     public val foliaSupported: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
+
+    /** Enables `plugin.yml` generation and resource processing. Defaults to `false`. */
     public val generateMetadata: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
 }
 
 /** Optional Velocity plugin metadata for projects that do not use Velocity's annotation processor. */
 public open class QavlenVelocityConfiguration internal constructor(project: Project) {
+    /** Lowercase Velocity plugin identifier; defaults to a normalized project name. */
     public val id: Property<String> = project.objects.property(String::class.java).convention(
         project.name.lowercase().replace(Regex("[^a-z0-9_-]"), "-"),
     )
+
+    /** Display name written to metadata; defaults to the Gradle project name. */
     public val name: Property<String> = project.objects.property(String::class.java).convention(project.name)
+
+    /** Optional short description. */
     public val description: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Optional project URL. */
     public val url: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Authors written to metadata. */
     public val authors: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Fully qualified Velocity entry-point class name. */
     public val mainClass: Property<String> = project.objects.property(String::class.java).convention("")
+
+    /** Required Velocity plugin dependencies. */
     public val dependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Optional Velocity plugin dependencies. */
     public val optionalDependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Plugin identifiers this plugin provides. */
     public val provides: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+
+    /** Enables `velocity-plugin.json` generation and resource processing. Defaults to `false`. */
     public val generateMetadata: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
 }
 
@@ -490,6 +603,12 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun gameApi(): Unit = extension.addModule("game-api")
     public fun gamePaper(): Unit = extension.addModule("game-paper")
     public fun gameMinestom(): Unit = extension.addModule("game-minestom")
+    public fun menu(): Unit = extension.addMenuModule()
+    public fun menu(configuration: String): Unit = extension.addMenuModule(configuration)
+    public fun menuApi(): Unit = extension.addModule("menu-api")
+    public fun menuCore(): Unit = extension.addModule("menu-core")
+    public fun menuPaper(): Unit = extension.addModule("menu-paper")
+    public fun menuMinestom(): Unit = extension.addModule("menu-minestom")
     public fun paper(): Unit = extension.platform("paper")
     public fun velocity(): Unit = extension.platform("velocity")
     public fun jda(): Unit = extension.platform("jda")

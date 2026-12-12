@@ -1,0 +1,4 @@
+name: QavlenMenuJavaExample
+version: 1.0.0
+main: example.MenuPlugin
+api-version: "26.3"

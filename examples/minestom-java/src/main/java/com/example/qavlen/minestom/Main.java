@@ -15,9 +15,17 @@ import de.quadrixyt.qavlen.game.platform.GamePresentationJava;
 import de.quadrixyt.qavlen.game.platform.GameScoreboardLine;
 import de.quadrixyt.qavlen.game.platform.GameSchedulerJava;
 import de.quadrixyt.qavlen.game.runtime.DefaultGameInstance;
+import de.quadrixyt.qavlen.menu.MenuClickContext;
+import de.quadrixyt.qavlen.menu.MenuSpec;
+import de.quadrixyt.qavlen.menu.MenusApi;
+import de.quadrixyt.qavlen.menu.minestom.MinestomMenus;
 import net.minestom.server.MinecraftServer;
+import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerSpawnEvent;
 import net.minestom.server.event.player.PlayerDisconnectEvent;
+import net.minestom.server.item.ItemStack;
+import net.minestom.server.item.Material;
+import net.kyori.adventure.text.Component;
 
 import java.time.Duration;
 import java.util.List;
@@ -28,6 +36,14 @@ public final class Main {
 
     public static void main(String[] args) {
         MinecraftServer server = MinecraftServer.init();
+        MinestomMenus menus = new MinestomMenus();
+        MenuSpec<Player, ItemStack> welcomeMenu = MenusApi.<Player, ItemStack>builder(
+                "java-welcome", Component.text("Java example"), 1)
+            .item(4, ItemStack.of(Material.DIAMOND), (MenuClickContext<Player, ItemStack> click) -> {
+                click.getPlayer().sendMessage(Component.text("This is a Java menu."));
+                menus.getRuntime().close(click.getPlayer(), true);
+            })
+            .build();
         MinestomGamePlatform platform = new MinestomGamePlatform();
         ArenaDefinition definition = new ArenaDefinitionBuilder("java-example-arena", "java-example-world")
             .waitingSpawn(new GameLocation("java-example-world", 0.5, 65.0, 0.5, 0.0f, 0.0f))
@@ -62,6 +78,7 @@ public final class Main {
 
         MinecraftServer.getGlobalEventHandler().addListener(PlayerSpawnEvent.class, event -> {
             if (!event.isFirstSpawn()) return;
+            menus.open(event.getPlayer(), welcomeMenu);
             String playerId = event.getPlayer().getUuid().toString();
             boolean joined = GameInstanceJava.join(match, playerId);
             if (!joined && !GameInstanceJava.reconnect(match, playerId)) return;
@@ -97,6 +114,7 @@ public final class Main {
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             reconnectTimeouts.values().forEach(Main::closeQuietly);
+            menus.close();
             platform.close();
             MinecraftServer.stopCleanly();
         }));

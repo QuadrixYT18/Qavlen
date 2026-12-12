@@ -13,6 +13,7 @@ import net.kyori.adventure.key.Key
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.ComponentLike
 import net.kyori.adventure.text.format.TextDecoration
+import org.bukkit.Color
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
 import org.bukkit.inventory.ItemStack
@@ -81,6 +82,21 @@ public class ItemBuilder private constructor(private val item: ItemStack) {
     /** Sets string values of the custom model data, read by `minecraft:select` item model definitions. */
     public fun customModelData(vararg strings: String): ItemBuilder = apply {
         item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, CustomModelData.customModelData().addStrings(strings.toList()))
+    }
+
+    /** Sets every typed custom-model-data value used by current resource-pack item model definitions. */
+    public fun customModelData(
+        floats: List<Float>,
+        flags: List<Boolean>,
+        strings: List<String>,
+        colors: List<Color>,
+    ): ItemBuilder = apply {
+        val data = CustomModelData.customModelData()
+            .addFloats(floats)
+            .addFlags(flags)
+            .addStrings(strings)
+            .addColors(colors)
+        item.setData(DataComponentTypes.CUSTOM_MODEL_DATA, data)
     }
 
     /** Hides the given components from the tooltip, for example `DataComponentTypes.ENCHANTMENTS`. */

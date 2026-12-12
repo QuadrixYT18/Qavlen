@@ -123,6 +123,58 @@ class QavlenPluginTest {
     }
 
     @Test
+    fun `menu selection adds the adapter when platform is selected after modules`() {
+        writeSettings("menu-adapters")
+        File(projectDir.toFile(), "build.gradle.kts").writeText(
+            """
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
+            qavlen {
+                version.set("$qavlenVersion")
+                modules { menu() }
+                platform("paper")
+            }
+            """.trimIndent(),
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
+            .build()
+
+        assertTrue(result.output.contains("Qavlen module: menu-api"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu-core"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu-paper"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: implementation:menu-paper"), result.output)
+    }
+
+    @Test
+    fun `menu selection adds the adapter when platform is selected before modules`() {
+        writeSettings("menu-adapters-platform-first")
+        File(projectDir.toFile(), "build.gradle.kts").writeText(
+            """
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
+            qavlen {
+                version.set("$qavlenVersion")
+                platform("paper")
+                modules { menu() }
+            }
+            """.trimIndent(),
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
+            .build()
+
+        assertTrue(result.output.contains("Qavlen module: menu-api"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu-core"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu-paper"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: implementation:menu-paper"), result.output)
+    }
+
+    @Test
     fun `game adapter inherits the api scope of game api`() {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"api-game\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(

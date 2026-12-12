@@ -9,5 +9,6 @@ application {
 
 dependencies {
     implementation(project(":game:minestom"))
+    implementation(project(":menu:minestom"))
     implementation(libs.minestom)
 }

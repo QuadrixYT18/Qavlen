@@ -7,5 +7,6 @@ dependencies {
     implementation(project(":platform:paper"))
     implementation(project(":updater"))
     implementation(project(":game:paper"))
+    implementation(project(":menu:paper"))
     annotationProcessor(project(":commands-processor"))
 }

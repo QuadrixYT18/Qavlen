@@ -57,23 +57,9 @@ Use `AdventureMessages` (see [Adventure](Adventure)) for translations and `confi
 
 On Folia there is no main thread; never touch an entity or block from another region's thread. `PaperScheduler.isFolia` tells which server is running. `ticks(Duration)` converts durations to ticks.
 
-## Menus
+## Inventory menus
 
-```kotlin
-Menus.install(plugin) // once
-val menu = Menu(Component.text("Shop"), rows = 3)
-menu.set(13, ItemStack(Material.DIAMOND)) { click -> buy(click.player) }
-menu.open(player)
-```
-
-```java
-Menus.install(plugin);
-Menu menu = new Menu(Component.text("Shop"), 3);
-menu.set(13, new ItemStack(Material.DIAMOND), click -> buy(click.getPlayer()));
-menu.open(player);
-```
-
-Items cannot be moved in or out of menus unless `allowItemMovement` is enabled; shift-clicks and drags into the menu are cancelled as well. `PaginatedMenu` lays out a list across pages with navigation buttons that only appear when another page exists. `closeHandler` runs when a player closes the menu.
+Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources, and migration from 0.5.5.
 
 ## Events
 
