@@ -20,7 +20,7 @@ jobs:
         run: |
           if ! git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki; then
             echo "::warning::The wiki is not initialized. Create any page once in the GitHub UI, then re-run this workflow."
-            exit 0
+            exit 1
           fi
           rsync -a --delete --exclude .git docs/wiki/ wiki/
           cd wiki

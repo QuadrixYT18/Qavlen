@@ -25,6 +25,8 @@ The first Plugin Portal submission may require review. Do not treat the plugin a
 
 Publisher credentials must be configured as repository Actions secrets named `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. Keep their values out of the repository and logs.
 
+The release workflow passes those secret values to Gradle as `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`, the environment-variable names supported by the Plugin Portal publishing flow. A missing value now fails before `publishPlugins` runs. If Gradle reports `Unauthorized`, the workflow configuration alone cannot distinguish an invalid key from a key that is not authorized for this plugin. Confirm the key pair in the Portal account that owns the plugin, replace the repository secrets if needed, and rerun the tag workflow. Never print the values while diagnosing the failure.
+
 ## Verify publication
 
 After the release workflow succeeds:
@@ -33,6 +35,7 @@ After the release workflow succeeds:
 - Check the JitPack build page for the tag, the module JARs and the BOM POM.
 - Check the Gradle Plugin Portal for `io.github.quadrixyt18.qavlen` at `X.Y.Z`, including the marker and implementation publications.
 - Create a clean consumer project with no Maven Local repository configured. Resolve the plugin from the Portal and its Qavlen dependencies from JitPack, then compile a minimal use of a selected module.
+- After the Portal lists the plugin, dispatch the `Public consumer check` workflow with `checkPluginPortal` enabled. It builds the independent consumer with a clean hosted runner and no Maven Local repository.
 - Record which automated checks passed. State separately whether Paper, Folia, Velocity or Minestom server runtime checks were run; compilation and adapter tests are not live server tests.
 
 If the plugin is awaiting manual Portal review, complete the requested review steps and verify the listing before announcing it as available. Do not republish a version already accepted by the Portal.

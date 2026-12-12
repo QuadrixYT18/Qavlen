@@ -1,0 +1,30 @@
+name: Public consumer check
+
+on:
+  workflow_dispatch:
+    inputs:
+      checkPluginPortal:
+        description: Run the plugin consumer after the plugin is publicly available
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Check published JitPack library without Maven Local
+        working-directory: examples/consumer/manual-jvm
+        run: bash ./gradlew run --no-daemon
+      - name: Check published Plugin Portal plugin without Maven Local
+        if: inputs.checkPluginPortal
+        working-directory: examples/consumer/plugin-smoke
+        run: bash ./gradlew run --no-daemon
