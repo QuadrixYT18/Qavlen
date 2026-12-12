@@ -2,6 +2,32 @@
 
 All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org) once 1.0.0 is released.
 
+## 0.5.6 - 2026-12-12
+
+### Added
+
+- `menu-api` and `menu-core` provide platform-neutral menu definitions, per-player sessions, state, layouts, templates, pagination, asynchronous item providers, refresh, navigation, confirmation actions and text input contracts.
+- `menu-paper` and `menu-minestom` provide native inventory adapters for Paper/Folia and Minestom. Platform inventory operations are scheduled on the viewer's owning thread, and menu clicks cannot move items into or out of protected inventories.
+- Kotlin DSL and Java builder examples for the unified menu API, plus independent Paper/Folia and Minestom consumer projects.
+- The Gradle plugin can select menu modules and automatically adds the matching adapter and BOM-managed dependencies.
+
+### Changed
+
+- Replaced the previous Paper-only `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler` and `Menus.install(plugin)` API with the unified session-based menu system. This is a source-breaking change for existing Paper menus; see [Migration Guides](docs/wiki/Migration-Guides.md) and [Inventory and Menus](docs/wiki/Inventory-and-Menus.md).
+- Added the menu artifacts and constraints to the Qavlen BOM while keeping the published library group and Java/Kotlin packages unchanged.
+- Updated the Gradle plugin DSL, examples, compatibility notes and user documentation for the 0.5.6 release.
+- Improved translation resource failures and REST client request lifecycle handling, with regression tests.
+- Added consumer checks for JitPack artifacts and the public Gradle Plugin Portal marker.
+
+### Documentation and developer experience
+
+- Reworked the README into a short installation and first-use guide, with the Plugin Portal approval status clearly stated.
+- Updated installation and module examples to the `0.5.6` release coordinates, and expanded the Gradle plugin DSL reference from its implementation.
+- Added independent JitPack and Gradle Plugin Portal consumer projects. The Portal check remains pending until the exact plugin version is publicly listed.
+- Added an offline local Markdown-link checker to CI and made wiki synchronization failures fail the workflow.
+- Documented the plugin DSL and networking lifecycle and request behavior with additional KDoc.
+- Added a fail-fast check for missing Gradle Plugin Portal credentials in the release workflow.
+
 ## 0.5.5 - 2026-12-11
 
 ### Added
