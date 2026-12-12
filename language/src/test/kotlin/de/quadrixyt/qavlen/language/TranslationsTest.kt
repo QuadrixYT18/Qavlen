@@ -1,6 +1,8 @@
 package de.quadrixyt.qavlen.language
 
 import org.junit.jupiter.api.io.TempDir
+import java.net.URI
+import java.net.URL
 import java.nio.file.Path
 import java.time.Duration
 import java.time.LocalDate
@@ -102,6 +104,21 @@ class TranslationsTest {
         directory.resolve("en.yml").writeText("welcome:\n  title: Hi\n")
         translations.reload()
         assertEquals("Hi", translations.format(Locale.ENGLISH, "welcome.title"))
+    }
+
+    @Test
+    fun `reports when a translation resource cannot be opened`() {
+        val loader = object : ClassLoader(null) {
+            override fun getResource(name: String): URL? = URI("file:/qavlen-test/$name").toURL()
+
+            override fun getResourceAsStream(name: String): java.io.InputStream? = null
+        }
+
+        val error = assertFailsWith<TranslationException> {
+            Translations.builder().resources(loader, "lang", listOf(Locale.ENGLISH)).build()
+        }
+
+        assertTrue(error.message!!.contains("Could not open translation resource 'lang/en.yml'"))
     }
 
     @Test

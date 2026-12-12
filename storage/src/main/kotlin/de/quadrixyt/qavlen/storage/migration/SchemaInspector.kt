@@ -3,6 +3,7 @@ package de.quadrixyt.qavlen.storage.migration
 import java.sql.Connection
 import java.sql.DatabaseMetaData
 
+/** JDBC metadata for one database column. */
 public data class ColumnInfo(
     public val name: String,
     public val jdbcType: Int,
@@ -12,10 +13,12 @@ public data class ColumnInfo(
     public val autoIncrement: Boolean,
 )
 
+/** Table name, columns and primary-key columns, with primary-key order preserved. */
 public data class TableInfo(public val name: String, public val columns: List<ColumnInfo>, public val primaryKey: List<String>)
 
 /** Reads tables, columns and primary keys through JDBC metadata, skipping system tables. */
 public class SchemaInspector {
+    /** Lists user tables in [connection]'s current catalog and schema, excluding common system tables. */
     public fun tables(connection: Connection): List<TableInfo> {
         val meta = connection.metaData
         val catalog = connection.catalog

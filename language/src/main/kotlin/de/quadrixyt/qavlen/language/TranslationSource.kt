@@ -61,7 +61,7 @@ internal class ResourceSource(
         val (resource, extension) = names.flatMap { name -> extensions.map { "$path/$name.$it" to it } }
             .firstOrNull { (resource, _) -> loader.getResource(resource) != null }
             ?: throw TranslationException("No translation resource for $locale in '$path'")
-        val text = loader.getResourceAsStream(resource)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+        val text = loader.openTranslationResource(resource).use { it.readBytes().toString(Charsets.UTF_8) }
         Catalog(namespace, locale, parse(text, extension, resource), resource)
     }
 }
@@ -85,7 +85,7 @@ internal class EditableSource(
             ?: throw TranslationException("No YAML or JSON translation resource for $locale in '$path'")
         val target = (if (namespace.isEmpty()) directory else directory.resolve(namespace)).resolve("$tag.$extension")
         try {
-            val bundled = loader.getResourceAsStream(resource)!!.use { input ->
+            val bundled = loader.openTranslationResource(resource).use { input ->
                 if (extension == "json") JsonConfig.read(input) else YamlConfig.read(input)
             }
             val options = ConfigOptions { defaults(bundled) }
@@ -96,6 +96,9 @@ internal class EditableSource(
         }
     }
 }
+
+private fun ClassLoader.openTranslationResource(resource: String) =
+    getResourceAsStream(resource) ?: throw TranslationException("Could not open translation resource '$resource'")
 
 internal fun parseLocale(name: String, origin: String): Locale {
     val locale = try {

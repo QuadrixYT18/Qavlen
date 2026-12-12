@@ -27,8 +27,10 @@ public class HttpResult internal constructor(
     public val body: String,
     private val codec: JsonCodec,
 ) {
+    /** Whether the response status is in the successful 2xx range. */
     public val isSuccess: Boolean get() = status in 200..299
 
+    /** Decodes this response body as JSON without requiring a successful status. */
     public fun <T> json(type: Class<T>): T = codec.decode(body, type)
 
     /** @throws HttpStatusException when the status is not 2xx */
@@ -91,16 +93,22 @@ public class RestClient private constructor(builder: Builder) : AutoCloseable {
         .followRedirects(if (builder.followRedirects) HttpClient.Redirect.NORMAL else HttpClient.Redirect.NEVER)
         .build()
 
+    /** Creates a GET request for a path relative to the configured base URI. */
     public fun get(path: String): Request = Request("GET", path)
 
+    /** Creates a DELETE request for a path relative to the configured base URI. */
     public fun delete(path: String): Request = Request("DELETE", path)
 
+    /** Creates a POST request for a path relative to the configured base URI. */
     public fun post(path: String): Request = Request("POST", path)
 
+    /** Creates a PUT request for a path relative to the configured base URI. */
     public fun put(path: String): Request = Request("PUT", path)
 
+    /** Creates a PATCH request for a path relative to the configured base URI. */
     public fun patch(path: String): Request = Request("PATCH", path)
 
+    /** Creates a request using an arbitrary HTTP method. The method is normalized to uppercase. */
     public fun request(method: String, path: String): Request = Request(method.uppercase(), path)
 
     /** Waits for running requests and releases the client's threads. */
@@ -115,10 +123,13 @@ public class RestClient private constructor(builder: Builder) : AutoCloseable {
         private var body: String? = null
         private var timeout: Duration = requestTimeout
 
+        /** Adds a URL-encoded query parameter. Repeated calls add repeated parameters. */
         public fun query(name: String, value: Any): Request = apply { query += name to value.toString() }
 
+        /** Sets a header for this request, replacing any request-specific value with the same name. */
         public fun header(name: String, value: String): Request = apply { requestHeaders[name] = value }
 
+        /** Sets the timeout for this request. */
         public fun timeout(timeout: Duration): Request = apply { this.timeout = timeout }
 
         /** Sends [value] encoded as JSON. */
@@ -127,6 +138,7 @@ public class RestClient private constructor(builder: Builder) : AutoCloseable {
             requestHeaders.putIfAbsent("Content-Type", "application/json")
         }
 
+        /** Sets a text body and its content type. */
         public fun body(text: String, contentType: String): Request = apply {
             body = text
             requestHeaders["Content-Type"] = contentType
@@ -190,12 +202,16 @@ public class RestClient private constructor(builder: Builder) : AutoCloseable {
         /** Adds a header to every request, for example authorization. */
         public fun header(name: String, value: String): Builder = apply { headers[name] = value }
 
+        /** Sets the timeout used when establishing the underlying HTTP connection. */
         public fun connectTimeout(timeout: Duration): Builder = apply { connectTimeout = timeout }
 
+        /** Sets the default timeout applied to requests unless overridden on a request. */
         public fun requestTimeout(timeout: Duration): Builder = apply { requestTimeout = timeout }
 
+        /** Sets the retry policy for idempotent requests. */
         public fun retry(policy: RetryPolicy): Builder = apply { retry = policy }
 
+        /** Sets the JSON codec used to encode request values and decode responses. */
         public fun codec(codec: JsonCodec): Builder = apply { this.codec = codec }
 
         /** Largest response body that is read, in bytes. Defaults to 16 MiB. */
@@ -210,6 +226,7 @@ public class RestClient private constructor(builder: Builder) : AutoCloseable {
          */
         public fun followRedirects(enabled: Boolean): Builder = apply { followRedirects = enabled }
 
+        /** Creates the client. The returned client must be closed when no longer needed. */
         public fun build(): RestClient = RestClient(this)
     }
 
