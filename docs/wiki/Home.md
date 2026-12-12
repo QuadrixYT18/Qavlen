@@ -17,6 +17,7 @@ Qavlen provides optional Kotlin and Java libraries for JVM applications. Platfor
 - [Storage](Storage), [caching](Cache) and [Redis](Redis)
 - [Networking](Networking), [scheduling](Scheduler) and [update checks](Update-Checker)
 - [Adventure](Adventure) — MiniMessage components
+- [Inventory and Menus](Inventory-and-Menus) - unified Paper/Folia and Minestom menu API
 
 ## Platforms
 

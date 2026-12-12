@@ -6,14 +6,15 @@ Every API is designed to be called from Java without Kotlin function types, `Pai
 - Optional parameters have overloads (`@JvmOverloads`).
 - Kotlin properties are getters: `source.getName()`, `context.getSource()`.
 - Asynchronous methods return `CompletableFuture`.
-- Callbacks are functional interfaces such as `CommandExecutor`, `RowMapper`, `ConfigValidator` and `ClickHandler`.
+- Callbacks are functional interfaces such as `CommandExecutor`, `RowMapper`, and `ConfigValidator`. Menu callbacks use `MenuAction` and `MenuItemProvider`; see [Inventory and Menus](Inventory-and-Menus).
 
 Annotated commands use the javac processor:
 
 ```kotlin
 dependencies {
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands:VERSION")
-    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:VERSION")
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands")
+    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor")
 }
 ```
 

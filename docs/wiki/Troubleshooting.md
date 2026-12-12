@@ -2,7 +2,7 @@
 
 ## Plugin not found
 
-**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.5'] was not found`
+**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.6'] was not found`
 
 1. Confirm the requested plugin ID and version appear in the Plugin Portal listing. A not-yet-listed version cannot resolve from `plugins {}`.
 2. Add `gradlePluginPortal()` to `pluginManagement.repositories` in `settings.gradle.kts`.
@@ -14,15 +14,15 @@
 **Error:** `Could not find com.github.QuadrixYT18.Qavlen:qavlen-bom:<version>`
 
 - Add `maven("https://jitpack.io")` to dependency resolution in `settings.gradle.kts` when repository mode is centralized.
-- Manual coordinates use the full published Git tag, including its `v` prefix (for example `v0.5.4`).
-- The Gradle plugin maps numeric versions such as `0.5.4` to `v0.5.4`. If overriding `qavlen.version`, use an existing JitPack tag, branch snapshot or commit hash.
+- Manual coordinates use the full published Git tag, including its `v` prefix (for example `v0.5.6`).
+- The Gradle plugin maps a numeric release such as `0.5.6` to `v0.5.6`. To override its default library version, set `qavlen { version.set("0.5.6") }`; use a published JitPack tag, branch snapshot or commit hash.
 - Open the JitPack build log for the exact tag and check that all module JARs and `qavlen-bom` were published.
 
 ## Wrong Java version
 
 **Error:** `UnsupportedClassVersionError` or `Execution failed for task ...: Kotlin compilation ... JVM target`
 
-Qavlen 0.5.5 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
+Qavlen 0.5.6 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
 
 ## Missing KSP plugin
 
@@ -40,7 +40,7 @@ Select `processors { commandsKsp() }` for Kotlin or `processors { commandsJavac(
 
 **Error:** `The game-paper adapter requires platform('paper').` or a missing platform module diagnostic.
 
-Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.5.
+Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.6.
 
 ## Platform API is missing
 

@@ -1,30 +1,45 @@
 # Qavlen
 
-Qavlen is a set of Kotlin and Java libraries for JVM applications. Its optional modules cover configuration, commands, localization, storage, caching, networking and scheduling, with integrations for Paper, Velocity, Minestom and JDA.
+Qavlen is a set of Kotlin-first libraries with Java-friendly APIs for JVM applications. Its optional modules provide configuration, commands, localization, storage, caching, networking and scheduling, with integrations for Paper, Velocity, Minestom and JDA.
 
 [![Build](https://github.com/QuadrixYT18/Qavlen/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/QuadrixYT18/Qavlen/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-## Install
+## Install with Gradle
 
-The installation example uses the released library version `0.5.4`. Use JitPack and the BOM to select modules. The Gradle plugin is not listed in the Plugin Portal at the time of this update; confirm its listing before applying it.
+The Gradle plugin is `io.github.quadrixyt18.qavlen`. Its first public listing is awaiting Plugin Portal approval. After version `0.5.6` appears in the Portal, this is the preferred setup for a Paper plugin:
 
 ```kotlin
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
+plugins {
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
 }
 
-dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.4"))
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
+qavlen {
+    platform("paper")
+    modules { config(); commands() }
 }
 ```
 
-Java 25 or newer is required. Platform APIs such as Paper, Velocity and JDA are declared by the application separately. See [Installation](docs/wiki/Installation.md) for platform repositories and annotation processors.
+Add JitPack and Paper's repository to dependency resolution in `settings.gradle.kts`:
 
-## Platforms
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven("https://jitpack.io")
+        maven("https://repo.papermc.io/repository/maven-public/")
+    }
+}
+```
 
-Optional integrations are available for Paper, Velocity, Minestom and JDA. General-purpose modules also work in standalone JVM applications.
+Declare the Paper API as `compileOnly` in `build.gradle.kts`:
+
+```kotlin
+dependencies {
+    compileOnly("io.papermc.paper:paper-api:<paper-version>")
+}
+```
+
+Replace `<paper-version>` with the API version used by your server. The Qavlen plugin adds the selected modules, matching BOM and Paper adapter. It does not add platform APIs or configure your Java toolchain. Until the plugin is approved, use the manual Gradle setup in [Installation](docs/wiki/Installation.md).
 
 ## First use
 
@@ -32,30 +47,30 @@ Optional integrations are available for Paper, Velocity, Minestom and JDA. Gener
 import de.quadrixyt.qavlen.config.YamlConfig
 import java.nio.file.Path
 
-val config = YamlConfig.load(Path.of("config.yml"))
-val serverName = config.getString("server.name", "lobby")
+fun main() {
+    val config = YamlConfig.load(Path.of("config.yml"))
+    val serverName = config.getString("server.name", "lobby")
+    println("Starting $serverName")
+}
 ```
 
-## Modules
+## Platforms and modules
 
-- **Core:** configuration, typed serialization and localization
-- **Commands:** shared command API, KSP and javac processors, Brigadier and platform adapters
-- **Persistence:** JDBC storage, local and Redis caches
-- **Utilities:** networking, scheduling and update checks
-- **Game framework:** platform-neutral game API with Paper and Minestom adapters
-- **Integrations:** Paper, Velocity and JDA
+Platform integrations are available for Paper/Folia, Velocity, Minestom and JDA. General modules also work in standalone JVM applications. Select only the modules your project uses.
 
-Each module is optional. The shared Game API does not add a Minecraft dependency to other modules.
+Core modules include configuration, commands and processors, localization, serialization, JDBC storage, local and Redis caches, networking, scheduling and updates. Optional integrations include Brigadier, Adventure, the Game Framework, and the session-based menu API for Paper/Folia and Minestom, introduced in 0.5.6.
 
 ## Documentation and examples
 
-- [Getting started](docs/wiki/Getting-Started.md)
+- [Getting Started](docs/wiki/Getting-Started.md)
 - [Installation](docs/wiki/Installation.md)
-- [Gradle plugin](docs/wiki/Gradle-Plugin.md)
+- [Gradle Plugin](docs/wiki/Gradle-Plugin.md)
 - [Module and platform guides](docs/wiki/Home.md)
+- [Inventory and Menus](docs/wiki/Inventory-and-Menus.md)
 - [Examples](examples/README.md)
 - [GitHub Wiki](https://github.com/QuadrixYT18/Qavlen/wiki)
+- [Contributing](CONTRIBUTING.md)
 
 ## Requirements and license
 
-The current release requires Java 25. The checked-in Gradle Wrapper specifies the build's Gradle version. Qavlen is licensed under the [Apache License 2.0](LICENSE); contributions follow [CONTRIBUTING.md](CONTRIBUTING.md).
+Qavlen 0.5.6 requires Java 25. The checked-in Gradle Wrapper specifies the build's Gradle version. Qavlen is licensed under the [Apache License 2.0](LICENSE).

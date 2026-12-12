@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 // build.gradle.kts
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.5"
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
 }
 
 qavlen {
@@ -37,9 +37,19 @@ qavlen {
 }
 ```
 
-The plugin JAR carries its own version. If `qavlen.version` is omitted, the plugin uses that version for Qavlen libraries. A plain version such as `0.5.4` maps to the JitPack tag `v0.5.4`. Explicit versions matching `major.minor.patch` receive the same mapping; a version already beginning with `v`, a commit ID, or a branch version is passed to JitPack as written. For development builds loaded from an exploded class directory, the fallback is the consuming project's `version`.
+The plugin JAR carries its own version and uses it for Qavlen libraries by default. To select a different library version, set the extension property:
 
-The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.5 requires Java 25.
+```kotlin
+qavlen {
+    version.set("0.5.6")
+    platform("standalone")
+    modules { config() }
+}
+```
+
+A plain semantic version such as `0.5.6` maps to JitPack tag `v0.5.6`. A version already beginning with `v`, a commit ID or a branch version is passed to JitPack as written. The plugin and library versions are independent: the Plugin Portal version has no `v` prefix; JitPack release tags do.
+
+The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.6 requires Java 25.
 
 ## Platforms and modules
 
@@ -63,9 +73,14 @@ Available module selectors are:
 | `updater()` | `qavlen-updater` |
 | `brigadier()` | `qavlen-brigadier` |
 | `game()` | `qavlen-game-api`, plus `qavlen-game-paper` on Paper or `qavlen-game-minestom` on Minestom |
-| `module("game-api")` | Select one artifact by its module key |
+| `gameApi()` | `qavlen-game-api` only |
+| `gamePaper()` / `gameMinestom()` | The selected adapter; `game-api` must also be selected |
+| `menu()` | `qavlen-menu-api` and `qavlen-menu-core`, plus `qavlen-menu-paper` on Paper/Folia or `qavlen-menu-minestom` on Minestom |
+| `menuApi()` / `menuCore()` | Shared menu API or runtime only |
+| `menuPaper()` / `menuMinestom()` | A platform adapter; use `menu()` for automatic selection |
+| `module(name)` | Select any artifact by its key |
 
-Additional module keys are `paper`, `velocity`, `jda`, `game-paper`, and `game-minestom`. The `game()` adapter follows the selected platform even if `platform(...)` is called after `modules { game() }`. Game adapters are available for Paper and Minestom.
+Additional module keys are `commands-processor`, `paper`, `velocity`, `jda`, `game-api`, `game-paper`, `game-minestom`, `menu-api`, `menu-core`, `menu-paper`, and `menu-minestom`. Both `game()` and `menu()` follow the selected platform even when `platform(...)` is called after the module selector. The menu adapter is available for Paper/Folia and Minestom; standalone and other platform projects can select the neutral menu API and runtime. `paper()`, `velocity()`, `jda()`, `minestom()` and `standalone()` inside `modules {}` are aliases for `platform(...)`.
 
 Examples:
 
@@ -80,14 +95,98 @@ qavlen {
 }
 ```
 
+## Platform quickstarts
+
+These snippets use plugin version `0.5.6` and assume that exact version is listed in the Plugin Portal. The first public listing is still pending. The Qavlen plugin adds the selected Qavlen adapter; each platform API remains an application dependency.
+
+### Paper
+
+```kotlin
+plugins {
+    java
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
+qavlen { platform("paper"); modules { config() } }
+
+dependencies { compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable") }
+```
+
+### Velocity
+
+```kotlin
+plugins {
+    java
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
+qavlen { platform("velocity"); modules { commands() } }
+
+dependencies { compileOnly("com.velocitypowered:velocity-api:4.3.1") }
+```
+
+### Minestom
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.4.21"
+    application
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
+qavlen { platform("minestom"); modules { game() } }
+
+dependencies { implementation("net.minestom:minestom:2026.12.07b-26.3") }
+application { mainClass.set("example.MainKt") }
+```
+
+### JDA
+
+```kotlin
+plugins {
+    java
+    application
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
+qavlen { platform("jda") }
+
+dependencies { implementation("net.dv8tion:JDA:6.7.0") }
+application { mainClass.set("example.Bot") }
+```
+
+### Standalone JVM
+
+```kotlin
+plugins {
+    kotlin("jvm") version "2.4.21"
+    application
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
+qavlen { platform("standalone"); modules { config() } }
+application { mainClass.set("example.MainKt") }
+```
+
+For Java, apply `java` or `application` and set `mainClass` to the fully qualified Java class name. KSP is only needed for annotated Kotlin commands; Java annotated commands use `annotationProcessor`. The examples above do not enable command processing.
+
 ## Dependency scopes and BOM
 
 Module selectors add dependencies to `implementation` by default. The `module(name, configuration)` method supports `api`, `implementation`, `compileOnly`, `compileOnlyApi`, `runtimeOnly`, `testImplementation`, `testCompileOnly`, `testRuntimeOnly`, `annotationProcessor`, and `ksp`. `api` and `compileOnlyApi` require `java-library`; `annotationProcessor` requires `java`.
 
+Convenience methods are available for each scope: `api(name)`, `implementation(name)`, `compileOnly(name)`, `compileOnlyApi(name)`, `runtimeOnly(name)`, `testImplementation(name)`, `testCompileOnly(name)`, `testRuntimeOnly(name)`, `annotationProcessor(name)` and `ksp(name)`. The equivalent generic form is `module("config", "implementation")`.
+
+`game(configuration)` selects `game-api` and the matching Paper or Minestom adapter in the same scope. The no-argument `game()` form uses `implementation`.
+
 ```kotlin
+plugins {
+    `java-library`
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+}
+
 qavlen {
+    platform("standalone")
     module("core", "api")
-    modules { compileOnly("paper") }
 }
 ```
 
@@ -95,7 +194,7 @@ For every configuration used by selected modules, the plugin adds `qavlen-bom` a
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.4"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -121,7 +220,7 @@ Kotlin DSL:
 plugins {
     kotlin("jvm") version "2.4.21"
     id("com.google.devtools.ksp") version "2.3.14"
-    id("io.github.quadrixyt18.qavlen") version "0.5.5"
+    id("io.github.quadrixyt18.qavlen") version "0.5.6"
 }
 
 qavlen {
@@ -136,7 +235,7 @@ Groovy DSL:
 ```groovy
 plugins {
     id 'java'
-    id 'io.github.quadrixyt18.qavlen' version '0.5.5'
+    id 'io.github.quadrixyt18.qavlen' version '0.5.6'
 }
 
 qavlen {
@@ -218,13 +317,28 @@ Velocity settings: `id`, `name`, `description`, `url`, `authors`, `mainClass`, `
 
 `developmentJavaVersion` controls only Qavlen's local Paper and Minestom launch tasks; it defaults to 25 and does not configure compilation or the consumer toolchain. Other options are `paperServerJar`, `paperServerDirectory`, `paperServerArguments`, `minestomArguments`, and `minestomMainClass`.
 
+### Extension properties
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| `version` | Plugin implementation version | Version of Qavlen libraries and BOM. Numeric release versions map to a JitPack `v` tag. |
+| `projectVersion` | Gradle `project.version` | Version written into generated Paper or Velocity metadata. |
+| `developmentJavaVersion` | `25` | Java toolchain used by local server launch tasks only. |
+| `paperServerJar` | `run/paper/server.jar` | JAR run by `qavlenPaperRun`. |
+| `paperServerDirectory` | `run/paper` | Working directory for the Paper run task. |
+| `paperServerArguments` | `nogui` | Arguments passed after `-jar`. |
+| `minestomMainClass` | unset | Main class for `qavlenMinestomRun`; set this when using Gradle's `application` plugin. |
+| `minestomArguments` | empty | Arguments passed to the Minestom application's main class. |
+
+`version` and `projectVersion` are Gradle `Property` values; set them with `version.set("...")` and `projectVersion.set("...")` inside `qavlen {}`. The nested `paper {}` and `velocity {}` blocks expose the metadata fields listed above.
+
 ## Multi-module projects
 
 Apply the plugin only to the subprojects that need Qavlen. Each subproject can select its own platform and modules. With a shared convention plugin, centralize the plugin version there and configure each project with its own `qavlen {}` block. The Qavlen library dependencies are added to the project where the plugin is applied; they are not added to the root project automatically.
 
 ## Configuration cache
 
-The plugin declares Configuration Cache compatibility in its Plugin Portal metadata. TestKit runs representative diagnostics, dependency-selection, metadata-generation and JAR-verification tasks with `--configuration-cache`; it also checks cache reuse for configuration and metadata scenarios. This does not claim that every third-party plugin in a consumer build is compatible.
+The plugin declares Configuration Cache compatibility in its Plugin Portal metadata. TestKit covers diagnostics, dependency selection, metadata generation and JAR verification with `--configuration-cache`, including cache reuse. Compatibility of other plugins in a consumer build depends on those plugins.
 
 ## Manual installation
 

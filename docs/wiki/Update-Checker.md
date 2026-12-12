@@ -7,8 +7,11 @@ Nothing is downloaded or installed: a result only links to the release page and,
 ## Installation
 
 ```kotlin
-repositories { maven("https://jitpack.io") }
-dependencies { implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater:VERSION") }
+repositories { mavenCentral(); maven("https://jitpack.io") }
+dependencies {
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
+}
 ```
 
 The module uses `qavlen-network` for HTTP and JSON. Its public API only uses JDK types.

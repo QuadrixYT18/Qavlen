@@ -1,6 +1,6 @@
 # Compatibility
 
-Qavlen 0.5.5 targets Java 25. Use JDK 25 or newer to compile and run projects that depend on this release. The repository wrapper specifies Gradle 9.9.1.
+Qavlen 0.5.6 targets Java 25. Use JDK 25 or newer to compile and run projects that depend on this release. The repository wrapper specifies Gradle 9.9.1.
 
 The versions below are the versions used by the repository's build. A platform's own compatibility policy still applies to the server or client where the application runs.
 

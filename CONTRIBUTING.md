@@ -1,30 +1,69 @@
 # Contributing
 
-Thank you for helping. Please open an issue before larger changes so the design can be discussed first.
+Qavlen is a Kotlin-first set of libraries with Java-facing APIs and optional platform modules. Keep changes focused, preserve module boundaries and discuss larger API or architecture changes in an issue before implementing them.
 
-## Setup
+## Repository layout
 
-- JDK 25. Gradle is provided by the wrapper.
-- `./gradlew build` compiles every module and example and runs tests, ktlint and detekt.
-- `./gradlew ktlintFormat` fixes formatting.
-- Redis tests run when `REDIS_URL` points to a Redis server, for example `redis://localhost:6379`.
-- Public signatures are recorded in each module's `api/*.api` file. `./gradlew check` fails when they change; after an intended API change run `./gradlew updateKotlinAbi` and commit the updated dumps. Removing or changing an existing signature breaks users and needs a good reason.
-- `tests/java-api` uses the public API from plain Java. Extend it when you add API that Java users will call.
+- General libraries live in top-level modules such as `core`, `config`, `commands`, `storage` and `network`.
+- Platform integrations live under `platform/` (`paper`, `velocity`, `jda`).
+- The optional Game API and adapters live under `game/`; the API module must remain platform-neutral.
+- `gradle-plugin/` contains the public Gradle plugin and its TestKit suite.
+- `examples/` contains Kotlin and Java consumer projects.
+- Public guides are maintained in `docs/wiki/`; the Wiki workflow mirrors this directory to GitHub.
 
-## Guidelines
+## Module responsibilities
 
-- Keep general modules independent of Paper, Velocity and JDA. Platform modules must not depend on each other.
-- Add an abstraction only when it has a concrete use.
-- Public APIs need KDoc and must work from Java: no required Kotlin function types, `Pair` or `Unit`, and overloads for optional parameters.
-- Every behaviour change needs a test. Avoid tests that only exercise mocks.
-- Update `docs/wiki` and `CHANGELOG.md` for user-visible changes.
+- `core`, `config`, `language` and `serialization` provide platform-neutral utilities, file configuration, translations and codecs.
+- `commands` and `commands-processor` define commands and generate descriptors for KSP or javac. `brigadier` adapts command definitions to Brigadier.
+- `storage`, `cache`, `cache-redis`, `network` and `scheduler` provide JDBC access, local or Redis caches, an HTTP client and task scheduling.
+- `updater` checks release providers. `platform/paper`, `platform/velocity` and `platform/jda` contain integration code for those APIs.
+- `game/api` is platform-neutral. `game/paper` and `game/minestom` provide its platform adapters.
+- `bom` aligns published module versions. `tests/java-api` exercises Java-facing public APIs.
 
-## Commits
+Keep platform APIs out of neutral modules and keep adapters optional. Add a dependency to the narrowest module that needs it; update the BOM and examples when adding a published artifact.
 
-Use English [Conventional Commits](https://www.conventionalcommits.org), for example:
+## Development setup
 
-```text
-feat(config): support TOML files
-fix(jda): keep option order when syncing
-docs(paper): explain menu pagination
+Use JDK 25. The checked-in Gradle Wrapper selects Gradle 9.9.1. No global Gradle installation is needed.
+
+```powershell
+.\gradlew.bat build
 ```
+
+Useful focused checks:
+
+```powershell
+.\gradlew.bat :config:test :commands:test
+.\gradlew.bat :gradle-plugin:test
+.\gradlew.bat ktlintCheck detekt
+.\gradlew.bat checkKotlinAbi
+python scripts/check-doc-links.py
+```
+
+Redis integration tests run when `REDIS_URL` points to a running Redis instance. Gradle Plugin TestKit creates an isolated Maven repository for fixtures; tests must not rely on Maven Local.
+
+## Adding or changing a module
+
+1. Reuse an existing module when the new API belongs there; avoid adding dependencies to general modules for platform-specific features.
+2. Register a new module in `settings.gradle.kts`, apply the repository conventions, add only required dependencies and add its artifact to the BOM constraints.
+3. Add unit tests for behavior and plain-Java coverage for Java-facing API changes.
+4. Update the relevant guides and the unreleased changelog section.
+5. Run the focused module check, then the full build when practical.
+
+## Public API and ABI
+
+Public Kotlin APIs use explicit visibility and types. Document contracts that are not clear from signatures, especially threading, lifecycle, nullability, resource ownership, asynchronous completion and failure behavior. Java callers should not need Kotlin function types, `Pair` or `Unit` in required APIs.
+
+API dumps are maintained in module `api/` directories. For an intentional public signature change, run `updateKotlinAbi`, review every changed dump, and include those changes with the implementation. Do not update dumps merely to silence an ABI check.
+
+## Code and tests
+
+- Keep platform adapters independent of each other and keep optional modules optional.
+- Prefer direct APIs and small abstractions over reflection or generic frameworks.
+- Add tests for behavior changes and failure cases; do not weaken existing assertions to get a green build.
+- Keep examples aligned with supported APIs and use placeholders for credentials.
+- Run `ktlintFormat` before submitting formatting-sensitive changes; use `ktlintCheck` and `detekt` to verify them.
+
+## Pull requests
+
+Use a focused English Conventional Commit subject, for example `fix(cache): close redis client after failed setup`. Explain the user-visible change, note any API or compatibility impact, and list the checks actually run. Do not claim server runtime validation unless it was performed.

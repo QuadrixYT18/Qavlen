@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide creates a small JVM application using Qavlen's configuration module. Qavlen 0.5.4 is the latest published library release; Java 25 or newer is required.
+This guide creates a small JVM application using Qavlen's configuration module. Qavlen 0.5.6 requires Java 25 or newer. The Gradle plugin's first public listing is awaiting Plugin Portal approval. Use the manual dependency setup below until the plugin listing is available.
 
 ## 1. Add the dependency
 
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.4"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -39,7 +39,7 @@ Apply Gradle's `application` plugin and set the main class, then run `./gradlew 
 
 ## Choose a platform
 
-For Paper or Velocity, add the platform API as `compileOnly` and use the matching Qavlen adapter. For Minestom or JDA applications, add that API as `implementation`. The platform API is not supplied by Qavlen. See [Installation](Installation), then follow the relevant [platform guide](Home#platforms).
+For Paper or Velocity, add the platform API as `compileOnly` and the matching Qavlen adapter. For Minestom or JDA applications, add that API as `implementation`. Qavlen does not supply these platform APIs. See [Installation](Installation), then follow the relevant [platform guide](Home#platforms).
 
 Kotlin annotated commands need the Kotlin JVM and KSP plugins, with `commandsKsp()` selected in the Qavlen plugin. Java annotated commands use `java` and `commandsJavac()`. See [Annotations](Annotations) for a complete command example.
 
