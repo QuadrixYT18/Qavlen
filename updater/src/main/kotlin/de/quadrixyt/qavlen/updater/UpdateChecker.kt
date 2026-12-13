@@ -3,6 +3,8 @@ package de.quadrixyt.qavlen.updater
 import java.net.URI
 import java.time.Clock
 import java.time.Instant
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import java.util.concurrent.atomic.AtomicReference
@@ -40,6 +42,7 @@ public class UpdateChecker internal constructor(
         clock,
     )
     private val running = AtomicReference<CompletableFuture<UpdateResult>?>()
+    private val selectedReleases = Collections.synchronizedMap(WeakHashMap<UpdateResult.Available, Release>())
 
     private class Cached(val result: UpdateResult, val until: Instant)
 
@@ -86,14 +89,21 @@ public class UpdateChecker internal constructor(
         http.forget()
     }
 
+    internal fun downloadMetadata(result: UpdateResult.Available): DownloadMetadata {
+        val published = selectedReleases[result] ?: return DownloadMetadata()
+        val headers = published.downloadUrl?.let { source.downloadHeaders(it, options) }.orEmpty()
+        return DownloadMetadata(headers, published.sha256, published.artifactName)
+    }
+
     private fun start(check: CompletableFuture<UpdateResult>) {
         val result = try {
             source.releases(http, options)
         } catch (exception: RuntimeException) {
             CompletableFuture.failedFuture(exception)
         }
-        result.handle { releases, failure -> if (failure == null) evaluate(releases) else failed(failure) }
-            .whenComplete { outcome, _ ->
+        result.thenApply(::evaluate)
+            .whenComplete { evaluated, failure ->
+                val outcome = if (failure == null) evaluated else failed(failure)
                 if (outcome is UpdateResult.Failed) {
                     if (outcome.retryAfter != null) limited = outcome
                 } else {
@@ -123,7 +133,7 @@ public class UpdateChecker internal constructor(
                 latest.downloadUrl,
                 latest.notes,
                 latest.publishedAt,
-            )
+            ).also { selectedReleases[it] = latest }
         } else {
             UpdateResult.UpToDate(currentVersion, latest.version)
         }
@@ -134,7 +144,7 @@ public class UpdateChecker internal constructor(
         return if (cause is UpdateCheckException) {
             UpdateResult.Failed(currentVersion, "${source.description}: ${cause.reason}", cause.cause, cause.retryAfter)
         } else {
-            UpdateResult.Failed(currentVersion, "${source.description}: unexpected response (${cause.javaClass.simpleName})", cause)
+            UpdateResult.Failed(currentVersion, "${source.description}: unexpected response (${cause.javaClass.simpleName})")
         }
     }
 
@@ -178,7 +188,9 @@ public class UpdateChecker internal constructor(
         @JvmStatic
         @JvmOverloads
         public fun github(repository: String, currentVersion: String, options: UpdateOptions = UpdateOptions.defaults()): UpdateChecker {
-            require(repositoryName.matches(repository)) { "Invalid GitHub repository '$repository'; use owner/repo" }
+            require(repositoryName.matches(repository) && repository.substringAfter('/') !in setOf(".", "..")) {
+                "Invalid GitHub repository '$repository'; use owner/repo"
+            }
             return UpdateChecker(GitHubSource(repository), currentVersion, options, GITHUB)
         }
 
@@ -203,6 +215,43 @@ public class UpdateChecker internal constructor(
         @JvmSynthetic
         public fun hangar(project: String, currentVersion: String, configure: UpdateOptions.Builder.() -> Unit): UpdateChecker =
             hangar(project, currentVersion, UpdateOptions.builder().apply(configure).build())
+
+        /** Checks an application-defined provider, including a custom HTTPS JSON endpoint. */
+        @JvmStatic
+        @JvmOverloads
+        public fun provider(
+            provider: UpdateProvider,
+            currentVersion: String,
+            options: UpdateOptions = UpdateOptions.defaults(),
+        ): UpdateChecker = UpdateChecker(
+            ProviderReleaseSource(provider),
+            currentVersion,
+            options,
+            URI.create("https://qavlen.invalid/"),
+        )
+
+        /** Kotlin form of [provider] with options. */
+        @JvmSynthetic
+        public fun provider(
+            provider: UpdateProvider,
+            currentVersion: String,
+            configure: UpdateOptions.Builder.() -> Unit,
+        ): UpdateChecker = provider(provider, currentVersion, UpdateOptions.builder().apply(configure).build())
+
+        /** Reads a JSON endpoint returning `[{"version":"1.2.0","releaseUrl":"https://…","downloadUrl":"https://…"}]`. */
+        @JvmStatic
+        @JvmOverloads
+        public fun http(endpoint: URI, currentVersion: String, options: UpdateOptions = UpdateOptions.defaults()): UpdateChecker {
+            require(endpoint.isTrustedUpdateUri(options.allowInsecureHttpForTrustedSource)) {
+                "Custom update endpoint must use HTTPS unless trusted HTTP was explicitly enabled"
+            }
+            return UpdateChecker(HttpEndpointReleaseSource(), currentVersion, options, endpoint)
+        }
+
+        /** Kotlin form of [http] with options. */
+        @JvmSynthetic
+        public fun http(endpoint: URI, currentVersion: String, configure: UpdateOptions.Builder.() -> Unit): UpdateChecker =
+            http(endpoint, currentVersion, UpdateOptions.builder().apply(configure).build())
 
         private val repositoryName = Regex("[A-Za-z0-9-]+/[A-Za-z0-9_.-]+")
         private val hangarProject = Regex("([A-Za-z0-9_.-]+/)?[A-Za-z0-9_.-]+")

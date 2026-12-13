@@ -1,3 +1,97 @@
+public final class de/quadrixyt/qavlen/updater/DownloadedUpdate {
+	public fun <init> (Ljava/lang/String;Ljava/nio/file/Path;JLjava/lang/String;Ljava/net/URI;)V
+	public fun <init> (Ljava/lang/String;Ljava/nio/file/Path;JLjava/lang/String;Ljava/net/URI;Ljava/lang/String;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/nio/file/Path;JLjava/lang/String;Ljava/net/URI;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/nio/file/Path;
+	public final fun component3 ()J
+	public final fun component4 ()Ljava/lang/String;
+	public final fun component5 ()Ljava/net/URI;
+	public final fun component6 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/nio/file/Path;JLjava/lang/String;Ljava/net/URI;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/DownloadedUpdate;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/DownloadedUpdate;Ljava/lang/String;Ljava/nio/file/Path;JLjava/lang/String;Ljava/net/URI;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/DownloadedUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArtifactName ()Ljava/lang/String;
+	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getSizeBytes ()J
+	public final fun getSource ()Ljava/net/URI;
+	public final fun getTemporaryFile ()Ljava/nio/file/Path;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/updater/ExternalUpdateInstaller {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/updater/ExternalUpdateInstaller;
+	public static final fun install (Ljava/nio/file/Path;Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final fun install (Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static synthetic fun install$default (Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/nio/file/Path;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/InstallerResult;
+}
+
+public final class de/quadrixyt/qavlen/updater/InstalledUpdate {
+	public fun <init> (Ljava/lang/String;Ljava/nio/file/Path;Ljava/time/Instant;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/nio/file/Path;
+	public final fun component3 ()Ljava/time/Instant;
+	public final fun copy (Ljava/lang/String;Ljava/nio/file/Path;Ljava/time/Instant;)Lde/quadrixyt/qavlen/updater/InstalledUpdate;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/InstalledUpdate;Ljava/lang/String;Ljava/nio/file/Path;Ljava/time/Instant;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/InstalledUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Ljava/nio/file/Path;
+	public final fun getInstalledAt ()Ljava/time/Instant;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/updater/InstallerResult : java/lang/Enum {
+	public static final field INSTALLED Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final field INSTALL_FAILED Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final field INSTALL_IN_PROGRESS Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final field INVALID_MANIFEST Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final field NO_UPDATE Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static final field PROCESS_STILL_RUNNING Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getExitCode ()I
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/InstallerResult;
+	public static fun values ()[Lde/quadrixyt/qavlen/updater/InstallerResult;
+}
+
+public final class de/quadrixyt/qavlen/updater/PublishedUpdate {
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;)V
+	public fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/Set;)V
+	public synthetic fun <init> (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component10 ()Ljava/util/Set;
+	public final fun component2 ()Lde/quadrixyt/qavlen/updater/UpdateChannel;
+	public final fun component3 ()Ljava/net/URI;
+	public final fun component4 ()Ljava/net/URI;
+	public final fun component5 ()Ljava/lang/String;
+	public final fun component6 ()Ljava/time/Instant;
+	public final fun component7 ()Ljava/lang/String;
+	public final fun component8 ()Ljava/lang/String;
+	public final fun component9 ()Ljava/util/Set;
+	public final fun copy (Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/Set;)Lde/quadrixyt/qavlen/updater/PublishedUpdate;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/PublishedUpdate;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateChannel;Ljava/net/URI;Ljava/net/URI;Ljava/lang/String;Ljava/time/Instant;Ljava/lang/String;Ljava/lang/String;Ljava/util/Set;Ljava/util/Set;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/PublishedUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getArtifactName ()Ljava/lang/String;
+	public final fun getChannel ()Lde/quadrixyt/qavlen/updater/UpdateChannel;
+	public final fun getDownloadUrl ()Ljava/net/URI;
+	public final fun getMinecraftVersions ()Ljava/util/Set;
+	public final fun getPlatforms ()Ljava/util/Set;
+	public final fun getPublishedAt ()Ljava/time/Instant;
+	public final fun getReleaseNotes ()Ljava/lang/String;
+	public final fun getReleaseUrl ()Ljava/net/URI;
+	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class de/quadrixyt/qavlen/updater/SemanticVersion {
 	public static final field Companion Lde/quadrixyt/qavlen/updater/SemanticVersion$Companion;
 	public static final fun compare (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Integer;
@@ -14,6 +108,36 @@ public final class de/quadrixyt/qavlen/updater/SemanticVersion {
 public final class de/quadrixyt/qavlen/updater/SemanticVersion$Companion {
 	public final fun compare (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Integer;
 	public final fun parse (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/SemanticVersion;
+}
+
+public final class de/quadrixyt/qavlen/updater/StagedUpdate {
+	public fun <init> (Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/nio/file/Path;
+	public final fun component3 ()Ljava/nio/file/Path;
+	public final fun component4 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/StagedUpdate;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/StagedUpdate;Ljava/lang/String;Ljava/nio/file/Path;Ljava/nio/file/Path;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/StagedUpdate;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Ljava/nio/file/Path;
+	public final fun getManifest ()Ljava/nio/file/Path;
+	public final fun getSha256 ()Ljava/lang/String;
+	public final fun getVersion ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateArtifactValidator {
+	public static final field Companion Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator$Companion;
+	public static fun detachedSignature (Ljava/security/PublicKey;[B)Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
+	public static fun detachedSignature (Ljava/security/PublicKey;[BLjava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
+	public abstract fun validate (Ljava/nio/file/Path;)V
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateArtifactValidator$Companion {
+	public final fun detachedSignature (Ljava/security/PublicKey;[B)Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
+	public final fun detachedSignature (Ljava/security/PublicKey;[BLjava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
+	public static synthetic fun detachedSignature$default (Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator$Companion;Ljava/security/PublicKey;[BLjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
 }
 
 public final class de/quadrixyt/qavlen/updater/UpdateChannel : java/lang/Enum {
@@ -38,9 +162,13 @@ public final class de/quadrixyt/qavlen/updater/UpdateChecker : java/lang/AutoClo
 	public static final fun github (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public static final fun hangar (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public static final fun hangar (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static final fun http (Ljava/net/URI;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static final fun http (Ljava/net/URI;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public final fun invalidate ()V
 	public static final fun modrinth (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public static final fun modrinth (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static final fun provider (Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static final fun provider (Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -53,16 +181,53 @@ public final class de/quadrixyt/qavlen/updater/UpdateChecker$Companion {
 	public final fun hangar (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public final synthetic fun hangar (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public static synthetic fun hangar$default (Lde/quadrixyt/qavlen/updater/UpdateChecker$Companion;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final fun http (Ljava/net/URI;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final fun http (Ljava/net/URI;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final synthetic fun http (Ljava/net/URI;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static synthetic fun http$default (Lde/quadrixyt/qavlen/updater/UpdateChecker$Companion;Ljava/net/URI;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public final fun modrinth (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public final fun modrinth (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public final synthetic fun modrinth (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
 	public static synthetic fun modrinth$default (Lde/quadrixyt/qavlen/updater/UpdateChecker$Companion;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final fun provider (Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final fun provider (Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public final synthetic fun provider (Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+	public static synthetic fun provider$default (Lde/quadrixyt/qavlen/updater/UpdateChecker$Companion;Lde/quadrixyt/qavlen/updater/UpdateProvider;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateChecker;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateDownloadException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;)V
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateEvent {
+	public fun <init> (Lde/quadrixyt/qavlen/updater/UpdateState;Ljava/lang/String;)V
+	public synthetic fun <init> (Lde/quadrixyt/qavlen/updater/UpdateState;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lde/quadrixyt/qavlen/updater/UpdateState;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun copy (Lde/quadrixyt/qavlen/updater/UpdateState;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateEvent;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/UpdateEvent;Lde/quadrixyt/qavlen/updater/UpdateState;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateEvent;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDetail ()Ljava/lang/String;
+	public final fun getState ()Lde/quadrixyt/qavlen/updater/UpdateState;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateEventListener {
+	public abstract fun onEvent (Lde/quadrixyt/qavlen/updater/UpdateEvent;)V
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateInstallerMain {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/updater/UpdateInstallerMain;
+	public static final fun main ([Ljava/lang/String;)V
 }
 
 public final class de/quadrixyt/qavlen/updater/UpdateOptions {
 	public static final field Companion Lde/quadrixyt/qavlen/updater/UpdateOptions$Companion;
 	public static final fun builder ()Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
 	public static final fun defaults ()Lde/quadrixyt/qavlen/updater/UpdateOptions;
+	public final fun getAllowInsecureHttpForTrustedSource ()Z
+	public final fun getAssetPattern ()Lkotlin/text/Regex;
 	public final fun getCacheDuration ()Ljava/time/Duration;
 	public final fun getChannel ()Lde/quadrixyt/qavlen/updater/UpdateChannel;
 	public final fun getMinecraftVersion ()Ljava/lang/String;
@@ -72,6 +237,8 @@ public final class de/quadrixyt/qavlen/updater/UpdateOptions {
 }
 
 public final class de/quadrixyt/qavlen/updater/UpdateOptions$Builder {
+	public final fun allowInsecureHttpForTrustedSource (Z)Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
+	public final fun assetPattern (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
 	public final fun build ()Lde/quadrixyt/qavlen/updater/UpdateOptions;
 	public final fun cacheDuration (Ljava/time/Duration;)Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
 	public final fun channel (Lde/quadrixyt/qavlen/updater/UpdateChannel;)Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
@@ -85,6 +252,31 @@ public final class de/quadrixyt/qavlen/updater/UpdateOptions$Builder {
 public final class de/quadrixyt/qavlen/updater/UpdateOptions$Companion {
 	public final fun builder ()Lde/quadrixyt/qavlen/updater/UpdateOptions$Builder;
 	public final fun defaults ()Lde/quadrixyt/qavlen/updater/UpdateOptions;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateProgress {
+	public fun <init> (JLjava/lang/Long;)V
+	public final fun component1 ()J
+	public final fun component2 ()Ljava/lang/Long;
+	public final fun copy (JLjava/lang/Long;)Lde/quadrixyt/qavlen/updater/UpdateProgress;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/updater/UpdateProgress;JLjava/lang/Long;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateProgress;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getReceivedBytes ()J
+	public final fun getTotalBytes ()Ljava/lang/Long;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateProgressListener {
+	public abstract fun onProgress (Lde/quadrixyt/qavlen/updater/UpdateProgress;)V
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateProvider {
+	public abstract fun releases ()Ljava/util/concurrent/CompletableFuture;
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateReleaseValidator {
+	public abstract fun validate (Ljava/nio/file/Path;Ljava/lang/String;)V
 }
 
 public abstract interface class de/quadrixyt/qavlen/updater/UpdateResult {
@@ -145,5 +337,105 @@ public final class de/quadrixyt/qavlen/updater/UpdateResult$UpToDate : de/quadri
 	public final fun getLatestVersion ()Ljava/lang/String;
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/updater/UpdateStageFileName {
+	public abstract fun choose (Lde/quadrixyt/qavlen/updater/DownloadedUpdate;)Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateState : java/lang/Enum {
+	public static final field CANCELLED Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field CHECKING Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field DOWNLOADED Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field DOWNLOADING Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field FAILED Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field IDLE Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field INSTALLED Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field READY_TO_INSTALL Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field STAGING Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field UPDATE_AVAILABLE Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field UP_TO_DATE Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static final field VERIFYING Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateState;
+	public static fun values ()[Lde/quadrixyt/qavlen/updater/UpdateState;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateWorkflow : java/lang/AutoCloseable {
+	public fun <init> (Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions;)V
+	public fun <init> (Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;)V
+	public fun <init> (Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Lde/quadrixyt/qavlen/updater/UpdateProgressListener;)V
+	public synthetic fun <init> (Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Lde/quadrixyt/qavlen/updater/UpdateProgressListener;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun cancel ()Z
+	public final fun check ()Ljava/util/concurrent/CompletableFuture;
+	public fun close ()V
+	public final fun download ()Ljava/util/concurrent/CompletableFuture;
+	public final fun download (Lde/quadrixyt/qavlen/updater/UpdateResult$Available;)Ljava/util/concurrent/CompletableFuture;
+	public final fun getDownloadedUpdate ()Lde/quadrixyt/qavlen/updater/DownloadedUpdate;
+	public final fun getLatestResult ()Lde/quadrixyt/qavlen/updater/UpdateResult;
+	public final fun getState ()Lde/quadrixyt/qavlen/updater/UpdateState;
+	public final fun installedUpdate ()Lde/quadrixyt/qavlen/updater/InstalledUpdate;
+	public final fun pendingUpdate ()Lde/quadrixyt/qavlen/updater/StagedUpdate;
+	public final fun removeStaged ()Z
+	public final fun stage (Lde/quadrixyt/qavlen/updater/DownloadedUpdate;)Lde/quadrixyt/qavlen/updater/StagedUpdate;
+	public final fun start ()V
+	public final fun verifyInstallation (Ljava/lang/String;)Z
+	public final fun verifyInstallation (Ljava/lang/String;Ljava/nio/file/Path;)Z
+	public static synthetic fun verifyInstallation$default (Lde/quadrixyt/qavlen/updater/UpdateWorkflow;Ljava/lang/String;Ljava/nio/file/Path;ILjava/lang/Object;)Z
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateWorkflowKt {
+	public static final synthetic fun updater (Lde/quadrixyt/qavlen/updater/UpdateChecker;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateWorkflowOptions {
+	public static final field Companion Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Companion;
+	public static final fun builder ()Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun getAllowInsecureHttpForTrustedSource ()Z
+	public final fun getArtifactName ()Ljava/lang/String;
+	public final fun getAutoDownload ()Z
+	public final fun getBackupDirectory ()Ljava/nio/file/Path;
+	public final fun getCheckInterval ()Ljava/time/Duration;
+	public final fun getExpectedSha256 ()Ljava/lang/String;
+	public final fun getInstallDirectory ()Ljava/nio/file/Path;
+	public final fun getInstallOnRestart ()Z
+	public final fun getInstalledArtifact ()Ljava/nio/file/Path;
+	public final fun getManifestPath ()Ljava/nio/file/Path;
+	public final fun getMaximumBackups ()I
+	public final fun getMaximumDownloadBytes ()J
+	public final fun getReleaseValidator ()Lde/quadrixyt/qavlen/updater/UpdateReleaseValidator;
+	public final fun getRequiredJarEntry ()Ljava/lang/String;
+	public final fun getStageFileName ()Lde/quadrixyt/qavlen/updater/UpdateStageFileName;
+	public final fun getTemporaryDirectory ()Ljava/nio/file/Path;
+	public final fun getTimeout ()Ljava/time/Duration;
+	public final fun getValidator ()Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder {
+	public fun <init> ()V
+	public final fun allowInsecureHttpForTrustedSource (Z)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun artifactName (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun autoDownload (Z)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun backupDirectory (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun backupDirectory (Ljava/nio/file/Path;I)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public static synthetic fun backupDirectory$default (Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;Ljava/nio/file/Path;IILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun build ()Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions;
+	public final fun checkInterval (Ljava/time/Duration;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun expectedSha256 (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun installDirectory (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun installOnRestart (Z)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun installedArtifact (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun manifestPath (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun maximumDownloadBytes (J)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun releaseValidator (Lde/quadrixyt/qavlen/updater/UpdateReleaseValidator;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun requireJarEntry (Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun stageFileName (Lde/quadrixyt/qavlen/updater/UpdateStageFileName;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun temporaryDirectory (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun timeout (Ljava/time/Duration;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+	public final fun validator (Lde/quadrixyt/qavlen/updater/UpdateArtifactValidator;)Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
+}
+
+public final class de/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Companion {
+	public final fun builder ()Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
 }
 

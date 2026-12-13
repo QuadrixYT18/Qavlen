@@ -49,14 +49,20 @@ class GitHubTest {
     }
 
     @Test
-    fun `the platform picks the matching jar and other assets have no download`() {
+    fun `asset selection does not choose arbitrarily when several jars match`() {
         val body = "[${release("2.0.0", assets = listOf("Plugin-Bukkit.jar", "Plugin-Velocity.jar", "sources.zip"))},${release("1.0.0", assets = listOf("notes.txt"))}]"
         TestServer { TestResponse(body = body) }.use { server ->
             val velocity = checker(server, "1.0.0", UpdateOptions.builder().platform("velocity").build()).use { it.check() }
             val any = checker(server, "1.0.0").use { it.check() }
+            val exact = checker(
+                server,
+                "1.0.0",
+                UpdateOptions.builder().assetPattern("Plugin-Velocity\\.jar").build(),
+            ).use { it.check() }
 
             assertTrue((velocity as UpdateResult.Available).downloadUrl.toString().endsWith("Plugin-Velocity.jar"))
-            assertTrue((any as UpdateResult.Available).downloadUrl.toString().endsWith("Plugin-Bukkit.jar"))
+            assertNull((any as UpdateResult.Available).downloadUrl)
+            assertTrue((exact as UpdateResult.Available).downloadUrl.toString().endsWith("Plugin-Velocity.jar"))
         }
         TestServer { TestResponse(body = "[${release("2.0.0", assets = listOf("notes.txt"))}]") }.use { server ->
             assertNull((checker(server, "1.0.0").use { it.check() } as UpdateResult.Available).downloadUrl)
@@ -86,5 +92,30 @@ class GitHubTest {
         assertTrue(runCatching { UpdateChecker.github("not-a-repository", "1.0") }.isFailure)
         assertTrue(runCatching { UpdateChecker.github("owner/repo/../x", "1.0") }.isFailure)
         UpdateChecker.github("QuadrixYT18/Qavlen", "1.0").close()
+    }
+
+    @Test
+    fun `private release assets use the GitHub asset API without exposing credentials`() {
+        val token = "ghp_example"
+        val checksum = "0123456789abcdef".repeat(4)
+        val body = """
+            [{"tag_name":"v2.0.0","html_url":"https://github.com/owner/plugin/releases/tag/v2.0.0",
+              "assets":[{"id":123,"name":"Plugin-2.0.0.jar","digest":"sha256:$checksum",
+                         "url":"https://unexpected.test/asset"}]}]
+        """.trimIndent()
+        TestServer { TestResponse(body = body) }.use { server ->
+            val options = UpdateOptions.builder().githubToken(Supplier { token }).build()
+            checker(server, "1.0.0", options).use { checker ->
+                val release = assertIs<UpdateResult.Available>(checker.check())
+                assertEquals(URI.create("https://api.github.com/repos/owner/plugin/releases/assets/123"), release.downloadUrl)
+                assertFalse(token in release.toString())
+                val download = checker.downloadMetadata(release)
+                assertEquals("Bearer $token", download.headers["Authorization"])
+                assertEquals("application/octet-stream", download.headers["Accept"])
+                assertEquals(checksum, download.sha256)
+                assertEquals("Plugin-2.0.0.jar", download.artifactName)
+                assertTrue(checker.downloadMetadata(release.copy(downloadUrl = URI.create("https://unexpected.test"))).headers.isEmpty())
+            }
+        }
     }
 }

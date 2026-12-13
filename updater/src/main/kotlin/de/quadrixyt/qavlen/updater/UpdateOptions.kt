@@ -25,6 +25,12 @@ public class UpdateOptions private constructor(builder: Builder) {
     /** `User-Agent` sent to the provider, or `null` for one naming Qavlen and the project. */
     public val userAgent: String? = builder.userAgent
 
+    /** Optional regular expression used to choose one release artifact by file name. */
+    public val assetPattern: Regex? = builder.assetPattern
+
+    /** Allows plain HTTP only for an explicitly trusted custom provider. HTTPS remains the default. */
+    public val allowInsecureHttpForTrustedSource: Boolean = builder.allowInsecureHttpForTrustedSource
+
     internal val githubToken: Supplier<String?>? = builder.githubToken
 
     public class Builder internal constructor() {
@@ -34,6 +40,8 @@ public class UpdateOptions private constructor(builder: Builder) {
         internal var cacheDuration: Duration = Duration.ofMinutes(30)
         internal var timeout: Duration = Duration.ofSeconds(10)
         internal var userAgent: String? = null
+        internal var assetPattern: Regex? = null
+        internal var allowInsecureHttpForTrustedSource: Boolean = false
         internal var githubToken: Supplier<String?>? = null
 
         /** Which releases count; [UpdateChannel.STABLE] by default. */
@@ -69,6 +77,17 @@ public class UpdateOptions private constructor(builder: Builder) {
         public fun userAgent(userAgent: String): Builder = apply {
             require(userAgent.isNotBlank()) { "The user agent must not be blank" }
             this.userAgent = userAgent
+        }
+
+        /** Selects release assets whose names match [pattern]. Use this when a release publishes multiple JARs. */
+        public fun assetPattern(pattern: String): Builder = apply {
+            require(pattern.isNotBlank()) { "Asset pattern must not be blank" }
+            assetPattern = Regex(pattern)
+        }
+
+        /** Opts a custom provider into HTTP. Do not use this for public update sources. */
+        public fun allowInsecureHttpForTrustedSource(enabled: Boolean): Builder = apply {
+            allowInsecureHttpForTrustedSource = enabled
         }
 
         /**

@@ -52,7 +52,8 @@ internal class UpdateHttp(
     ): CompletableFuture<Any?> {
         val key = path + query.joinToString("&", "?") { (name, value) -> "$name=$value" }
         val remembered = tagged[key]
-        val request = client.get(path)
+        val uri = if (path.isEmpty()) base else base.resolve(path)
+        val request = client.get(uri.toString())
         query.forEach { (name, value) -> request.query(name, value) }
         headers.forEach { (name, value) -> request.header(name, value) }
         remembered?.let { request.header("If-None-Match", it.etag) }
@@ -60,7 +61,7 @@ internal class UpdateHttp(
             if (failure == null && result?.status == NOT_MODIFIED && remembered != null) {
                 CompletableFuture.completedFuture(remembered.json)
             } else {
-                respond(result, failure, redirects = 0, headers, key)
+                respond(result, failure, uri, redirects = 0, headers, key)
             }
         }.thenCompose { it }
     }
@@ -74,6 +75,7 @@ internal class UpdateHttp(
     private fun respond(
         result: HttpResult?,
         failure: Throwable?,
+        uri: URI,
         redirects: Int,
         headers: Map<String, String>,
         key: String? = null,
@@ -82,7 +84,7 @@ internal class UpdateHttp(
         val response = checkNotNull(result)
         return when (response.status) {
             in 200..299 -> CompletableFuture.completedFuture(decode(response).also { json -> remember(key, response, json) })
-            301, 302, 303, 307, 308 -> follow(response, redirects, headers)
+            301, 302, 303, 307, 308 -> follow(response, uri, redirects, headers, key)
             else -> CompletableFuture.failedFuture(statusFailure(response))
         }
     }
@@ -92,24 +94,35 @@ internal class UpdateHttp(
         if (key != null && etag != null) tagged[key] = Tagged(etag, json)
     }
 
-    private fun follow(response: HttpResult, redirects: Int, headers: Map<String, String>): CompletableFuture<Any?> {
+    private fun follow(
+        response: HttpResult,
+        uri: URI,
+        redirects: Int,
+        headers: Map<String, String>,
+        key: String?,
+    ): CompletableFuture<Any?> {
         val location = response.headers.firstValue("Location").orElse(null)
-            ?.let { runCatching { base.resolve(it) }.getOrNull() }
+            ?.let { runCatching { uri.resolve(it) }.getOrNull() }
         if (location == null || !sameOrigin(location) || redirects >= MAX_REDIRECTS) {
             return CompletableFuture.failedFuture(UpdateCheckException("${base.host} redirected to an unexpected location"))
         }
         val request = client.get(location.toString())
         headers.forEach { (name, value) -> request.header(name, value) }
-        return request.send().handle { result, failure -> respond(result, failure, redirects + 1, headers) }.thenCompose { it }
+        return request.send().handle { result, failure ->
+            respond(result, failure, location, redirects + 1, headers, key)
+        }.thenCompose { it }
     }
 
     private fun sameOrigin(location: URI): Boolean =
-        location.host == base.host && location.scheme == base.scheme && location.port == base.port
+        location.isTrustedUpdateUri(allowHttp = true) &&
+            location.host.equals(base.host, true) &&
+            location.scheme.equals(base.scheme, true) &&
+            location.port == base.port
 
     private fun decode(response: HttpResult): Any? = try {
         client.codec.decode(response.body, Any::class.java)
-    } catch (exception: RuntimeException) {
-        throw UpdateCheckException("${base.host} sent a response that is not valid JSON", exception)
+    } catch (_: RuntimeException) {
+        throw UpdateCheckException("${base.host} sent a response that is not valid JSON")
     }
 
     private fun statusFailure(response: HttpResult): UpdateCheckException {
@@ -149,10 +162,10 @@ internal class UpdateHttp(
         val cause = (failure as? CompletionException)?.cause ?: failure
         return when (cause) {
             is UpdateCheckException -> cause
-            is HttpTimeoutException -> UpdateCheckException("${base.host} did not answer in time", cause)
-            is HttpResponseTooLargeException -> UpdateCheckException("${base.host} sent a response larger than ${cause.limit} bytes", cause)
-            is IOException -> UpdateCheckException("Could not reach ${base.host}: ${cause.message ?: cause.javaClass.simpleName}", cause)
-            else -> UpdateCheckException("Update check against ${base.host} failed: ${cause.javaClass.simpleName}", cause)
+            is HttpTimeoutException -> UpdateCheckException("${base.host} did not answer in time")
+            is HttpResponseTooLargeException -> UpdateCheckException("${base.host} sent a response larger than ${cause.limit} bytes")
+            is IOException -> UpdateCheckException("Could not reach ${base.host} (${cause.javaClass.simpleName})")
+            else -> UpdateCheckException("Update check against ${base.host} failed: ${cause.javaClass.simpleName}")
         }
     }
 

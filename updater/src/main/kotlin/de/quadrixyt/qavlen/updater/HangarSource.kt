@@ -48,7 +48,7 @@ internal class HangarSource(private val project: String) : ReleaseSource {
             val versions =
                 json.field<List<*>>("result") ?: throw UpdateCheckException("Hangar sent an unexpected response for $description")
             val total = json.field<Map<*, *>>("pagination").field<Number>("count")?.toInt() ?: 0
-            val releases = found + versions.mapNotNull { release(it, platform, options.minecraftVersion, namespace) }
+            val releases = found + versions.mapNotNull { release(it, platform, options, namespace) }
             val more = (index + 1) * PAGE_SIZE < total && index + 1 < MAX_PAGES
             if (more && releases.none { options.channel.includes(it.effectiveChannel) }) {
                 page(http, options, platform, namespace, index + 1, releases)
@@ -58,25 +58,32 @@ internal class HangarSource(private val project: String) : ReleaseSource {
         }
     }
 
-    private fun release(version: Any?, platform: String?, minecraftVersion: String?, namespace: String): Release? {
+    private fun release(version: Any?, platform: String?, options: UpdateOptions, namespace: String): Release? {
         val name = version.field<String>("name") ?: return null
         if ((version.field<String>("visibility") ?: "public") != "public") return null
         val downloads = version.field<Map<*, *>>("downloads").orEmpty()
         val dependencies = version.field<Map<*, *>>("platformDependencies").orEmpty()
-        if (platform != null && platform !in downloads) return null
-        if (minecraftVersion != null) {
-            val lists = if (platform != null) listOf(dependencies[platform]) else dependencies.values.toList()
-            if (lists.none { (it as? List<*>).orEmpty().contains(minecraftVersion) }) return null
+        val compatible = downloads.filterKeys { key ->
+            (platform == null || key == platform) &&
+                (options.minecraftVersion == null || (dependencies[key] as? List<*>).orEmpty().contains(options.minecraftVersion))
         }
-        val download = downloads[platform ?: downloads.keys.firstOrNull()]
+        if ((platform != null || options.minecraftVersion != null) && compatible.isEmpty()) return null
+        val candidates = compatible.values.mapNotNull { download ->
+            val uri = secureUri(download.field<String>("downloadUrl")) ?: secureUri(download.field<String>("externalUrl"))
+                ?: return@mapNotNull null
+            val fileName = download.field<Map<*, *>>("fileInfo").field<String>("name") ?: uri.path.substringAfterLast('/')
+            (uri to fileName).takeIf { options.assetPattern == null || fileName.matches(options.assetPattern) }
+        }
+        val asset = candidates.distinct().singleOrNull()
         val encoded = URLEncoder.encode(name, Charsets.UTF_8).replace("+", "%20")
         return Release(
             version = name,
             channel = channel(version.field<Map<*, *>>("channel")),
             releaseUrl = secureUri("https://hangar.papermc.io/$namespace/versions/$encoded") ?: return null,
-            downloadUrl = secureUri(download.field<String>("downloadUrl")) ?: secureUri(download.field<String>("externalUrl")),
+            downloadUrl = asset?.first,
             notes = version.field<String>("description"),
             publishedAt = instant(version.field<String>("createdAt")),
+            artifactName = asset?.second,
         )
     }
 

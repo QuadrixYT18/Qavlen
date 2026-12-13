@@ -17,24 +17,30 @@ internal class ModrinthSource(private val project: String) : ReleaseSource {
         }
         return http.getJson("v2/project/$project/version", query).thenApply { json ->
             val versions = json as? List<*> ?: throw UpdateCheckException("Modrinth sent an unexpected response for $description")
-            versions.mapNotNull { release(it, loaders, options.minecraftVersion) }.sortedByDescending { it.publishedAt }
+            versions.mapNotNull { release(it, loaders, options) }.sortedByDescending { it.publishedAt }
         }
     }
 
-    private fun release(version: Any?, loaders: List<String>?, minecraftVersion: String?): Release? {
+    private fun release(version: Any?, loaders: List<String>?, options: UpdateOptions): Release? {
         val number = version.field<String>("version_number") ?: return null
         val id = version.field<String>("id") ?: return null
         val projectId = version.field<String>("project_id") ?: return null
         if ((version.field<String>("status") ?: "listed") != "listed") return null
         if (loaders != null && version.field<List<*>>("loaders").orEmpty().none { it in loaders }) return null
-        if (minecraftVersion != null && minecraftVersion !in version.field<List<*>>("game_versions").orEmpty()) return null
+        if (options.minecraftVersion != null && options.minecraftVersion !in version.field<List<*>>("game_versions").orEmpty()) return null
         val channel = when (version.field<String>("version_type")) {
             "alpha" -> UpdateChannel.ALPHA
             "beta" -> UpdateChannel.BETA
             else -> UpdateChannel.STABLE
         }
         val files = version.field<List<*>>("files").orEmpty()
-        val file = files.firstOrNull { it.field<Boolean>("primary") == true } ?: files.firstOrNull()
+        val selector = options.assetPattern
+        val file = if (selector == null) {
+            val primary = files.filter { it.field<Boolean>("primary") == true }
+            (primary.ifEmpty { files }).singleOrNull()
+        } else {
+            files.singleOrNull { it.field<String>("filename")?.matches(selector) == true }
+        }
         return Release(
             version = number,
             channel = channel,
@@ -42,6 +48,7 @@ internal class ModrinthSource(private val project: String) : ReleaseSource {
             downloadUrl = secureUri(file.field<String>("url")),
             notes = version.field<String>("changelog"),
             publishedAt = instant(version.field<String>("date_published")),
+            artifactName = file.field<String>("filename"),
         )
     }
 }

@@ -24,7 +24,11 @@ public sealed interface UpdateResult {
         val downloadUrl: URI?,
         val releaseNotes: String?,
         val publishedAt: Instant?,
-    ) : UpdateResult
+    ) : UpdateResult {
+        /** Release and artifact links can contain signed query parameters. */
+        override fun toString(): String =
+            "Available(currentVersion=$currentVersion, latestVersion=$latestVersion, channel=$channel, publishedAt=$publishedAt)"
+    }
 
     /**
      * No newer version is published. [latestVersion] is the newest suitable version, which may also be older than
