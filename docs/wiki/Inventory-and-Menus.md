@@ -1,122 +1,224 @@
-# Inventory and Menus
+# Menus
 
-> This API is available since Qavlen 0.5.6. The examples use the upcoming `v0.5.7` JitPack tag, which is not public yet; use `v0.5.6` until the release is available. The Gradle plugin remains unavailable until its exact version is listed in the Plugin Portal.
+Qavlen 0.5.8 replaces the earlier menu API with a shared definition and per-player sessions. The 0.5.8 release is still in development; use the released 0.5.7 coordinates for existing projects until 0.5.8 is published.
 
-This page covers Qavlen's unified menu API for Paper, Folia, and Minestom. The menu definition and session runtime are platform-neutral; each adapter creates a native inventory and schedules its operations safely. A menu definition can be reused, while every viewer has an independent session, page, navigation stack, and values.
+The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 
-## Install the menu modules
+## First menu
 
-The Gradle plugin adds the API, runtime, and adapter for the selected platform:
+Select the menu module and the application's platform as described in [Gradle Plugin](Gradle-Plugin). Keep the platform API in the application: Qavlen's Paper adapter is `compileOnly`, and the Minestom API is supplied by the Minestom application.
 
-```kotlin
-plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
-    kotlin("jvm") version "2.4.21"
-}
-
-qavlen {
-    platform("paper") // use "minestom" for a Minestom application
-    modules { menu() }
-}
-
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:<your-paper-version>") // Paper only
-}
-```
-
-The selected platform API remains a dependency of the application. For a manually managed build, add `qavlen-menu-api` and `qavlen-menu-core`, followed by `qavlen-menu-paper` or `qavlen-menu-minestom`. Use the Qavlen BOM or the same explicit version for each artifact. Minestom itself must also be present in the application.
-
-## A small Kotlin menu
-
-Create and close one adapter with the plugin lifecycle. The Paper adapter supports Paper and Folia:
+Kotlin on Paper:
 
 ```kotlin
-private lateinit var menus: PaperMenus
-
-override fun onEnable() {
-    menus = PaperMenus(this)
-}
-
-override fun onDisable() {
-    menus.close()
-}
-
-fun openShop(player: Player) {
-    val shop = menu<Player, ItemStack>("shop", Component.text("Shop"), rows = 3) {
-        item(13, ItemBuilder.of(Material.DIAMOND).name(Component.text("Buy a diamond")).build()) { click ->
+val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 3) {
+    slot(13) {
+        item(ItemBuilder.of(Material.DIAMOND).name(Component.text("Buy a diamond")).build())
+        onClick { click ->
             purchase(click.player)
+            click.session.close()
         }
     }
-    menus.open(player, shop)
 }
+
+menus.open(player, shop)
 ```
 
-All clicks in the menu and player inventory are cancelled by the adapters before item movement. The handler receives a `MenuClickContext` with the viewer, slot, normalized button, and their session.
+Create one `PaperMenus` during plugin startup and close it during shutdown. The same adapter works on Folia and schedules inventory operations through the viewer's entity scheduler.
 
-## Java builder
-
-The Java API uses ordinary Java callbacks and does not expose Kotlin function types:
+Java uses a fluent builder with Java callback types:
 
 ```java
 MenuSpec<Player, ItemStack> shop = MenusApi.<Player, ItemStack>builder(
         "shop", Component.text("Shop"), 3)
-    .item(13, ItemStack.of(Material.DIAMOND), click -> purchase(click.getPlayer()))
+    .item(13, ItemStack.of(Material.DIAMOND), click -> {
+        purchase(click.getPlayer());
+        click.getSession().close();
+    })
     .build();
 
 menus.open(player, shop);
 ```
 
-Use the trailing Kotlin lambda for ordinary synchronous click actions. Use `slotAsync` or `itemAsync` when a click action returns a `CompletionStage`; item providers can return a `CompletionStage` directly for asynchronous data loading. The adapters schedule inventory changes on the player's platform-owned thread.
+## Layouts
 
-## Dynamic items and refresh
-
-Item providers receive the viewer and an immutable snapshot of their session state. Return a completed stage for inexpensive work, or run database/network work asynchronously and return its stage:
+Use slot numbers for small menus. For repeated layouts, `MenuLayout.fromPattern` accepts nine characters per row: `.` is configurable content, `#` is a fixed decoration slot, and spaces or `-` are unavailable.
 
 ```kotlin
+val shopLayout = MenuLayout.fromPattern(
+    "#########",
+    "#.......#",
+    "#.......#",
+    "###---###",
+)
+
+val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 4) {
+    layout(shopLayout)
+    item(10, diamondItem) { click -> buy(click.player) }
+}
+```
+
+Layouts reject rows of the wrong width, unsupported markers, overlapping slots, and slot indices outside the inventory. `MenuTemplate` reuses a layout and its configured items across definitions.
+
+## Sessions and navigation
+
+Definitions can be shared across viewers. Each call to `open` creates an independent session. Put values and page state on that session; do not keep viewer state in a shared menu definition.
+
+```kotlin
+val parent = PaperMenus.menu("parent", Component.text("Parent"), 1) {
+    item(4, arrowItem) { it.session.open(childMenu) }
+}
+
+// In a menu callback:
+click.session.back()  // false at the root menu
+click.session.close() // releases this viewer's session and refresh task
+```
+
+Session values are available through `session.put(key, value)` and the immutable `MenuState.values` snapshot passed to providers. Kotlin and Java can use runtime-checked `MenuKey` values when they want typed access. Page position is stored per navigation entry, so returning from a child restores the previous menu's page and page count. Changes to session state schedule a render on the platform thread.
+
+```kotlin
+val selectedProduct = menuKey<String>("selected-product")
+click.session.put(selectedProduct, "diamond")
+val selected = click.session.get(selectedProduct)
+```
+
+## Items, clicks, and refresh
+
+An item can be static or provided for each player and render. Providers return `CompletionStage<I?>`, so slow data work can happen asynchronously. Do not access Bukkit or Minestom objects from a worker thread; resolve platform values on the owning thread before starting background work.
+
+```kotlin
+val playerId = player.uniqueId
 slot(4, MenuItemProvider { player, state ->
-    CompletableFuture.supplyAsync { loadBalance(player.uniqueId) }
-        .thenApply { balance -> balanceIcon(balance, state.page) }
+    CompletableFuture.supplyAsync { accountService.balance(playerId) }
+        .thenApply { balance -> balanceItem(balance, state.page) }
 })
 refreshEvery(20)
 ```
 
-The runtime ignores results from a render that became stale after navigation, refresh, or close. Providers must not access Bukkit or Minestom state from their worker thread; resolve platform values before starting background work, then return immutable data for the icon. Repeating refresh tasks are cancelled with the session.
+The runtime discards results from stale renders and closed sessions. Refresh intervals are measured in server ticks and their tasks are cancelled when a session ends or changes menu. Menu clicks and drags that touch the menu are cancelled before inventory movement; the shared API reports normalized click types to the configured callback.
 
-## Per-player state and navigation
-
-Each call to `open` creates a new session. Store values in `session.put` and read them from `MenuState.values`. Push another `MenuSpec` with `runtime.push(player, child)` and call `runtime.back(player)` to return to the previous screen. Closing the active inventory or disconnecting releases that player's session and refresh task.
-
-## Pagination, filtering, and sorting
-
-`MenuPages` is a platform-neutral collection helper. It snapshots the input, applies a predicate and comparator, and clamps page indices. Use the `MenuState.page` value in item providers and update it from previous/next actions:
+Use the `toggle` helper for a boolean option. Its value and displayed item are isolated to each viewer's session. A reusable `MenuComponent` can install a group of slots into multiple definitions; Java can compose the same kind of reusable group with `JavaMenuBuilder.component(Consumer)`:
 
 ```kotlin
-val pages = MenuPages(players, pageSize = 45)
-    .filter { it.isOnline }
-    .sort(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-
-// Render the entry at a content slot from pages.page(state.page).
-// Navigation actions call session.page(session.state.page + 1, pages.pageCount).
+toggle(
+    index = 13,
+    key = "sounds",
+    enabledItem = soundOnItem,
+    disabledItem = soundOffItem,
+    initial = true,
+) { click, enabled ->
+    settings.setSounds(click.player, enabled)
+}
 ```
 
-`MenuLayout` validates reusable content and decoration slots. `MenuTemplate` combines a layout with shared slot configuration; per-menu configuration can add or replace slots after the template is applied.
+## Pagination
 
-## Confirmation and text input
+`MenuPages` snapshots a collection, then applies filtering and sorting before slicing it into pages. `pageItems` binds that source to the content slots and initializes the session's page count:
 
-`confirmationMenu(...)` builds yes/no actions with the same session and click protection. `PaperMenus` and `MinestomMenus` implement `MenuTextInput` using the native platform chat event. It consumes one message privately and has explicit completion and cancellation callbacks; it does not use NMS, packets, or reflection. Close the input adapter with the plugin/runtime lifecycle.
+```kotlin
+val pages = MenuPages(products, pageSize = 2)
+    .filter { it.enabled }
+    .sort(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
 
-## Item builders
+val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 1) {
+    pageItems(listOf(0, 1), pages) { _, product -> product.icon }
+    item(8, nextPageItem) { click ->
+        click.session.page(click.session.state.page + 1, pages.pageCount)
+    }
+}
+```
 
-Paper projects can use `de.quadrixyt.qavlen.paper.ItemBuilder` for Adventure names and lore, translation rendering, enchantments, glint, model keys, custom model data, tooltip visibility, player profiles, and persistent data. Minestom provides `MinestomItemBuilder` for immutable item stacks with amount, name, and lore. Platform-specific item metadata remains in the adapter's native item API.
+Previous and next controls remain ordinary slots. Use `MenuPageSource` when only one page should be fetched from a database or service:
 
-## Minestom
+```kotlin
+val source = MenuPageSource<Player, Product> { viewer, page, pageSize, state ->
+    val viewerId = viewer.uniqueId
+    CompletableFuture.supplyAsync {
+        val result = productRepository.search(
+            viewerId,
+            state.values["query"] as? String,
+            page,
+            pageSize,
+        )
+        MenuPage(result.items, result.pageCount)
+    }
+}
 
-Create one `MinestomMenus` instance after `MinecraftServer.init()`, reuse `MenuSpec<Player, ItemStack>` definitions, and call `menus.open(player, spec)`. Each session gets its own `ContainerInventory`; the adapter uses the player's scheduler and cancels `InventoryPreClickEvent` before inventory changes. Close `MinestomMenus` when the server shuts down.
+val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 6) {
+    pagination((0 until 45).toList(), 45, source) { _, product -> product.icon }
+    item(49, nextPageItem) { click ->
+        click.session.page(click.session.state.page + 1, click.session.state.pageCount)
+    }
+}
+```
 
-## Current scope
+The source receives the player's immutable state snapshot, so filters and search terms remain session-scoped. It supplies the current page count. Run database access asynchronously and avoid using platform objects on the worker thread.
 
-The shared layout models chest inventories with one to six rows. Item metadata remains platform-specific, so use Paper's `ItemBuilder` or Minestom's item API for native components. Text prompts currently use one private chat message; anvil and sign editor inputs are not part of this release.
+## Animation and components
 
-## Migration from 0.5.5
+`animate` renders a timed sequence independently for each viewer and stops its timer when the session closes. Multiple animation slots share the fastest required refresh interval, and adapters only write slots whose item changed:
 
-The previous `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler`, and `Menus.install(plugin)` types have been removed from the Paper module. Replace the global listener installation with a lifecycle-owned `PaperMenus` instance. Build immutable definitions with `menu(...)` or `MenusApi.builder(...)`, move per-viewer values and page state to the session, and use `MenuPages` for filtering and sorting. The same definition shape works with Minestom; only native item construction and adapter creation differ.
+```kotlin
+val status = PaperMenus.menu("status", Component.text("Status"), rows = 1) {
+    animate(4, MenuAnimation(listOf(loadingOne, loadingTwo, loadingThree), intervalTicks = 5))
+}
+```
+
+`toggle` provides a session-scoped boolean component, and `confirmationMenu` builds a reusable yes/no menu from two slots. Other controls can be composed from normal slots, session state, and page helpers. Use a page source when only the current result page should be loaded from a database or service.
+
+## Text input
+
+`PaperMenus` and `MinestomMenus` implement `MenuTextInput` with a private one-message chat prompt. Paper also provides native anvil text input; when it is opened from a Qavlen menu, completion returns the viewer to that menu. Minestom currently uses the chat prompt.
+
+```kotlin
+menus.request(player, Component.text("Enter a name"), { name ->
+    search(name)
+}, {
+    // The player cancelled or the prompt was replaced.
+})
+
+// Prefer Paper's native anvil text field where available; keep chat as a fallback.
+if (!menus.requestAnvil(player, Component.text("Search"), "", ::search)) {
+    menus.request(player, Component.text("Search"), ::search)
+}
+
+menus.showConfirmation(
+    player,
+    Component.text("Delete profile?"),
+    Component.text("This cannot be undone."),
+    Component.text("Delete"),
+    Component.text("Cancel"),
+    Runnable { deleteProfile(player) },
+    Runnable { reopenProfileMenu(player) },
+)
+```
+
+Paper also exposes `showConfirmation`, backed by Paper's native Dialog API. Check `supportedCapabilities` before calling platform-specific behavior. Both adapters provide managed chest and hopper menus. Paper advertises native anvil input and native dialogs; Minestom does not advertise either capability.
+
+For native containers, `PaperMenus.openNative(player, MenuType, title)` uses Paper's `MenuType` API; `MinestomMenus.openNative(player, InventoryType, title)` uses Minestom's native inventory type. Both return a future and schedule creation/opening on the player's scheduler. Native views retain their platform interactions and are not managed `MenuSpec` sessions. Managed menu slots remain protected by default.
+
+Paper 26.3 provides native generic 9-slot views (one to six rows), a 3×3 grid, Crafter, Anvil, Beacon, Blast Furnace, Brewing Stand, Crafting, Enchantment, Furnace, Grindstone, Hopper, Lectern, Loom, Merchant, Shulker Box, Smithing, Smoker, Cartography Table, and Stonecutter menu types. Minestom 2026.12.07b provides chest views (one to six rows), 3×3 window, Crafter, Anvil, Beacon, Blast Furnace, Brewing Stand, Crafting, Enchantment, Furnace, Grindstone, Hopper, Lectern, Loom, Merchant, Shulker Box, Smithing, Smoker, Cartography, and Stonecutter inventory types. The native adapters accept the platform's type directly:
+
+```kotlin
+// Paper: opens the real player crafting view with vanilla behavior.
+menus.openNative(player, MenuType.CRAFTING, Component.text("Crafting"))
+
+// Minestom: the same native inventory type is available through Minestom.
+menus.openNative(player, InventoryType.CRAFTING, Component.text("Crafting"))
+```
+
+These are platform-native views, not managed GUI slots. The common API does not intercept their functional interactions or provide managed sessions for them. `NATIVE_CRAFTING` and `NATIVE_MERCHANT` capabilities are available on both adapters; native dialogs and anvil-based text input are Paper-only.
+
+## Platform support
+
+| Backend | Inventory and scheduling | Text input and dialogs | Current limits |
+| --- | --- | --- | --- |
+| Paper | Paper `MenuType` views; entity scheduler | Private chat, native anvil, and native confirmation dialogs | Managed menus are chest/hopper; native views keep platform interaction behavior |
+| Folia | Same Paper adapter; entity-owned scheduling | Private chat, native anvil, and native confirmation dialogs | Operations must stay on the viewer's entity scheduler |
+| Minestom | Native chest/hopper and selectable `InventoryType`; player scheduler | Private chat response | Native anvil text input and dialogs are not exposed by the adapter |
+
+Paper item metadata is built with Qavlen's `de.quadrixyt.qavlen.paper.ItemBuilder`; Minestom uses its native `ItemStack` API or `MinestomItemBuilder`. The shared menu API has no mandatory Minecraft dependency.
+
+## Migration from 0.5.7
+
+Menu APIs are not source- or binary-compatible across this rewrite. Replace old `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler`, and `Menus.install(plugin)` usage with a `PaperMenus` or `MinestomMenus` instance, immutable `MenuSpec` definitions, and player-scoped `MenuSession` state. Replace runtime-level navigation calls with `click.session.open(menu)`, `click.session.back()`, and `click.session.close()`. Existing Qavlen modules outside `menu:*` are unchanged by this menu migration.

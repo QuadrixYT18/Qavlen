@@ -8,7 +8,7 @@ java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 application { mainClass.set("example.Main") }
 
 qavlen {
-    version.set("0.5.7")
+    version.set("0.5.8")
     platform("minestom")
     modules { menu() }
 }

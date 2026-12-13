@@ -2,3 +2,7 @@ name: QavlenMenuJavaExample
 version: 1.0.0
 main: example.MenuPlugin
 api-version: "26.3"
+folia-supported: true
+commands:
+  qavlenmenujava:
+    usage: /qavlenmenujava
