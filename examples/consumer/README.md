@@ -2,6 +2,8 @@
 
 These are complete Gradle builds with their own wrappers. They are outside the root multi-project build and do not use `mavenLocal()`, a composite build or the root build logic.
 
+- [Menu consumers](menus/README.md) cover Java and Kotlin on Paper/Folia and Minestom.
+
 ## Manual JitPack consumer
 
 This project verifies the published library coordinates when run after a release:

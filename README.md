@@ -58,7 +58,7 @@ fun main() {
 
 Platform integrations are available for Paper/Folia, Velocity, Minestom and JDA. General modules also work in standalone JVM applications. Select only the modules your project uses.
 
-Core modules include configuration, commands and processors, localization, serialization, JDBC storage, local and Redis caches, networking, scheduling and updates. Optional integrations include Brigadier, Adventure, the Game Framework, and the session-based menu API for Paper/Folia and Minestom, introduced in 0.5.6.
+Core modules include configuration, commands and processors, localization, serialization, JDBC storage, local and Redis caches, networking, scheduling and updates. Optional integrations include Brigadier, Adventure, the Game Framework, and the session-based menu framework for Paper/Folia and Minestom.
 
 ## Documentation and examples
 

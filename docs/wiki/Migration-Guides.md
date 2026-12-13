@@ -2,6 +2,26 @@
 
 This page collects migration notes for changes that affect existing Qavlen projects. Keep the existing `de.quadrixyt.qavlen` package names when updating library modules.
 
+## Menu sessions in 0.5.8
+
+The 0.5.8 menu API adds direct navigation and closing to `MenuSession`, plus a Kotlin slot DSL. Existing adapter-based definitions remain valid. Replace runtime-level navigation where convenient:
+
+```kotlin
+// Before
+runtime.push(player, child)
+runtime.back(player)
+runtime.close(player)
+
+// After
+click.session.open(child)
+click.session.back()
+click.session.close()
+```
+
+Use `PaperMenus.menu(...)` or `MinestomMenus.menu(...)` in Kotlin to let the platform factory infer player and item types. Java can continue to use `MenusApi.builder(...)`; click callbacks can now navigate with `click.getSession()`.
+
+If your application implements `MenuSession` itself, implement the new `open(MenuSpec)`, `back()`, and `close()` methods. Applications using Qavlen's adapters do not need a custom implementation. See [Menus](Inventory-and-Menus) for the updated examples and currently supported capabilities.
+
 ## Removed `qavlen-adventure`
 
 The `qavlen-adventure` artifact was removed in 0.4.1. Use `qavlen-language` for `AdventureMessages`, or `qavlen-config` for `MessageComponents` and `PlaceholderFormatter`. See [Adventure and MiniMessage](Adventure#migrating-from-qavlen-adventure).
