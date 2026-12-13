@@ -1,0 +1,8 @@
+name: QavlenUpdaterJava
+version: "${version}"
+main: example.updater.DemoPlugin
+api-version: "26.3"
+folia-supported: true
+permissions:
+  qavlen.updater.demo.status:
+    default: op

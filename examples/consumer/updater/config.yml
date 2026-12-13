@@ -1,0 +1,8 @@
+github:
+  repository: ''
+  asset-pattern: ''
+  allow-prereleases: false
+auto-download: false
+install-on-restart: false
+check-interval-minutes: 30
+keep-backups: 3
