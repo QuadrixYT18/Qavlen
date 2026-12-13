@@ -13,6 +13,12 @@ The small configuration example in [Getting Started](Getting-Started) is the min
 - [Velocity, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/velocity-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/velocity-java): proxy commands and plugin messaging.
 - [JDA, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jda-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/jda-java): Discord slash commands.
 
+## Storage and updates
+
+- SQLite uses a real in-memory or file-based database. See [Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/storage-sqlite-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/storage-sqlite-java).
+- MongoDB uses your connection string and a typed collection. See [Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/storage-mongodb-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/storage-mongodb-java).
+- The [Paper/Folia updater demos](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/updater) show how plugins opt in to GitHub updates before a regular restart.
+
 ## Advanced game examples
 
 - [Paper, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java): arena lifecycle, teams and reconnect handling.

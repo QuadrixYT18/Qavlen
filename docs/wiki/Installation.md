@@ -1,6 +1,6 @@
 # Installation
 
-Qavlen libraries are published on JitPack under `com.github.QuadrixYT18.Qavlen`. Use the version of a release's Git tag, including its leading `v`. The examples below use the upcoming release `v0.5.7`. Its JitPack tag has not been published yet; use `v0.5.6` until the release is available.
+Qavlen libraries are published on JitPack under `com.github.QuadrixYT18.Qavlen`. Use a published Git tag with its leading `v`. The general examples below use `v0.5.7`. The SQLite, MongoDB and Paper updater artifacts require `v0.5.9` once available on JitPack.
 
 ## Gradle
 
@@ -60,7 +60,7 @@ Qavlen adapters compile against platform APIs but do not provide them to your ap
 - JDA: add JDA as `implementation` for a bot process.
 - Standalone JVM: no platform API is required.
 
-The [platform pages](Home#platforms) describe adapter-specific setup. Storage users must add the JDBC driver for their database.
+The [platform pages](Home#platforms) describe adapter-specific setup. With `qavlen-storage`, add your JDBC driver explicitly. The optional `qavlen-storage-sqlite` and `qavlen-storage-mongodb` modules declare their own drivers. See [Storage](Storage) for configuration and packaging.
 
 ## Command annotation processors
 

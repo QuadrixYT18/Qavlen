@@ -1,8 +1,8 @@
 # Update Checker
 
-`qavlen-updater` checks whether a newer version of **your** plugin or application is published on Modrinth, GitHub Releases or Hangar. It does not depend on Paper, Velocity or JDA and works in any JVM application.
+`qavlen-updater` checks for new releases on Modrinth, GitHub Releases, Hangar, or a release source supplied by the application. It runs in any JVM application. Starting with 0.5.9, the same core module also offers an opt-in download and staging workflow.
 
-Nothing is downloaded or installed: a result only links to the release page and, where the provider has one, the file.
+Use `UpdateChecker` for check-only behavior. Enable download or staging explicitly through `UpdateWorkflow`.
 
 ## Installation
 
@@ -58,8 +58,12 @@ The installed version is a plain string. On Paper use `pluginMeta.version`, on V
 | Modrinth | `UpdateChecker.modrinth(projectId, version)` | slug (`my-plugin`) or id | `GET https://api.modrinth.com/v2/project/{id}/version` |
 | GitHub Releases | `UpdateChecker.github(repository, version)` | `owner/repo` | `GET https://api.github.com/repos/{owner}/{repo}/releases` |
 | Hangar | `UpdateChecker.hangar(project, version)` | `owner/slug` or slug | `GET https://hangar.papermc.io/api/v1/projects/{project}/versions` |
+| HTTP release feed | `UpdateChecker.http(uri, version)` | Trusted HTTPS URL | Your release feed |
+| Custom code | `UpdateChecker.provider(provider, version)` | `UpdateProvider` implementation | Supplied by your application |
 
 Each factory also takes `UpdateOptions` (Java) or a configuration block (Kotlin).
+
+An HTTP feed responds with a JSON array, or an object containing a `releases` array. Every release has `version` and `releaseUrl`. Include `downloadUrl` and `artifactName` for installable releases, and optionally `channel`, `publishedAt`, `releaseNotes`, `sha256`, `platforms`, and `minecraftVersions`. Serve the feed and download over HTTPS.
 
 **Modrinth.**
 - **Versions:** only listed versions count. `version_type` (`release`, `beta`, `alpha`) decides the channel.
@@ -69,7 +73,7 @@ Each factory also takes `UpdateOptions` (Java) or a configuration block (Kotlin)
 
 **GitHub Releases.**
 - **Versions:** the tag (`v1.2.0`) is the version. Drafts are skipped; pre-releases count as betas.
-- **Links:** the release page is the release on github.com. The download is a `.jar` asset, preferring one whose name contains the platform (`Plugin-Velocity.jar`). Without a `.jar` asset there is no download link.
+- **Links:** the release page is the release on github.com. Use a filename pattern to identify the intended download artifact when a release contains multiple builds.
 - **Release notes:** the release body.
 - **No Minecraft filter:** GitHub releases carry no Minecraft metadata, so `minecraftVersion` is ignored.
 - **Rate limit:** GitHub allows 60 requests per hour and address. For more, or for private repositories, pass a token: `githubToken { System.getenv("MY_PLUGIN_GITHUB_TOKEN") }`. It is read for each request and never stored, logged or included in results.
@@ -136,7 +140,67 @@ Network errors are never reported as up to date. Reasons name the provider and p
 
 ## Security
 
-- **Official providers only:** requests go to the official API hosts over HTTPS. Redirects are only followed within the same host, at most three times.
+- **Provider requests:** official providers send requests to their API hosts over HTTPS. Configure a trusted endpoint when supplying your own provider.
 - **Bounded responses:** responses larger than 8 MiB are rejected. Links in results are `https` URLs or absent.
 - **Untrusted release notes:** they are third-party text, often Markdown. Show them as plain text and never parse them as MiniMessage, HTML or commands.
-- **No installation:** nothing is downloaded, executed or replaced.
+- **Check-only:** results contain metadata and links. Showing an update message leaves the installation untouched.
+
+## Download and stage a release
+
+Use the 0.5.9 BOM for the workflow APIs. A check can be followed by `download()` and `stage(downloaded)`, or you can opt in to periodic checks and staging:
+
+```kotlin
+val checker = UpdateChecker.github("QuadrixYT18/LandClaim", "1.1.0") {
+    assetPattern("""LandClaim-[0-9.]+\.jar""")
+}
+val updates = updater(checker) {
+    artifactName("LandClaim.jar")
+    temporaryDirectory(dataDirectory.resolve("download"))
+    installDirectory(dataDirectory.resolve("pending"))
+    installedArtifact(loadedJar)
+    backupDirectory(dataDirectory.resolve("backup"))
+    checkInterval(Duration.ofMinutes(30))
+    autoDownload(true)
+    installOnRestart(true)
+}
+updates.start()
+```
+
+```java
+var checker = UpdateChecker.github("QuadrixYT18/LandClaim", "1.1.0",
+    UpdateOptions.builder().assetPattern("LandClaim-[0-9.]+\\.jar").build());
+var options = UpdateWorkflowOptions.builder()
+    .artifactName("LandClaim.jar")
+    .temporaryDirectory(dataDirectory.resolve("download"))
+    .installDirectory(dataDirectory.resolve("pending"))
+    .installedArtifact(loadedJar)
+    .backupDirectory(dataDirectory.resolve("backup"), 3)
+    .checkInterval(Duration.ofMinutes(30))
+    .autoDownload(true)
+    .installOnRestart(true)
+    .build();
+var updates = new UpdateWorkflow(checker, options);
+updates.start();
+```
+
+In the examples, `dataDirectory` and `loadedJar` are application-owned paths. Close the workflow on shutdown and close a check-only checker when its owner shuts down. Use `pendingUpdate()` to inspect the staged release and `installedUpdate()` or `verifyInstallation(...)` after startup to check which release is running.
+
+Use a release asset selector if a repository publishes multiple JARs. Configure a trusted SHA-256 digest or a signature validator when the publisher provides one. For a detached signature, pass `UpdateArtifactValidator.detachedSignature(trustedPublicKey, signatureBytes)` to `validator(...)`. The digest recorded for a download detects modifications between staging and installation. Use a release validator to enforce your platform's plugin identity and version.
+
+Load provider settings, the opt-in flags, artifact selector, and check interval from Qavlen Config or your application's existing configuration. For commands, use `check()` or `pendingUpdate()` and present their result through your own command permissions and Adventure messages. Schedule Bukkit or Folia player and world interactions on the appropriate scheduler before acting on an update callback.
+
+### Paper and Folia
+
+Add `qavlen-updater-paper` or select `platform("paper")` and `modules { updater() }` with the 0.5.9 Gradle plugin. The adapter stages the validated release under Paper's configured `settings.update-folder` and verifies the installed release when the plugin starts again.
+
+Paper 26.3 build 256 matches the staged JAR by plugin descriptor name. It copies the update over the installed artifact during server startup and uses the staged filename for the installed artifact. If `plugins/LandClaim-1.1.0.jar` and `plugins/update/LandClaim-1.2.0.jar` exist, the expected result after a regular restart is `plugins/LandClaim-1.2.0.jar`. Qavlen checks the destination for a conflicting sibling before staging. See the [Paper and Folia updater demos](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/updater).
+
+### Velocity, Minestom and JDA
+
+The workflow writes a stage manifest. By default it is `<artifactName>.qavlen-update.properties` in the staging directory. In your launcher, run the installer as a separate Java process **after the JVM running the application exits** and before starting it again. The installer classpath must contain `qavlen-updater` and its runtime dependencies.
+
+```text
+java -cp "<updater-classpath>" de.quadrixyt.qavlen.updater.UpdateInstallerMain "<manifest>" "<installation-root>" "<expected-target>"
+```
+
+Use the path separator for your OS in the Java classpath. Launch with the same Java requirement as the library. Keep the staging, backup, target, and manifest in locations writable by your deployment user. If the deployment uses immutable Docker images or a read-only filesystem, keep the workflow check-only and deploy a new image with the desired version. See the [launcher integration guide](https://github.com/QuadrixYT18/Qavlen/blob/master/updater/README.md) for POSIX shell and Windows examples, exit codes, and recovery.

@@ -60,6 +60,8 @@ Platform integrations are available for Paper/Folia, Velocity, Minestom and JDA.
 
 Core modules include configuration, commands and processors, localization, serialization, JDBC storage, local and Redis caches, networking, scheduling and updates. Optional integrations include Brigadier, Adventure, the Game Framework, and the session-based menu framework for Paper/Folia and Minestom.
 
+Qavlen 0.5.9 adds dedicated SQLite and MongoDB modules and an opt-in update workflow. See [Storage](docs/wiki/Storage.md) and [Updates](docs/wiki/Update-Checker.md) for module selection, examples, and deployment.
+
 ## Documentation and examples
 
 - [Getting Started](docs/wiki/Getting-Started.md)

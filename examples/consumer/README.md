@@ -3,6 +3,7 @@
 These are complete Gradle builds with their own wrappers. They are outside the root multi-project build and do not use `mavenLocal()`, a composite build or the root build logic.
 
 - [Menu consumers](menus/README.md) cover Java and Kotlin on Paper/Folia and Minestom.
+- [Paper updater demos](updater/README.md) demonstrate an opt-in GitHub update in Java and Kotlin.
 
 ## Manual JitPack consumer
 

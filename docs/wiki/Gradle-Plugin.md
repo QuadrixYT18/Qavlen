@@ -66,11 +66,13 @@ Available module selectors are:
 | `commandsProcessor()` | `qavlen-commands-processor` |
 | `serialization()` | `qavlen-serialization` |
 | `storage()` | `qavlen-storage` |
+| `storageSqlite()` | `qavlen-storage-sqlite` (0.5.9+) |
+| `storageMongodb()` | `qavlen-storage-mongodb` (0.5.9+) |
 | `cache()` | `qavlen-cache` |
 | `redis()` | `qavlen-cache-redis` |
 | `network()` | `qavlen-network` |
 | `scheduler()` | `qavlen-scheduler` |
-| `updater()` | `qavlen-updater` |
+| `updater()` | `qavlen-updater`; also `qavlen-updater-paper` when selecting Paper with the 0.5.9+ plugin |
 | `brigadier()` | `qavlen-brigadier` |
 | `game()` | `qavlen-game-api`, plus `qavlen-game-paper` on Paper or `qavlen-game-minestom` on Minestom |
 | `gameApi()` | `qavlen-game-api` only |
@@ -81,6 +83,21 @@ Available module selectors are:
 | `module(name)` | Select any artifact by its key |
 
 Additional module keys are `commands-processor`, `paper`, `velocity`, `jda`, `game-api`, `game-paper`, `game-minestom`, `menu-api`, `menu-core`, `menu-paper`, and `menu-minestom`. Both `game()` and `menu()` follow the selected platform even when `platform(...)` is called after the module selector. The menu adapter is available for Paper/Folia and Minestom; standalone and other platform projects can select the neutral menu API and runtime. `paper()`, `velocity()`, `jda()`, `minestom()` and `standalone()` inside `modules {}` are aliases for `platform(...)`.
+
+With the 0.5.9 plugin, use `updater("api")` to expose the workflow API from a Java Library project. The Paper adapter follows the updater's scope whether Paper is selected before or after it. Use `module("updater-paper")` for direct selection.
+
+```groovy
+qavlen {
+    platform('paper')
+    modules {
+        storageSqlite()
+        module('storage-mongodb', 'runtimeOnly')
+        updater()
+    }
+}
+```
+
+Use the MongoDB runtime-only scope only if your project does not import the MongoDB API. With Shadow, keep the SQLite driver package, native resources and driver service metadata. Use the same runtime dependencies as in an unshaded distribution and validate the resulting JAR on the deployment OS.
 
 Examples:
 
