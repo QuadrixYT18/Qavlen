@@ -6,7 +6,7 @@ plugins {
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 
 qavlen {
-    version.set("0.5.6")
+    version.set("0.5.7")
     platform("paper")
     modules { menu() }
 }

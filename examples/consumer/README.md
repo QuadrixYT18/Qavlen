@@ -4,24 +4,24 @@ These are complete Gradle builds with their own wrappers. They are outside the r
 
 ## Manual JitPack consumer
 
-This project verifies the released library coordinates directly:
+This project verifies the published library coordinates when run after a release:
 
 ```powershell
 cd examples/consumer/manual-jvm
 .\gradlew.bat run
 ```
 
-It uses the `v0.5.6` BOM and `qavlen-config` artifact.
+It targets the `v0.5.7` BOM and `qavlen-config` artifact. That tag is not public yet; use `v0.5.6` until the 0.5.7 release.
 
 ## Gradle Plugin Portal consumer
 
-This project applies `io.github.quadrixyt18.qavlen` version `0.5.6`, selects the configuration module and runs a small JVM application:
+This project applies `io.github.quadrixyt18.qavlen` version `0.5.7`, selects the configuration module and runs a small JVM application:
 
 ```powershell
 cd examples/consumer/plugin-smoke
 .\gradlew.bat run
 ```
 
-The plugin has been submitted but its first Portal approval is pending. This project cannot resolve the plugin until the listing is public. Run it after approval from a clean Gradle user home to verify the public marker and implementation publications without relying on local artifacts.
+The initial plugin listing for 0.5.6 is awaiting Portal approval; version 0.5.7 is not publicly available yet. This project cannot resolve the plugin until the listing and the 0.5.7 publications are public. Run it after publication from a clean Gradle user home to verify the public marker and implementation without relying on local artifacts.
 
-See [independent menu consumers](menus/README.md) for Paper/Folia and Minestom examples in Kotlin and Java. They use public coordinates and their own Gradle wrapper, and can be built after Qavlen 0.5.6 is released.
+See [independent menu consumers](menus/README.md) for Paper/Folia and Minestom examples in Kotlin and Java. They use public coordinates and their own Gradle wrapper, and can be built after Qavlen 0.5.7 is released.

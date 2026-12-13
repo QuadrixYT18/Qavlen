@@ -1,7 +1,62 @@
-# Changelog
+# Qavlen 0.5.7 – Configuration & Internal Improvements
+Qavlen 0.5.7 simplifies common configuration and cache operations and reduces work performed by first-row database queries. This release also removes redundant configuration factories. Those removals are source and binary breaking changes for callers of the affected `File` overloads; migration examples are included below.
 
-All notable changes are documented here. The project follows [Semantic Versioning](https://semver.org) once 1.0.0 is released.
+## Changes
 
+- Added `ConfigFile.load(Path)` as a format-neutral entry point. It detects YAML (`.yml`, `.yaml`) and JSON (`.json`) from the file name. Existing concrete `YamlConfig` and `JsonConfig` APIs remain available.
+- Added explicit `ConfigFile.parse(text, format)` and `ConfigFile.read(input, format)` entry points for content without a file extension. This keeps format selection explicit for strings and streams and provides Java-callable static factories.
+- Removed `YamlConfig.load(File)` and `JsonConfig.load(File)` convenience overloads. Use `Path` in Kotlin or `file.toPath()` in Java.
+- Improved asynchronous cache behavior: concurrent requests share a load, a caller can cancel its own future without cancelling another caller's shared work, and failed or nullable loads do not poison later requests. Redis cache results follow the same waiter-cancellation behavior.
+- Changed JDBC `queryFirst` to map only the first matching row rather than mapping all rows before returning one.
+- Consolidated path-based and typed configuration guidance and updated the migration guide.
+
+## Breaking changes and migration
+
+The removed `File` overloads are the only configuration API removals in this release. They were convenience overloads; the `Path` overloads and concrete YAML/JSON APIs remain. Update Kotlin callers as follows:
+
+```kotlin
+// Before
+val config = YamlConfig.load(file)
+
+// After: select a concrete format
+val config = YamlConfig.load(file.toPath())
+
+// Or infer YAML/JSON from the file extension
+val config = ConfigFile.load(file.toPath())
+```
+
+Java callers should use `Path` as well:
+
+```java
+// Before
+YamlConfig config = YamlConfig.load(file);
+
+// After
+YamlConfig config = YamlConfig.load(file.toPath());
+
+// Or use the format-neutral entry point
+ConfigFile config = ConfigFile.load(file.toPath());
+```
+
+When parsing a string or stream without a file name, specify its format:
+
+```kotlin
+val yaml = ConfigFile.parse(text, ConfigFormat.YAML)
+val json = ConfigFile.read(input, ConfigFormat.JSON)
+```
+
+```java
+ConfigFile yaml = ConfigFile.parse(text, ConfigFormat.YAML);
+ConfigFile json = ConfigFile.read(input, ConfigFormat.JSON);
+```
+
+The release does not merge library modules or remove library dependencies. The Gradle plugin version is `0.5.7`; JitPack library coordinates use the Git tag version `v0.5.7`.
+
+## Verification
+
+The local release candidate passed a clean Gradle 9.9.1 build without the build cache: 551 tasks completed successfully, including KtLint, Detekt, `checkKotlinAbi`, module tests, Java API tests, and all 17 Gradle Plugin TestKit tests. Across the repository test reports, 291 tests had no failures or errors; four environment-dependent tests were assumption-skipped: two Redis integration tests because `REDIS_URL` was not configured, and two filesystem tests because the Windows environment did not support the required POSIX permissions or symbolic-link operation.
+
+`publishToMavenLocal` succeeded into an isolated repository. The release BOM POM and Gradle Module Metadata contain 23 constraints using `v0.5.7`; the repository contains 23 library module publications, and the Gradle plugin marker points to implementation version `0.5.7`. The independent manual, plugin, Paper/Folia, and Minestom consumer projects built against that isolated repository without Maven Local. Local Markdown links and `git diff --check` also passed. Public workflow results and availability are checked separately for the tagged release.
 ## 0.5.6 - 2026-12-12
 
 ### Added

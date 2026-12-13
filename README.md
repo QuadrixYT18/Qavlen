@@ -6,11 +6,11 @@ Qavlen is a set of Kotlin-first libraries with Java-friendly APIs for JVM applic
 
 ## Install with Gradle
 
-The Gradle plugin is `io.github.quadrixyt18.qavlen`. Its first public listing is awaiting Plugin Portal approval. After version `0.5.6` appears in the Portal, this is the preferred setup for a Paper plugin:
+The Gradle plugin is `io.github.quadrixyt18.qavlen`. Its first public listing is awaiting Plugin Portal approval. After version `0.5.7` appears in the Portal, this is the preferred setup for a Paper plugin:
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen {
@@ -73,4 +73,4 @@ Core modules include configuration, commands and processors, localization, seria
 
 ## Requirements and license
 
-Qavlen 0.5.6 requires Java 25. The checked-in Gradle Wrapper specifies the build's Gradle version. Qavlen is licensed under the [Apache License 2.0](LICENSE).
+Qavlen 0.5.7 requires Java 25. The checked-in Gradle Wrapper specifies the build's Gradle version. Qavlen is licensed under the [Apache License 2.0](LICENSE).
