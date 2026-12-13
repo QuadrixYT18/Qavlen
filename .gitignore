@@ -7,3 +7,23 @@ out/
 *.log
 .DS_Store
 local.properties
+
+# IDE
+.vscode/
+
+# Compiled files
+*.class
+
+# Temporary files
+*.tmp
+/plugin-test-errors.txt
+/gradle-plugin-test-errors.txt
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
