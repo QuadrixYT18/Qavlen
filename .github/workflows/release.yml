@@ -1,14 +1,33 @@
-name: Release checks
+name: Release
 
 on:
   push:
-    tags: ['v*']
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Stable version to resume, for example 0.5.7
+        required: true
+        type: string
+      confirmPortalResubmission:
+        description: Confirm only after checking the Plugin Portal that a prior submission is neither public nor pending review
+        required: false
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: qavlen-release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   verify:
+    if: "github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore: release ')"
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
     runs-on: ubuntu-latest
     services:
       redis:
@@ -24,105 +43,389 @@ jobs:
       REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Select and validate release version
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+          INPUT_VERSION: ${{ inputs.version }}
+          RELEASE_SHA: ${{ github.sha }}
+          REF_NAME: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$REF_NAME" != "refs/heads/master" ]]; then
+            echo "::error::Releases may only run from master."
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "push" ]]; then
+            message="$(git show -s --format=%B "$RELEASE_SHA")"
+            if [[ "$message" != "${COMMIT_MESSAGE}" || "$message" != "chore: release "* ]]; then
+              echo "::error::The complete final commit message must be exactly 'chore: release X.Y.Z'."
+              exit 1
+            fi
+            version="${message#chore: release }"
+          else
+            version="$INPUT_VERSION"
+            message="$(git show -s --format=%B "$RELEASE_SHA")"
+            if [[ "$message" != "chore: release $version" ]]; then
+              echo "::error::The current master commit must be exactly 'chore: release $version' before a release can resume."
+              exit 1
+            fi
+          fi
+          python3 scripts/validate_release.py \
+            --version "$version" \
+            --commit-message "$message" \
+            --properties gradle.properties \
+            --changelog CHANGELOG.md \
+            --notes-file release-notes.md
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Check documentation links
+        run: python3 scripts/check-doc-links.py
+      - name: Test release metadata validation
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v5
-      - name: Version matches the tag
+      - name: Refresh and check Kotlin API dumps
         run: |
-          tag="${GITHUB_REF_NAME#v}"
-          version="$(grep '^qavlenVersion=' gradle.properties | cut -d= -f2)"
-          if [ "$tag" != "$version" ]; then
-            echo "::error::Tag ${GITHUB_REF_NAME} does not match qavlenVersion=${version}"
-            exit 1
-          fi
-      - name: Changelog has a section for the release
+          ./gradlew updateKotlinAbi --no-configuration-cache
+          git diff --exit-code -- ':(glob)**/api/*.api'
+      - name: Run full build and publish validation
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          if ! grep -Fq "## ${version} " CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no '## ${version}' section"
-            exit 1
-          fi
-          if grep -Eq '^## .* - Unreleased$' CHANGELOG.md; then
-            echo "::error::CHANGELOG.md still marks a release section as Unreleased"
-            exit 1
-          fi
-      - name: Build, test, check API compatibility and publish locally
-        run: ./gradlew build publishToMavenLocal --no-configuration-cache
-      - name: JitPack builds the release
+          ./gradlew build --no-configuration-cache
+          ./gradlew publishToMavenLocal -x test --no-configuration-cache
+
+  publish:
+    needs: verify
+    if: needs.verify.result == 'success'
+    permissions:
+      contents: write
+    concurrency:
+      group: qavlen-wiki-sync
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Prepare release notes for this verified commit
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
         run: |
-          url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/${GITHUB_REF_NAME}/build.log"
-          # JitPack logs BUILD SUCCESSFUL before it lists the uploaded files, so poll for every jar and the BOM POM.
-          modules=0
-          bom=0
-          for attempt in $(seq 1 40); do
-            log="$(curl -fsS --max-time 30 "$url" || true)"
-            if echo "$log" | grep -q 'BUILD FAILED'; then
-              echo "$log" | tail -50
-              echo "::error::JitPack build failed"
+          set -euo pipefail
+          python3 scripts/validate_release.py \
+            --version "$VERSION" \
+            --commit-message "chore: release $VERSION" \
+            --properties gradle.properties \
+            --changelog CHANGELOG.md \
+            --notes-file release-notes.md
+      - name: Check for an existing tag without overwriting it
+        id: tag
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          remote="$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          if [[ -n "$remote" ]]; then
+            peeled="$(awk -v ref="refs/tags/$TAG^{}" '$2 == ref { print $1 }' <<< "$remote")"
+            tag_object="$(awk -v ref="refs/tags/$TAG" '$2 == ref { print $1 }' <<< "$remote")"
+            if [[ -z "$peeled" || "$peeled" != "$RELEASE_SHA" || "$tag_object" == "$RELEASE_SHA" ]]; then
+              echo "::error::Remote tag $TAG already exists but is not an annotated tag for this release commit. It will not be changed."
               exit 1
             fi
-            if echo "$log" | grep -q 'BUILD SUCCESSFUL'; then
-              modules="$(echo "$log" | grep -oE 'qavlen-[a-z-]+-'"${GITHUB_REF_NAME}"'\.jar' | sort -u | wc -l)"
-              bom="$(echo "$log" | grep -oE 'qavlen-bom-'"${GITHUB_REF_NAME}"'\.pom' | sort -u | wc -l)"
-              echo "JitPack lists ${modules} JAR modules and ${bom} BOM publications"
-              [ "$modules" -ge 23 ] && [ "$bom" -ge 1 ] && exit 0
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git show-ref --verify --quiet "refs/tags/$TAG"; then
+            local_type="$(git cat-file -t "refs/tags/$TAG")"
+            local_target="$(git rev-parse "$TAG^{commit}")"
+            if [[ "$local_type" != tag || "$local_target" != "$RELEASE_SHA" ]]; then
+              echo "::error::A local tag named $TAG exists with a different target or is lightweight."
+              exit 1
+            fi
+          else
+            git tag -a "$TAG" "$RELEASE_SHA" -m "Release Qavlen ${{ needs.verify.outputs.version }}"
+          fi
+          git push origin "refs/tags/$TAG"
+          echo "exists=false" >> "$GITHUB_OUTPUT"
+      - name: Create or verify the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --json tagName >/dev/null 2>&1; then
+            existing_tag="$(gh release view "$TAG" --json tagName --jq .tagName)"
+            if [[ "$existing_tag" != "$TAG" ]]; then
+              echo "::error::An existing GitHub release does not point to $TAG."
+              exit 1
+            fi
+          else
+            title="$(python3 -c 'from pathlib import Path; print(Path("release-notes.md").read_text().splitlines()[0].removeprefix("# "))')"
+            gh release create "$TAG" --verify-tag --title "$title" --notes-file release-notes.md
+          fi
+          echo "Release record ready for $TAG."
+      - name: Trigger JitPack and verify library artifacts and BOM
+        env:
+          TAG: ${{ needs.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/$TAG/build.log"
+          for attempt in $(seq 1 40); do
+            log="$(curl -fsS --max-time 30 "$url" || true)"
+            if grep -q 'BUILD FAILED' <<< "$log"; then
+              tail -50 <<< "$log"
+              echo "::error::JitPack reported a failed build for $TAG."
+              exit 1
+            fi
+            if grep -q 'BUILD SUCCESSFUL' <<< "$log"; then
+              modules="$(grep -oE 'qavlen-[a-z-]+-'"$TAG"'\.jar' <<< "$log" | sort -u || true)"
+              module_count=0
+              if [[ -n "$modules" ]]; then
+                module_count="$(printf '%s\n' "$modules" | wc -l | tr -d ' ')"
+              fi
+              bom=0
+              if grep -qE 'qavlen-bom-'"$TAG"'\.pom' <<< "$log"; then
+                bom=1
+              fi
+              echo "JitPack lists $module_count module JARs and $bom BOM POMs."
+              if [[ "$module_count" -ge 23 && "$bom" -ge 1 ]]; then
+                artifact_root="https://jitpack.io/com/github/${GITHUB_REPOSITORY}"
+                ready=true
+                while IFS= read -r jar; do
+                  [[ -n "$jar" ]] || continue
+                  module="${jar%-$TAG.jar}"
+                  status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/$module/$TAG/$jar" || true)"
+                  [[ "$status" == 200 ]] || ready=false
+                done <<< "$modules"
+                pom_status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.pom" || true)"
+                module_status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.module" || true)"
+                [[ "$pom_status" == 200 && "$module_status" == 200 ]] || ready=false
+                if [[ "$ready" == true ]]; then
+                  curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.pom" -o qavlen-bom.pom
+                  curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.module" -o qavlen-bom.module
+                  constraint_count="$(grep -o '<artifactId>qavlen-[^<]*</artifactId>' qavlen-bom.pom | sort -u | wc -l | tr -d ' ')"
+                  if [[ "$constraint_count" -lt 23 ]] || ! grep -Fq "<version>$TAG</version>" qavlen-bom.pom; then
+                    echo "::error::The public BOM is missing module constraints or does not reference $TAG."
+                    exit 1
+                  fi
+                  echo "JITPACK_STATUS=verified (23+ JARs, BOM POM and module metadata checked)" >> "$GITHUB_ENV"
+                  exit 0
+                fi
+              fi
             fi
             sleep 20
           done
-          echo "::error::JitPack listed ${modules} of 23 JAR modules and ${bom} of 1 BOM POM"
+          echo "::error::JitPack did not report all 23 module JARs and the BOM for $TAG."
           exit 1
-      - name: Check whether this plugin marker version is already published
-        id: portal-version
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          metadata="https://plugins.gradle.org/m2/io/github/quadrixyt18/qavlen/io.github.quadrixyt18.qavlen.gradle.plugin/maven-metadata.xml"
-          status="$(curl -L -sS --max-time 30 -o marker-metadata.xml -w '%{http_code}' "$metadata")"
-          case "$status" in
-            200)
-              if grep -Fq "<version>${version}</version>" marker-metadata.xml; then
-                echo "already-published=true" >> "$GITHUB_OUTPUT"
-                echo "Plugin marker ${version} already exists; publication will be skipped."
-              else
-                echo "already-published=false" >> "$GITHUB_OUTPUT"
-              fi
-              ;;
-            404)
-              echo "already-published=false" >> "$GITHUB_OUTPUT"
-              ;;
-            *)
-              echo "::error::Could not check Plugin Portal metadata (HTTP ${status})"
-              exit 1
-              ;;
-          esac
-      - name: Publish the public Gradle plugin
-        if: steps.portal-version.outputs.already-published != 'true'
+      - name: Submit the Gradle plugin once, with safe resume handling
+        id: portal
         env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PORTAL_RETRY_CONFIRMED: ${{ inputs.confirmPortalResubmission }}
+          EVENT_NAME: ${{ github.event_name }}
           GRADLE_PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
           GRADLE_PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
         run: |
-          if [ -z "$GRADLE_PUBLISH_KEY" ] || [ -z "$GRADLE_PUBLISH_SECRET" ]; then
-            echo "::error::Gradle Plugin Portal credentials are missing from repository Actions secrets."
+          set -euo pipefail
+          metadata="https://plugins.gradle.org/m2/io/github/quadrixyt18/qavlen/io.github.quadrixyt18.qavlen.gradle.plugin/maven-metadata.xml"
+          marker="https://plugins.gradle.org/m2/io/github/quadrixyt18/qavlen/io.github.quadrixyt18.qavlen.gradle.plugin/$VERSION/io.github.quadrixyt18.qavlen.gradle.plugin-$VERSION.pom"
+          verify_publication() {
+            curl -fLsS --max-time 30 "$marker" -o marker-version.pom
+            coords="$(python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          root = ET.parse("marker-version.pom").getroot()
+          namespace = {"m": "http://maven.apache.org/POM/4.0.0"}
+          dependency = root.find("m:dependencies/m:dependency", namespace)
+          if dependency is None:
+              raise SystemExit("Plugin marker POM does not reference an implementation")
+          print(":".join(dependency.findtext(f"m:{field}", default="", namespaces=namespace) for field in ("groupId", "artifactId", "version")))
+          PY
+          )"
+            IFS=: read -r implementation_group implementation_artifact implementation_version <<< "$coords"
+            if [[ -z "$implementation_group" || -z "$implementation_artifact" || "$implementation_version" != "$VERSION" ]]; then
+              echo "::error::Plugin marker coordinates are incomplete or have the wrong version."
+              return 1
+            fi
+            implementation_path="${implementation_group//.//}/$implementation_artifact/$VERSION"
+            implementation_base="https://plugins.gradle.org/m2/$implementation_path/$implementation_artifact-$VERSION"
+            curl -fLsS --max-time 30 "$implementation_base.pom" -o implementation.pom
+            curl -fLsS --max-time 30 "$implementation_base.jar" -o implementation.jar
+          }
+          status="$(curl -L -sS --max-time 30 -o marker-metadata.xml -w '%{http_code}' "$metadata")"
+          if [[ "$status" == 200 ]] && grep -Fq "<version>$VERSION</version>" marker-metadata.xml; then
+            verify_publication
+            echo "Plugin Portal marker and implementation for $VERSION are publicly available."
+            echo "PORTAL_STATUS=public" >> "$GITHUB_ENV"
+            echo "status=public" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [[ "$status" != 200 && "$status" != 404 ]]; then
+            echo "::error::Could not inspect Plugin Portal metadata (HTTP $status)."
             exit 1
           fi
-          ./gradlew :gradle-plugin:publishPlugins --no-configuration-cache
-      - name: Create the GitHub release
+          version_status="$(curl -L -sS --max-time 30 -o marker-version.pom -w '%{http_code}' "$marker")"
+          if [[ "$version_status" == 200 ]]; then
+            verify_publication
+            echo "Plugin Portal marker and implementation for $VERSION are publicly available."
+            echo "PORTAL_STATUS=public" >> "$GITHUB_ENV"
+            echo "status=public" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [[ "$version_status" != 404 ]]; then
+            echo "::error::Could not inspect the exact Plugin Portal marker (HTTP $version_status)."
+            exit 1
+          fi
+
+          release_body="$(gh release view "$TAG" --json body --jq .body)"
+          state="$(grep -oE '<!-- qavlen-portal-state:[a-z-]+ -->' <<< "$release_body" | tail -1 | sed -E 's/.*state:([a-z-]+).*/\1/' || true)"
+          if [[ "$state" == "submitted-public" ]]; then
+            echo "A previous Plugin Portal submission is recorded as public; not submitting again."
+            echo "PORTAL_STATUS=submitted-not-visible" >> "$GITHUB_ENV"
+            echo "status=submitted-not-visible" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [[ "$state" == "submitted-pending-review" ]]; then
+            if [[ "$EVENT_NAME" == workflow_dispatch && "$PORTAL_RETRY_CONFIRMED" == true ]]; then
+              echo "Portal resubmission explicitly confirmed after checking the prior review state."
+            else
+              echo "Previous Plugin Portal submission is pending manual approval; not submitting again."
+              echo "PORTAL_STATUS=pending-review" >> "$GITHUB_ENV"
+              echo "status=pending-review" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          elif [[ "$state" == "submission-started" || "$state" == "submitted-not-visible" ]]; then
+            if [[ "$EVENT_NAME" != workflow_dispatch || "$PORTAL_RETRY_CONFIRMED" != true ]]; then
+              echo "::error::A previous Portal request may have been accepted but is not publicly visible. Check My Plugins; resume only after confirming the version is neither public nor pending review."
+              exit 1
+            fi
+          fi
+
+          if [[ -z "$GRADLE_PUBLISH_KEY" || -z "$GRADLE_PUBLISH_SECRET" ]]; then
+            echo "::error::Gradle Plugin Portal secrets are missing."
+            exit 1
+          fi
+          notes="$(mktemp)"
+          sed '/<!-- qavlen-portal-state:/d' <<< "$release_body" > "$notes"
+          printf '\n\n<!-- qavlen-portal-state:submission-started -->\n' >> "$notes"
+          gh release edit "$TAG" --notes-file "$notes"
+          rm -f "$notes"
+
+          if ! ./gradlew :gradle-plugin:publishPlugins --no-configuration-cache > portal-publish.log 2>&1; then
+            echo "::error::Plugin Portal submission failed. The release is marked submission-started to prevent an unsafe duplicate. Inspect the workflow log and Portal account before resuming."
+            echo "Plugin Portal upload did not complete cleanly. The release body is marked submission-started; inspect the uploaded log artifact and Portal account before any retry." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          status="$(curl -L -sS --max-time 30 -o marker-version.pom -w '%{http_code}' "$marker")"
+          release_body="$(gh release view "$TAG" --json body --jq .body)"
+          notes="$(mktemp)"
+          sed '/<!-- qavlen-portal-state:/d' <<< "$release_body" > "$notes"
+          if [[ "$status" == 200 ]]; then
+            verify_publication
+            printf '\n\n<!-- qavlen-portal-state:submitted-public -->\n' >> "$notes"
+            echo "PORTAL_STATUS=public" >> "$GITHUB_ENV"
+            echo "status=public" >> "$GITHUB_OUTPUT"
+          elif grep -Eiq 'pending (approval|acceptance)|awaiting (manual )?approval' portal-publish.log; then
+            printf '\n\n<!-- qavlen-portal-state:submitted-pending-review -->\n' >> "$notes"
+            echo "PORTAL_STATUS=pending-review" >> "$GITHUB_ENV"
+            echo "status=pending-review" >> "$GITHUB_OUTPUT"
+          else
+            printf '\n\n<!-- qavlen-portal-state:submitted-not-visible -->\n' >> "$notes"
+            echo "PORTAL_STATUS=submitted-not-visible" >> "$GITHUB_ENV"
+            echo "status=submitted-not-visible" >> "$GITHUB_OUTPUT"
+          fi
+          gh release edit "$TAG" --notes-file "$notes"
+          rm -f "$notes" portal-publish.log marker-version.pom
+      - name: Retain Portal submission diagnostics on failure
+        if: always() && hashFiles('portal-publish.log') != ''
+        env:
+          PUBLISH_KEY: ${{ secrets.GRADLE_PUBLISH_KEY }}
+          PUBLISH_SECRET: ${{ secrets.GRADLE_PUBLISH_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          path = Path("portal-publish.log")
+          content = path.read_text(encoding="utf-8", errors="replace")
+          for name in ("PUBLISH_KEY", "PUBLISH_SECRET"):
+              value = os.environ.get(name, "")
+              if value:
+                  content = content.replace(value, "[REDACTED]")
+          path.write_text(content, encoding="utf-8")
+          PY
+      - name: Upload redacted Portal submission diagnostics
+        if: always() && hashFiles('portal-publish.log') != ''
+        uses: actions/upload-artifact@v5
+        with:
+          name: portal-publication-log
+          path: portal-publish.log
+          if-no-files-found: error
+      - name: Sync the public GitHub Wiki
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
+          rsync -a --delete --exclude .git docs/wiki/ wiki/
+          git -C wiki config user.name "github-actions[bot]"
+          git -C wiki config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C wiki add -A
+          if ! git -C wiki diff --cached --quiet; then
+            git -C wiki commit -m "Sync wiki for ${GITHUB_SHA::7}"
+            git -C wiki push
+          fi
+      - name: Record release result
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          PORTAL_STATUS: ${{ steps.portal.outputs.status }}
+          JITPACK_STATUS: ${{ env.JITPACK_STATUS }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          awk -v version="$version" '
-            index($0, "## " version " ") == 1 { emit = 1; next }
-            emit && /^## / { exit }
-            emit { print }
-          ' CHANGELOG.md > release-notes.md
-          if [ ! -s release-notes.md ]; then
-            echo "::error::Could not extract release notes for ${version}"
-            exit 1
-          fi
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "GitHub release ${GITHUB_REF_NAME} already exists; leaving it unchanged."
-          else
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Qavlen ${version}" --notes-file release-notes.md
-          fi
+          set -euo pipefail
+          release_body="$(gh release view "$TAG" --json body --jq .body)"
+          notes="$(mktemp)"
+          sed '/^## Publication status$/,$d' <<< "$release_body" > "$notes"
+          {
+            echo
+            echo "## Publication status"
+            echo
+            echo "- GitHub tag and release: verified ($TAG)"
+            echo "- JitPack modules and BOM: $JITPACK_STATUS"
+            if [[ "$PORTAL_STATUS" == public ]]; then
+              echo "- Gradle Plugin Portal: version is publicly available"
+            elif [[ "$PORTAL_STATUS" == pending-review ]]; then
+              echo "- Gradle Plugin Portal: submission is pending manual approval; not public yet"
+            else
+              echo "- Gradle Plugin Portal: submission succeeded but the version is not yet visible; check Portal status before retrying"
+            fi
+            echo "- GitHub Wiki: synchronized"
+          } >> "$notes"
+          gh release edit "$TAG" --notes-file "$notes"
+          rm -f "$notes"
+          {
+            echo "## Qavlen $VERSION release"
+            echo
+            echo "- GitHub tag and release: verified ($TAG)"
+            echo "- JitPack modules and BOM: $JITPACK_STATUS"
+            if [[ "$PORTAL_STATUS" == public ]]; then
+              echo "- Gradle Plugin Portal: version is publicly available"
+            else
+              echo "- Gradle Plugin Portal: submission accepted and awaiting public approval"
+            fi
+            echo "- GitHub Wiki: synchronized"
+          } >> "$GITHUB_STEP_SUMMARY"

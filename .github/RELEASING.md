@@ -1,41 +1,51 @@
-# Maintainer release guide
+# Releasing Qavlen
 
-This guide covers a Qavlen release from version selection through public artifact checks. It is for maintainers; user installation instructions live in `docs/wiki/Installation.md`.
+Releases are started by pushing one final commit to `master`. The release workflow validates and builds that exact commit, then creates the annotated tag and GitHub Release, verifies the JitPack modules and BOM, submits the Gradle plugin if needed, synchronizes the GitHub Wiki, and records the outcome in the Actions summary.
 
-## Prepare a release
+## Prepare the release
 
-1. Choose the release version `X.Y.Z` and the matching Git tag `vX.Y.Z`.
-2. Set `qavlenVersion=X.Y.Z` in `gradle.properties` and update the changelog with changes and the actual release date.
-3. Generate and review ABI dumps when public Kotlin APIs changed. Keep generated dumps committed with the API changes.
-4. Run the wrapper's full `build`, `checkKotlinAbi`, and `publishToMavenLocal` tasks. Review their reports and `git diff --check`.
-5. Commit the release candidate on `master`, push it, and wait for CI to pass before creating the tag.
+1. Keep `gradle.properties` on the next `-SNAPSHOT` version while preparing development commits.
+2. Commit implementation, test, build, and documentation changes in separate Conventional Commits (`feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, or `ci`, as appropriate). Push these commits to `master` and let normal CI pass.
+3. Update the changelog with the complete English release notes and release date. Set `qavlenVersion` in `gradle.properties` to the stable version. Check the BOM, plugin metadata, examples, and documentation for version references.
+4. Make the final commit with the exact subject and no body:
 
-## Publish
+   ```text
+   chore: release X.Y.Z
+   ```
 
-Create and push an annotated tag only after the release commit and CI have been checked:
+5. Push that commit to `master`. Do not create a tag or GitHub Release manually. The release workflow runs the full checks for the final commit before publishing anything. The ordinary CI workflow skips only that push event to avoid running the same build twice; pull requests and all other pushes still run CI.
 
-```powershell
-git tag -a vX.Y.Z -m "Release Qavlen X.Y.Z"
-git push origin vX.Y.Z
-```
+The workflow rejects non-stable versions, mismatched changelog/property versions, empty release notes, and any final commit message that does not match exactly. It does not publish `SNAPSHOT` versions.
 
-The release workflow builds the tagged source, publishes the library modules and BOM through JitPack, publishes the Gradle plugin marker and implementation using the `io.github.quadrixyt18.qavlen` namespace, and creates a GitHub Release from the matching changelog section. Library coordinates remain `com.github.QuadrixYT18.Qavlen`; the Plugin Portal version is `X.Y.Z`, while the JitPack version is the full tag `vX.Y.Z`.
+Verification and publication are separate jobs. If publication fails, use GitHub Actions' **Re-run failed jobs** so the already successful full build is not repeated. The optional manual dispatch validates and builds again before resuming; it is intended for a later Portal-status check when no failed job remains to rerun.
 
-The first Plugin Portal submission may require review. Do not treat the plugin as public until the Portal lists the exact plugin ID and version. The workflow checks for an existing marker before retrying publication; because Portal versions cannot be overwritten, confirm the prior run's state before rerunning a partially completed release.
+## What the workflow publishes
 
-Publisher credentials must be configured as repository Actions secrets named `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`. Keep their values out of the repository and logs.
+After the final commit passes link checking, ABI checks, the full Gradle build, tests, TestKit, examples, and Maven publication validation, the workflow:
 
-The release workflow passes those secret values to Gradle as `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET`, the environment-variable names supported by the Plugin Portal publishing flow. A missing value now fails before `publishPlugins` runs. If Gradle reports `Unauthorized`, the workflow configuration alone cannot distinguish an invalid key from a key that is not authorized for this plugin. Confirm the key pair in the Portal account that owns the plugin, replace the repository secrets if needed, and rerun the tag workflow. Never print the values while diagnosing the failure.
+- Creates the annotated `vX.Y.Z` tag, but refuses to replace an existing tag or reuse one that points elsewhere.
+- Creates a GitHub Release from the matching changelog section, or resumes an existing release for the same tag.
+- Requests the JitPack build and waits for all library JARs and the BOM POM to appear in its build log.
+- Publishes the Gradle plugin marker and implementation using `GRADLE_PUBLISH_KEY` and `GRADLE_PUBLISH_SECRET` repository Actions secrets.
+- Synchronizes `docs/wiki/` to the public GitHub Wiki.
+- Records the tag, JitPack, Plugin Portal, and Wiki results in the workflow summary.
 
-## Verify publication
+Library dependencies continue to use the `vX.Y.Z` JitPack tag; the Plugin Portal version is `X.Y.Z`. The tag is created from the already-tested release commit. It does not start another Actions workflow: the master-push release workflow performs the complete release itself. This avoids relying on events created with `GITHUB_TOKEN`, which do not normally start additional workflows.
 
-After the release workflow succeeds:
+## Resume a partial release
 
-- Confirm the GitHub Release points to the intended tag and changelog section.
-- Check the JitPack build page for the tag, the module JARs and the BOM POM.
-- Check the Gradle Plugin Portal for `io.github.quadrixyt18.qavlen` at `X.Y.Z`, including the marker and implementation publications.
-- Create a clean consumer project with no Maven Local repository configured. Resolve the plugin from the Portal and its Qavlen dependencies from JitPack, then compile a minimal use of a selected module.
-- After the Portal lists the plugin, dispatch the `Public consumer check` workflow with `checkPluginPortal` enabled. It builds the independent consumer with a clean hosted runner and no Maven Local repository.
-- Record which automated checks passed. State separately whether Paper, Folia, Velocity or Minestom server runtime checks were run; compilation and adapter tests are not live server tests.
+The release workflow is serialized per ref and its steps are idempotent where the external service allows it. A rerun verifies an existing tag and release rather than replacing them. JitPack is polled again; it builds the tag if needed.
 
-If the plugin is awaiting manual Portal review, complete the requested review steps and verify the listing before announcing it as available. Do not republish a version already accepted by the Portal.
+The Plugin Portal is special because a successful initial submission can remain hidden while it awaits manual approval. The workflow records a hidden submission state in the GitHub Release body before it uploads. If the run stops after that point, the workflow will not blindly submit the same version again. Check the plugin's status in the Plugin Portal account first:
+
+- If the exact version is public, rerun the workflow; the public marker check skips another upload.
+- If the version is pending review, do not resubmit. Wait for the Portal decision. The release workflow can be dispatched later to finish status recording and Wiki synchronization.
+- If the Portal confirms the version is neither public nor pending review (for example, a prior submission was declined or removed), dispatch the `Release` workflow on `master` with the same version and enable `confirmPortalResubmission`. This confirmation is required only after an ambiguous or resolved prior upload.
+
+Do not delete or move a tag to resume a release. If an existing tag points to another commit, stop and investigate rather than changing it.
+
+## Gradle Plugin Portal availability
+
+The workflow distinguishes a version visible in Plugin Portal Maven metadata from a successful upload awaiting review. A submission under manual review is reported as pending, not as publicly available. The initial approval is handled by the Portal maintainers; no automated rerun can replace that review. Repository users should not be told that the plugin version is available until the exact version is publicly listed.
+
+Keep the publishing secrets in GitHub Actions settings. Never put API keys in files, command-line arguments, commit messages, or workflow output.

@@ -67,3 +67,7 @@ API dumps are maintained in module `api/` directories. For an intentional public
 ## Pull requests
 
 Use a focused English Conventional Commit subject, for example `fix(cache): close redis client after failed setup`. Explain the user-visible change, note any API or compatibility impact, and list the checks actually run. Do not claim server runtime validation unless it was performed.
+
+## Releases
+
+Qavlen releases are started by a final `chore: release X.Y.Z` commit pushed to `master`; do not create tags or releases manually. See [the maintainer release guide](.github/RELEASING.md) for the commit sequence, automatic checks, publication steps, and safe recovery from a partial run.
