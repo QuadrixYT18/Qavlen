@@ -13,7 +13,7 @@ import java.util.function.Function
  * val profiles = LocalCache.builder().maximumSize(10_000).expireAfterWrite(Duration.ofMinutes(5)).build<UUID, Profile>()
  * ```
  */
-public class LocalCache<K : Any, V : Any> private constructor(private val cache: AsyncCache<K, V>) : Cache<K, V> {
+public class LocalCache<K : Any, V : Any> private constructor(private val cache: AsyncCache<K, V?>) : Cache<K, V> {
     private val synchronous = cache.synchronous()
 
     override fun get(key: K): V? = synchronous.getIfPresent(key)
@@ -21,10 +21,7 @@ public class LocalCache<K : Any, V : Any> private constructor(private val cache:
     override fun get(key: K, loader: Function<in K, out V?>): V? = synchronous.get(key) { loader.apply(it) }
 
     override fun getAsync(key: K, loader: Function<in K, out CompletableFuture<out V?>>): CompletableFuture<V?> =
-        cache.get(key) { requested, _ ->
-            @Suppress("UNCHECKED_CAST")
-            loader.apply(requested) as CompletableFuture<V>
-        }.thenApply { it }
+        cache.get(key) { requested, _ -> loader.apply(requested) }.thenApply { it }
 
     override fun put(key: K, value: V) {
         synchronous.put(key, value)

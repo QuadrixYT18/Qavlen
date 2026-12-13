@@ -53,7 +53,7 @@ public class RedisCache<K : Any, V : Any> private constructor(builder: Builder<K
     override fun getAsync(key: K, loader: Function<in K, out CompletableFuture<out V?>>): CompletableFuture<V?> {
         val created = CompletableFuture<V?>()
         val existing = inFlight.putIfAbsent(key, created)
-        if (existing != null) return existing
+        if (existing != null) return existing.copy()
         CompletableFuture.supplyAsync({ get(key) }, blockingExecutor)
             .thenCompose { cached ->
                 if (cached != null) {
@@ -66,7 +66,7 @@ public class RedisCache<K : Any, V : Any> private constructor(builder: Builder<K
                 inFlight.remove(key, created)
                 if (failure != null) created.completeExceptionally(failure) else created.complete(value)
             }
-        return created
+        return created.copy()
     }
 
     override fun put(key: K, value: V) {

@@ -20,7 +20,10 @@ public interface Cache<K : Any, V : Any> {
     /** Returns the cached value or computes, stores and returns it. A `null` result is not stored. */
     public fun get(key: K, loader: Function<in K, out V?>): V?
 
-    /** Like [get] with a loader, but loads asynchronously. Concurrent calls for the same key share one load. */
+    /**
+     * Like [get] with a loader, but loads asynchronously. Concurrent calls share one load; cancelling a returned
+     * future stops only that caller from waiting. A `null` result or failure is not cached.
+     */
     public fun getAsync(key: K, loader: Function<in K, out CompletableFuture<out V?>>): CompletableFuture<V?>
 
     public fun put(key: K, value: V)
