@@ -1,4 +1,51 @@
-# Qavlen 0.5.7 – Configuration & Internal Improvements
+# Qavlen 0.5.8 - Menu Framework Rewrite
+
+## 0.5.8 - 2026-12-13
+
+Qavlen 0.5.8 expands the menu framework with session navigation, native inventory views, reusable controls, and asynchronous pagination for Paper/Folia and Minestom.
+
+### Added
+
+- Added `PaperMenus.menu` and `MinestomMenus.menu` Kotlin factories so platform callers do not need to specify player and item generic types.
+- Added the Kotlin slot DSL with static or asynchronous item providers, per-viewer enablement, and synchronous or asynchronous click actions.
+- Added `MenuLayout.fromPattern` with validated content, decoration, and unavailable slots.
+- Added per-session `open`, `back`, and `close` operations and rerendering when session values or page state change.
+- Added a session-backed boolean toggle helper and explicit adapter capability sets.
+- Added managed chest and hopper menus, platform-native inventory views, and Paper-native anvil input and confirmation dialogs.
+- Added asynchronous and server-side pagination with search, filters, sorting and cancellation, plus slot animations and expanded click context.
+- Added a Java usage test for pattern layouts and navigation from a click context.
+
+### Changed
+
+- Paper chest menus now use the Paper 26.3 `MenuType.Typed` and `InventoryViewBuilder` API. Rendered items are copied and unchanged slots are not written again.
+- Minestom disconnect handling now removes the player's inventory and session associations.
+- The 0.5.8 menu guide now describes the actual supported platform capabilities and limitations.
+
+### Breaking changes and migration
+
+The menu adapter API remains usable as in 0.5.7. A third-party implementation of the public `MenuSession` interface must implement `open(MenuSpec)`, `back()`, and `close()`. Applications that use Qavlen's Paper or Minestom adapters do not need to implement this interface.
+
+Navigation can be kept on the session instead of calling the runtime directly:
+
+```kotlin
+// Before
+runtime.push(player, child)
+runtime.back(player)
+runtime.close(player)
+
+// After
+click.session.open(child)
+click.session.back()
+click.session.close()
+```
+
+```java
+click.getSession().open(child);
+click.getSession().back();
+click.getSession().close();
+```
+
+## 0.5.7 - 2026-12-13
 Qavlen 0.5.7 simplifies common configuration and cache operations and reduces work performed by first-row database queries. This release also removes redundant configuration factories. Those removals are source and binary breaking changes for callers of the affected `File` overloads; migration examples are included below.
 
 ## Changes
