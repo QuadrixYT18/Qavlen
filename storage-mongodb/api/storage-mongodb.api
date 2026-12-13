@@ -1,0 +1,189 @@
+public final class de/quadrixyt/qavlen/storage/mongodb/DocumentCollection {
+	public final fun aggregate (Ljava/util/List;)Ljava/util/List;
+	public final fun aggregate (Ljava/util/List;Ljava/lang/Class;)Ljava/util/List;
+	public final fun aggregateAsync (Ljava/util/List;Ljava/lang/Class;)Ljava/util/concurrent/CompletableFuture;
+	public final fun bulkWrite (Ljava/util/List;)J
+	public final fun bulkWrite (Ljava/util/List;Z)J
+	public static synthetic fun bulkWrite$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Ljava/util/List;ZILjava/lang/Object;)J
+	public final fun bulkWriteResult (Ljava/util/List;)Lcom/mongodb/bulk/BulkWriteResult;
+	public final fun bulkWriteResult (Ljava/util/List;Z)Lcom/mongodb/bulk/BulkWriteResult;
+	public static synthetic fun bulkWriteResult$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Ljava/util/List;ZILjava/lang/Object;)Lcom/mongodb/bulk/BulkWriteResult;
+	public final fun count ()J
+	public final fun count (Lorg/bson/conversions/Bson;)J
+	public static synthetic fun count$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)J
+	public final fun createIndex (Lorg/bson/conversions/Bson;)Ljava/lang/String;
+	public final fun createIndex (Lorg/bson/conversions/Bson;Lcom/mongodb/client/model/IndexOptions;)Ljava/lang/String;
+	public static synthetic fun createIndex$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Lcom/mongodb/client/model/IndexOptions;ILjava/lang/Object;)Ljava/lang/String;
+	public final fun cursor ()Lcom/mongodb/client/MongoCursor;
+	public final fun cursor (Lorg/bson/conversions/Bson;)Lcom/mongodb/client/MongoCursor;
+	public static synthetic fun cursor$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)Lcom/mongodb/client/MongoCursor;
+	public final fun deleteOne (Lorg/bson/conversions/Bson;)J
+	public final fun deleteOneAsync (Lorg/bson/conversions/Bson;)Ljava/util/concurrent/CompletableFuture;
+	public final fun find ()Ljava/util/List;
+	public final synthetic fun find (Lkotlin/jvm/functions/Function1;)Ljava/util/List;
+	public final fun find (Lorg/bson/conversions/Bson;)Ljava/util/List;
+	public static synthetic fun find$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)Ljava/util/List;
+	public final fun findAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final fun findAsync (Lorg/bson/conversions/Bson;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun findAsync$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun findOne ()Ljava/lang/Object;
+	public final synthetic fun findOne (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun findOne (Lorg/bson/conversions/Bson;)Ljava/lang/Object;
+	public static synthetic fun findOne$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)Ljava/lang/Object;
+	public final fun findOneAndUpdate (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;)Ljava/lang/Object;
+	public final fun findOneAndUpdate (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;Z)Ljava/lang/Object;
+	public static synthetic fun findOneAndUpdate$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;ZILjava/lang/Object;)Ljava/lang/Object;
+	public final fun findOneAsync ()Ljava/util/concurrent/CompletableFuture;
+	public final fun findOneAsync (Lorg/bson/conversions/Bson;)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun findOneAsync$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun findProjected (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;Ljava/lang/Class;)Ljava/util/List;
+	public final fun getNativeCollection ()Lcom/mongodb/client/MongoCollection;
+	public final fun insert (Ljava/lang/Object;)Lorg/bson/BsonValue;
+	public final fun insertAsync (Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun page (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;II)Ljava/util/List;
+	public final fun replaceOne (Lorg/bson/conversions/Bson;Ljava/lang/Object;)J
+	public final fun replaceOne (Lorg/bson/conversions/Bson;Ljava/lang/Object;Z)J
+	public static synthetic fun replaceOne$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Ljava/lang/Object;ZILjava/lang/Object;)J
+	public final fun replaceOneAsync (Lorg/bson/conversions/Bson;Ljava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun replaceOneAsync (Lorg/bson/conversions/Bson;Ljava/lang/Object;Z)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun replaceOneAsync$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Ljava/lang/Object;ZILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun replaceOneResult (Lorg/bson/conversions/Bson;Ljava/lang/Object;)Lcom/mongodb/client/result/UpdateResult;
+	public final fun replaceOneResult (Lorg/bson/conversions/Bson;Ljava/lang/Object;Z)Lcom/mongodb/client/result/UpdateResult;
+	public static synthetic fun replaceOneResult$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Ljava/lang/Object;ZILjava/lang/Object;)Lcom/mongodb/client/result/UpdateResult;
+	public final fun updateOne (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;)J
+	public final fun updateOne (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;Z)J
+	public final synthetic fun updateOne (Lorg/bson/conversions/Bson;ZLkotlin/jvm/functions/Function1;)J
+	public static synthetic fun updateOne$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;ZILjava/lang/Object;)J
+	public static synthetic fun updateOne$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;ZLkotlin/jvm/functions/Function1;ILjava/lang/Object;)J
+	public final fun updateOneAsync (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;)Ljava/util/concurrent/CompletableFuture;
+	public final fun updateOneAsync (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;Z)Ljava/util/concurrent/CompletableFuture;
+	public static synthetic fun updateOneAsync$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;ZILjava/lang/Object;)Ljava/util/concurrent/CompletableFuture;
+	public final fun updateOneResult (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;)Lcom/mongodb/client/result/UpdateResult;
+	public final fun updateOneResult (Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;Z)Lcom/mongodb/client/result/UpdateResult;
+	public static synthetic fun updateOneResult$default (Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;Lorg/bson/conversions/Bson;Lorg/bson/conversions/Bson;ZILjava/lang/Object;)Lcom/mongodb/client/result/UpdateResult;
+	public final fun watch ()Lcom/mongodb/client/ChangeStreamIterable;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoFilter {
+	public fun <init> ()V
+	public final fun eq (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun exists (Ljava/lang/String;Z)V
+	public static synthetic fun exists$default (Lde/quadrixyt/qavlen/storage/mongodb/MongoFilter;Ljava/lang/String;ZILjava/lang/Object;)V
+	public final fun getFilter ()Lorg/bson/conversions/Bson;
+	public final fun gt (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun gte (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun lt (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun lte (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun ne (Ljava/lang/String;Ljava/lang/Object;)V
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoMigration {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
+	public final fun getApply ()Lkotlin/jvm/functions/Function1;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+}
+
+public abstract interface class de/quadrixyt/qavlen/storage/mongodb/MongoMigrationWork {
+	public abstract fun run (Lcom/mongodb/client/ClientSession;Lcom/mongodb/client/MongoDatabase;)V
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoPipelines {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/storage/mongodb/MongoPipelines;
+	public static final fun group (Ljava/lang/String;[Lcom/mongodb/client/model/BsonField;)Lorg/bson/conversions/Bson;
+	public static final fun limit (I)Lorg/bson/conversions/Bson;
+	public static final fun match (Lorg/bson/conversions/Bson;)Lorg/bson/conversions/Bson;
+	public static final fun skip (I)Lorg/bson/conversions/Bson;
+	public static final fun sortDescending (Ljava/lang/String;)Lorg/bson/conversions/Bson;
+	public static final fun sum (Ljava/lang/String;Ljava/lang/String;)Lcom/mongodb/client/model/BsonField;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoQuery {
+	public fun <init> ()V
+	public final fun eq (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun gt (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun gte (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun limit (I)V
+	public final fun lt (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun lte (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun ne (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun skip (I)V
+	public final fun sortAscending (Ljava/lang/String;)V
+	public final fun sortDescending (Ljava/lang/String;)V
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings {
+	public static final field Companion Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Companion;
+	public static final fun builder ()Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public static final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public static final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public final fun getCodecRegistry ()Lorg/bson/codecs/configuration/CodecRegistry;
+	public final fun getDatabase ()Ljava/lang/String;
+	public final fun getMaxPoolSize ()I
+	public final fun getServerSelectionTimeout ()Ljava/time/Duration;
+	public final fun getUri ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder {
+	public fun <init> ()V
+	public final fun build ()Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;
+	public final fun codecRegistry (Lorg/bson/codecs/configuration/CodecRegistry;)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun codecs ([Lorg/bson/codecs/Codec;)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun database (Ljava/lang/String;)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun maxPoolSize (I)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun serverSelectionTimeout (Ljava/time/Duration;)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun uri (Ljava/lang/String;)Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings$Companion {
+	public final fun builder ()Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
+	public final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorage : java/lang/AutoCloseable {
+	public static final field Companion Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage$Companion;
+	public fun close ()V
+	public final fun collection (Ljava/lang/String;Ljava/lang/Class;)Lde/quadrixyt/qavlen/storage/mongodb/DocumentCollection;
+	public static final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public static final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public final fun getClient ()Lcom/mongodb/client/MongoClient;
+	public final fun getNativeDatabase ()Lcom/mongodb/client/MongoDatabase;
+	public final fun gridFs ()Lcom/mongodb/client/gridfs/GridFSBucket;
+	public final fun gridFs (Ljava/lang/String;)Lcom/mongodb/client/gridfs/GridFSBucket;
+	public static synthetic fun gridFs$default (Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;Ljava/lang/String;ILjava/lang/Object;)Lcom/mongodb/client/gridfs/GridFSBucket;
+	public final fun migrate (Ljava/util/List;)Ljava/util/List;
+	public final fun migrateTransactionally (Ljava/util/List;)Ljava/util/List;
+	public final fun transaction (Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
+	public final fun transactionAsync (Lkotlin/jvm/functions/Function2;)Ljava/util/concurrent/CompletableFuture;
+	public final fun withDatabase (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorage$Companion {
+	public final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+	public final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorageKt {
+	public static final fun ascendingIndex (Ljava/lang/String;)Lorg/bson/conversions/Bson;
+	public static final fun descendingIndex (Ljava/lang/String;)Lorg/bson/conversions/Bson;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoTransactionalMigration {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/storage/mongodb/MongoMigrationWork;)V
+	public final fun getApply ()Lde/quadrixyt/qavlen/storage/mongodb/MongoMigrationWork;
+	public final fun getDescription ()Ljava/lang/String;
+	public final fun getId ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/storage/mongodb/MongoUpdate {
+	public fun <init> ()V
+	public final fun addToSet (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun getUpdate ()Lorg/bson/conversions/Bson;
+	public final fun increment (Ljava/lang/String;Ljava/lang/Number;)V
+	public final fun pull (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun push (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun set (Ljava/lang/String;Ljava/lang/Object;)V
+	public final fun unset (Ljava/lang/String;)V
+}
+
