@@ -281,6 +281,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
     private val managedModuleConfigurations: MutableSet<Pair<String, String>> = linkedSetOf()
     private var gameConfiguration: String = "implementation"
     private var menuConfiguration: String = "implementation"
+    private var updaterConfiguration: String = "implementation"
     private var explicitlySelectedPlatform: String? = null
 
     /** Configures Qavlen modules using the Kotlin DSL. */
@@ -326,6 +327,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         // A platform may be selected after modules { game() } in either DSL.
         if ("game-api" in selectedModules.get()) addGameAdapter()
         if ("menu-api" in selectedModules.get()) addMenuAdapter()
+        if (name == "paper" && "updater" in selectedModules.get()) addUpdaterAdapter()
     }
 
     internal fun addModule(module: String, configurationName: String = "implementation") {
@@ -399,6 +401,16 @@ public open class QavlenExtension internal constructor(private val project: Proj
         addMenuAdapter()
     }
 
+    internal fun addUpdaterModule(configuration: String = "implementation") {
+        updaterConfiguration = configuration
+        addModule("updater", configuration)
+        addUpdaterAdapter()
+    }
+
+    private fun addUpdaterAdapter() {
+        if (selectedPlatform.get() == "paper") addModule("updater-paper", updaterConfiguration)
+    }
+
     private fun addMenuAdapter() {
         val adapter = when (selectedPlatform.get()) {
             "paper" -> "menu-paper"
@@ -411,14 +423,14 @@ public open class QavlenExtension internal constructor(private val project: Proj
     /** Adds a module using the plugin's managed dependency version. */
     public fun module(name: String) {
         require(name in artifacts) { "Unknown Qavlen module '$name'. Available: ${artifacts.keys.sorted().joinToString()}" }
-        addModule(name)
+        if (name == "updater") addUpdaterModule() else addModule(name)
     }
 
     /** Adds a selected Qavlen artifact through another standard JVM dependency scope. */
     public fun module(name: String, configuration: String) {
         require(name in artifacts) { "Unknown Qavlen module '$name'. Available: ${artifacts.keys.sorted().joinToString()}" }
         if (name == "game-api") gameConfiguration = configuration
-        addModule(name, configuration)
+        if (name == "updater") addUpdaterModule(configuration) else addModule(name, configuration)
         if (name == "game-api") addGameAdapter()
     }
 
@@ -465,11 +477,14 @@ public open class QavlenExtension internal constructor(private val project: Proj
             "commands-processor" to "qavlen-commands-processor",
             "serialization" to "qavlen-serialization",
             "storage" to "qavlen-storage",
+            "storage-sqlite" to "qavlen-storage-sqlite",
+            "storage-mongodb" to "qavlen-storage-mongodb",
             "cache" to "qavlen-cache",
             "redis" to "qavlen-cache-redis",
             "network" to "qavlen-network",
             "scheduler" to "qavlen-scheduler",
             "updater" to "qavlen-updater",
+            "updater-paper" to "qavlen-updater-paper",
             "brigadier" to "qavlen-brigadier",
             "game-api" to "qavlen-game-api",
             "paper" to "qavlen-paper",
@@ -592,11 +607,14 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun commandsProcessor(): Unit = extension.addModule("commands-processor")
     public fun serialization(): Unit = extension.addModule("serialization")
     public fun storage(): Unit = extension.addModule("storage")
+    public fun storageSqlite(): Unit = extension.addModule("storage-sqlite")
+    public fun storageMongodb(): Unit = extension.addModule("storage-mongodb")
     public fun cache(): Unit = extension.addModule("cache")
     public fun redis(): Unit = extension.addModule("redis")
     public fun network(): Unit = extension.addModule("network")
     public fun scheduler(): Unit = extension.addModule("scheduler")
-    public fun updater(): Unit = extension.addModule("updater")
+    public fun updater(): Unit = extension.addUpdaterModule()
+    public fun updater(configuration: String): Unit = extension.addUpdaterModule(configuration)
     public fun brigadier(): Unit = extension.addModule("brigadier")
     public fun game(): Unit = extension.addGameModule()
     public fun game(configuration: String): Unit = extension.addGameModule(configuration)

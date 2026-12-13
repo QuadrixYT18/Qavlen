@@ -1,6 +1,7 @@
 package de.quadrixyt.qavlen.gradle
 
 import org.gradle.testkit.runner.GradleRunner
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -197,6 +198,62 @@ class QavlenPluginTest {
         assertTrue(result.output.contains("Qavlen dependency: api:game-api"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: api:game-paper"), result.output)
         assertTrue(result.output.contains("qavlen-game-paper"), result.output)
+    }
+
+    @Test
+    fun `optional storage and Paper updater support scoped Kotlin DSL dependencies`() {
+        writeSettings("optional-kotlin-modules")
+        File(projectDir.toFile(), "build.gradle.kts").writeText(
+            """
+            plugins { id("java-library"); id("io.github.quadrixyt18.qavlen") }
+            qavlen {
+                version.set("$qavlenVersion")
+                modules {
+                    storageSqlite()
+                    runtimeOnly("storage-mongodb")
+                    updater("api")
+                }
+                platform("paper")
+            }
+            """.trimIndent(),
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withArguments("qavlenDependencies")
+            .build()
+
+        assertTrue(result.output.contains("Qavlen dependency: implementation:storage-sqlite"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: runtimeOnly:storage-mongodb"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: api:updater"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: api:updater-paper"), result.output)
+    }
+
+    @Test
+    fun `plain JDBC and updater in Groovy keep optional adapters out of runtime`() {
+        writeSettings("optional-groovy-modules")
+        File(projectDir.toFile(), "build.gradle").writeText(
+            """
+            plugins { id 'java'; id 'io.github.quadrixyt18.qavlen' }
+            qavlen {
+                version.set('$qavlenVersion')
+                modules { storage(); updater() }
+            }
+            """.trimIndent(),
+        )
+
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withArguments("qavlenDependencies", "dependencies", "--configuration", "runtimeClasspath")
+            .build()
+
+        assertTrue(result.output.contains("Qavlen dependency: implementation:storage"), result.output)
+        assertTrue(result.output.contains("Qavlen dependency: implementation:updater"), result.output)
+        assertFalse(result.output.contains("qavlen-updater-paper"), result.output)
+        assertFalse(result.output.contains("sqlite-jdbc"), result.output)
+        assertFalse(result.output.contains("mongodb-driver-sync"), result.output)
     }
 
     @Test

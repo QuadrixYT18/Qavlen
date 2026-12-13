@@ -62,7 +62,10 @@ val gradlePluginTestPublicationProjects = setOf(
     ":scheduler",
     ":serialization",
     ":storage",
+    ":storage-sqlite",
+    ":storage-mongodb",
     ":updater",
+    ":updater-paper",
 )
 
 val cleanGradlePluginTestRepository = tasks.register<Delete>("cleanGradlePluginTestRepository") {

@@ -67,7 +67,10 @@ val gradlePluginTestPublicationTasks = listOf(
     ":scheduler",
     ":serialization",
     ":storage",
+    ":storage-sqlite",
+    ":storage-mongodb",
     ":updater",
+    ":updater-paper",
 ).map { path -> rootProject.project(path).tasks.matching { it.name == "publishMavenPublicationToTestKitRepository" } }
 
 val publishGradlePluginTestFixtures = tasks.register("publishGradlePluginTestFixtures") {

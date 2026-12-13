@@ -146,10 +146,13 @@ public final class de/quadrixyt/qavlen/gradle/QavlenModules {
 	public final fun serialization ()V
 	public final fun standalone ()V
 	public final fun storage ()V
+	public final fun storageMongodb ()V
+	public final fun storageSqlite ()V
 	public final fun testCompileOnly (Ljava/lang/String;)V
 	public final fun testImplementation (Ljava/lang/String;)V
 	public final fun testRuntimeOnly (Ljava/lang/String;)V
 	public final fun updater ()V
+	public final fun updater (Ljava/lang/String;)V
 	public final fun velocity ()V
 }
 
