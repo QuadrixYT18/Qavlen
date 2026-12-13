@@ -1,4 +1,20 @@
-# Qavlen 0.5.8 - Menu Framework Rewrite
+# Qavlen 0.5.9 - Storage and Updater
+
+## 0.5.9 - 2026-12-13
+
+### Added
+
+- Added the optional `qavlen-storage-sqlite` module with serialized file or in-memory access, prepared statements, async operations, migrations, savepoints, WAL checkpointing, snapshots and restore.
+- Added the optional `qavlen-storage-mongodb` module with the official MongoDB Java driver, typed collections, query and update helpers, transactions, migrations, change streams, and GridFS.
+- Added an opt-in updater workflow with artifact downloads, validation, staging, backup, lifecycle events, and persisted installation state. Check-only integrations continue to use `UpdateChecker`.
+- Added `qavlen-updater-paper` for Paper/Folia's native restart update folder. Other JVM platforms can install a staged artifact from a separate launcher process after shutdown.
+- Added optional module selectors to the Gradle plugin, BOM constraints, storage examples for Java and Kotlin, and Paper updater demos.
+
+### Deployment
+
+- MongoDB transactions and change streams require a replica set or sharded deployment.
+- The SQLite driver requires a native library for the target OS and architecture when packaging a shaded distribution.
+- Automatic update downloads and staging are opt-in. Paper applies staged updates on a regular server start.
 
 ## 0.5.8 - 2026-12-13
 
