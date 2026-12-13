@@ -1,6 +1,7 @@
 package de.quadrixyt.qavlen.menu.paper
 
-import de.quadrixyt.qavlen.menu.menu
+import de.quadrixyt.qavlen.menu.MenuCapability
+import de.quadrixyt.qavlen.menu.MenuSession
 import io.papermc.paper.threadedregions.scheduler.EntityScheduler
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask
 import net.kyori.adventure.text.Component
@@ -17,6 +18,7 @@ import org.bukkit.inventory.Inventory
 import org.bukkit.inventory.InventoryHolder
 import org.bukkit.inventory.InventoryView
 import org.bukkit.inventory.ItemStack
+import org.bukkit.inventory.view.AnvilView
 import org.bukkit.plugin.Plugin
 import org.bukkit.plugin.PluginManager
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -35,36 +37,97 @@ import java.util.logging.Logger
 class PaperMenusTest {
     @Test
     fun `inventory protection and session replacement release platform resources`() {
-        val platform = TestPaperPlatform()
         val clicks = AtomicInteger()
         val closes = AtomicInteger()
+        var anvilResult: String? = null
 
-        try {
+        TestPaperPlatform().use { platform ->
             val oldSession = platform.menus.open(platform.player, platform.menu("old", clicks, closes))
             val oldView = platform.openView()
+            assertTrue(
+                platform.menus.requestAnvil(
+                    platform.player,
+                    Component.text("Search"),
+                    "initial",
+                    { value -> anvilResult = value },
+                ),
+            )
+            val anvilView = platform.openView()
+            platform.menus.onClose(InventoryCloseEvent(oldView, InventoryCloseEvent.Reason.OPEN_NEW))
+            assertSame(oldSession, platform.menus.runtime.session(platform.player))
+            platform.menus.runtime.refresh(platform.player)
+            assertSame(anvilView, platform.openView())
+            val submit = InventoryClickEvent(
+                anvilView,
+                InventoryType.SlotType.RESULT,
+                2,
+                ClickType.LEFT,
+                InventoryAction.PICKUP_ALL,
+            )
+            platform.menus.onClick(submit)
+            assertTrue(submit.isCancelled)
+            assertEquals("typed input", anvilResult)
+            assertSame(oldView, platform.openView())
+            assertSame(oldSession, platform.menus.runtime.session(platform.player))
+            platform.menus.onClose(InventoryCloseEvent(anvilView, InventoryCloseEvent.Reason.OPEN_NEW))
+            assertEquals("typed input", anvilResult)
+
+            assertTrue(MenuCapability.CHEST_MENUS in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.HOPPER_MENUS in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.NATIVE_INVENTORY_TYPES in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.NATIVE_ANVIL_INPUT in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.NATIVE_DIALOGS in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.NATIVE_CRAFTING in platform.menus.supportedCapabilities)
+            assertTrue(MenuCapability.NATIVE_MERCHANT in platform.menus.supportedCapabilities)
             platform.assertClicksAreProtected(clicks)
 
-            val newSession = platform.menus.open(platform.player, platform.menu("new", null, closes))
+            val newClicks = AtomicInteger()
+            val newSession = platform.menus.open(platform.player, platform.menu("new", newClicks, closes))
 
             assertTrue(oldSession.isClosed)
             assertTrue(platform.firstRefreshTaskCancelled())
+            val staleClick = click(oldView)
+            platform.menus.onClick(staleClick)
+            assertTrue(staleClick.isCancelled)
+            assertEquals(0, newClicks.get())
             platform.menus.onClose(InventoryCloseEvent(oldView, InventoryCloseEvent.Reason.OPEN_NEW))
             assertSame(newSession, platform.menus.runtime.session(platform.player))
             assertFalse(newSession.isClosed)
+
+            assertViewChangesAndCloses(platform, newSession)
 
             platform.menus.close()
 
             assertEquals(2, closes.get())
             assertTrue(platform.allRefreshTasksCancelled())
-        } finally {
-            platform.close()
         }
     }
+
+    private fun assertViewChangesAndCloses(platform: TestPaperPlatform, session: MenuSession<Player, ItemStack>) {
+        val newView = platform.openView()
+        session.open(PaperMenus.menu("new", Component.text("Same ID, different shape"), 2) {})
+        assertEquals(18, platform.openView().topInventory.size)
+        platform.menus.onClose(InventoryCloseEvent(newView, InventoryCloseEvent.Reason.OPEN_NEW))
+        assertFalse(session.isClosed)
+        assertTrue(session.back())
+        platform.menus.onClose(InventoryCloseEvent(platform.openView(), InventoryCloseEvent.Reason.PLAYER))
+        assertTrue(session.isClosed)
+    }
+
+    private fun click(view: InventoryView): InventoryClickEvent = InventoryClickEvent(
+        view,
+        InventoryType.SlotType.CONTAINER,
+        0,
+        ClickType.LEFT,
+        InventoryAction.PICKUP_ALL,
+    )
 }
 
 private class TestPaperPlatform : AutoCloseable {
     private val scheduler: TestEntityScheduler = TestEntityScheduler()
     private val bottomInventory: Inventory = inventoryProxy(null, 36)
+    private val inventoryWrites: AtomicInteger = AtomicInteger()
+    val inventoryWriteCount: Int get() = inventoryWrites.get()
     var topInventory: Inventory? = null
         private set
     val player: Player = createPlayer()
@@ -75,11 +138,11 @@ private class TestPaperPlatform : AutoCloseable {
 
     init {
         Bukkit.setServer(server)
-        menus = PaperMenus(plugin)
+        menus = PaperMenus(plugin, ::createMenuView, ::createAnvilView) { TestItemStack() }
     }
 
     fun menu(id: String, clicks: AtomicInteger?, closes: AtomicInteger) =
-        menu<Player, ItemStack>(id, Component.text(id), 1) {
+        PaperMenus.menu(id, Component.text(id), 1) {
             if (clicks != null) item(0, TestItemStack()) { clicks.incrementAndGet() }
             refreshEvery(5)
             onClose { closes.incrementAndGet() }
@@ -87,11 +150,34 @@ private class TestPaperPlatform : AutoCloseable {
 
     fun openView(): InventoryView = currentView
 
+    private fun createMenuView(player: Player, spec: de.quadrixyt.qavlen.menu.MenuSpec<Player, ItemStack>): InventoryView {
+        val inventory = inventoryProxy(null, spec.size) { inventoryWrites.incrementAndGet() }
+            .also { topInventory = it }
+        return viewProxy(player, inventory, bottomInventory).also { currentView = it }
+    }
+
+    private fun createAnvilView(player: Player, title: Component): InventoryView {
+        val inventory = inventoryProxy(null, 3)
+        return proxy(AnvilView::class.java) { method, arguments ->
+            when (method.name) {
+                "getTopInventory" -> inventory
+                "getBottomInventory" -> bottomInventory
+                "getPlayer" -> player
+                "getRenameText" -> "typed input"
+                "getType" -> InventoryType.ANVIL
+                "getInventory" -> if ((arguments!![0] as Int) < inventory.size) inventory else bottomInventory
+                "getTitle", "getOriginalTitle" -> title.toString()
+                else -> defaultValue(method.returnType)
+            }
+        }
+    }
+
     fun firstRefreshTaskCancelled(): Boolean = scheduler.firstRefreshTaskCancelled()
 
     fun allRefreshTasksCancelled(): Boolean = scheduler.allRefreshTasksCancelled()
 
     fun assertClicksAreProtected(clicks: AtomicInteger) {
+        val writesBeforeClick = inventoryWriteCount
         val topClick = InventoryClickEvent(
             currentView,
             InventoryType.SlotType.CONTAINER,
@@ -102,6 +188,7 @@ private class TestPaperPlatform : AutoCloseable {
         menus.onClick(topClick)
         assertTrue(topClick.isCancelled)
         assertEquals(1, clicks.get())
+        assertEquals(writesBeforeClick, inventoryWriteCount)
 
         val playerInventoryClick = InventoryClickEvent(
             currentView,
@@ -157,14 +244,7 @@ private class TestPaperPlatform : AutoCloseable {
                 "getName" -> "viewer"
                 "getScheduler" -> scheduler.proxy
                 "getOpenInventory" -> currentView
-                "openInventory" -> {
-                    currentView = viewProxy(
-                        checkNotNull(playerReference.get()),
-                        arguments!![0] as Inventory,
-                        bottomInventory,
-                    )
-                    currentView
-                }
+                "openInventory" -> null.also { currentView = arguments!![0] as InventoryView }
                 "closeInventory" -> null.also {
                     currentView = viewProxy(checkNotNull(playerReference.get()), bottomInventory, bottomInventory)
                 }
@@ -226,14 +306,17 @@ private class TestPaperPlatform : AutoCloseable {
 
 private class TestItemStack : ItemStack()
 
-private fun inventoryProxy(holder: InventoryHolder?, size: Int): Inventory {
+private fun inventoryProxy(holder: InventoryHolder?, size: Int, onSet: () -> Unit = {}): Inventory {
     val items = mutableMapOf<Int, ItemStack?>()
     return proxy(Inventory::class.java) { method, arguments ->
         when (method.name) {
             "getHolder" -> holder
             "getSize" -> size
             "getType" -> InventoryType.CHEST
-            "setItem" -> null.also { items[arguments!![0] as Int] = arguments[1] as ItemStack? }
+            "setItem" -> null.also {
+                onSet()
+                items[arguments!![0] as Int] = arguments[1] as ItemStack?
+            }
             "getItem" -> items[arguments!![0] as Int]
             else -> defaultValue(method.returnType)
         }

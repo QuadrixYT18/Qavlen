@@ -1,18 +1,30 @@
 public final class de/quadrixyt/qavlen/menu/paper/PaperMenus : de/quadrixyt/qavlen/menu/MenuTextInput, java/lang/AutoCloseable, org/bukkit/event/Listener {
+	public static final field Companion Lde/quadrixyt/qavlen/menu/paper/PaperMenus$Companion;
 	public fun <init> (Lorg/bukkit/plugin/Plugin;)V
 	public synthetic fun cancel (Ljava/lang/Object;)V
 	public fun cancel (Lorg/bukkit/entity/Player;)V
 	public fun close ()V
 	public final fun getRuntime ()Lde/quadrixyt/qavlen/menu/MenuRuntime;
+	public final fun getSupportedCapabilities ()Ljava/util/Set;
 	public final fun onClick (Lorg/bukkit/event/inventory/InventoryClickEvent;)V
 	public final fun onClose (Lorg/bukkit/event/inventory/InventoryCloseEvent;)V
 	public final fun onDrag (Lorg/bukkit/event/inventory/InventoryDragEvent;)V
 	public final fun onQuit (Lorg/bukkit/event/player/PlayerQuitEvent;)V
 	public final fun open (Lorg/bukkit/entity/Player;Lde/quadrixyt/qavlen/menu/MenuSpec;)Lde/quadrixyt/qavlen/menu/MenuSession;
+	public final fun openNative (Lorg/bukkit/entity/Player;Lorg/bukkit/inventory/MenuType;Lnet/kyori/adventure/text/Component;)Ljava/util/concurrent/CompletableFuture;
 	public synthetic fun request (Ljava/lang/Object;Lnet/kyori/adventure/text/Component;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
 	public fun request (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)V
+	public synthetic fun requestAnvil (Ljava/lang/Object;Lnet/kyori/adventure/text/Component;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Z
+	public fun requestAnvil (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function0;)Z
+	public final fun requestAnvilText (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/lang/Runnable;)Z
+	public static synthetic fun requestAnvilText$default (Lde/quadrixyt/qavlen/menu/paper/PaperMenus;Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/lang/String;Ljava/util/function/Consumer;Ljava/lang/Runnable;ILjava/lang/Object;)Z
 	public final fun requestText (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;)V
 	public final fun requestText (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;Ljava/lang/Runnable;)V
 	public static synthetic fun requestText$default (Lde/quadrixyt/qavlen/menu/paper/PaperMenus;Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Ljava/util/function/Consumer;Ljava/lang/Runnable;ILjava/lang/Object;)V
+	public final fun showConfirmation (Lorg/bukkit/entity/Player;Lnet/kyori/adventure/text/Component;Lnet/kyori/adventure/text/Component;Lnet/kyori/adventure/text/Component;Lnet/kyori/adventure/text/Component;Ljava/lang/Runnable;Ljava/lang/Runnable;)V
+}
+
+public final class de/quadrixyt/qavlen/menu/paper/PaperMenus$Companion {
+	public final fun menu (Ljava/lang/String;Lnet/kyori/adventure/text/Component;ILkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 }
 
