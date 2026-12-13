@@ -135,4 +135,4 @@ coins.set(itemStack, 5) // edits the item's container without copying its meta
 
 ## Packaging
 
-Shade and relocate Qavlen, see [Installation](Installation#shading-plugins). The Kotlin example loads the Kotlin standard library through `libraries` in `plugin.yml`.
+Shade and relocate Qavlen with the [Gradle plugin's Shadow integration](Gradle-Plugin#shadow-and-relocation). The Kotlin example loads the Kotlin standard library through `libraries` in `plugin.yml`.

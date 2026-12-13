@@ -23,7 +23,7 @@ List<String> names = database.query("SELECT name FROM players WHERE coins > ?", 
 ```
 
 - All values are bound as prepared statement parameters; nothing is concatenated into SQL. Enums are bound by name and `Instant` as timestamp.
-- `query`, `queryFirst`, `update`, `insert` (returns the generated key) and `batch` exist synchronously and as `...Async` variants returning `CompletableFuture`.
+- `query`, `queryFirst`, `update`, `insert` (returns the generated key) and `batch` exist synchronously and as `...Async` variants returning `CompletableFuture`. `queryFirst` stops after mapping the first row.
 - `transaction { session -> ... }` commits when the block returns and rolls back when it throws.
 - Asynchronous calls run on a thread pool sized like the connection pool, so waiting work queues in memory instead of occupying threads.
 - `forbidBlockingWhen` makes synchronous calls throw while the check is true, which catches accidental queries on a game thread.
@@ -37,7 +37,7 @@ Migrations are recorded in `qavlen_schema_history` with a checksum. Each runs in
 
 ## Settings in configurations
 
-`DatabaseSettings` holds everything needed to connect and can be part of a [typed configuration](Typed-Configuration):
+`DatabaseSettings` holds everything needed to connect and can be part of a [typed configuration](Configuration#binding-a-section-to-a-class):
 
 ```kotlin
 @Configuration

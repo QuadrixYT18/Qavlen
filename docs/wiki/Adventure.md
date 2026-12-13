@@ -14,7 +14,7 @@ Qavlen compiles against Adventure but does not bring it along: `compileOnly` mea
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
     implementation("net.kyori:adventure-api:5.2.0")
     implementation("net.kyori:adventure-text-minimessage:5.2.0")
@@ -94,7 +94,7 @@ messages:
 
 ## Texts without a file
 
-`MessageComponents` renders any text with the same rules. For example, it renders a `String` field of a [typed configuration](Typed-Configuration):
+`MessageComponents` renders any text with the same rules. For example, it renders a `String` field of a [typed configuration](Configuration#binding-a-section-to-a-class):
 
 ```kotlin
 val motd = MessageComponents.render(config.value.motd, mapOf("online" to online))
@@ -153,7 +153,7 @@ dependencies {
     // after: translations and AdventureMessages
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-language:v0.4.1")
     // or, for components from configurations only
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config:v0.5.6")
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config:v0.5.7")
 }
 ```
 

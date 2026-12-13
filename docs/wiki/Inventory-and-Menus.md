@@ -1,6 +1,6 @@
 # Inventory and Menus
 
-> This API is available in Qavlen 0.5.6. Library artifacts use the `v0.5.6` JitPack tag; the Gradle plugin remains unavailable until its exact version is listed in the Plugin Portal.
+> This API is available since Qavlen 0.5.6. The examples use the upcoming `v0.5.7` JitPack tag, which is not public yet; use `v0.5.6` until the release is available. The Gradle plugin remains unavailable until its exact version is listed in the Plugin Portal.
 
 This page covers Qavlen's unified menu API for Paper, Folia, and Minestom. The menu definition and session runtime are platform-neutral; each adapter creates a native inventory and schedules its operations safely. A menu definition can be reused, while every viewer has an independent session, page, navigation stack, and values.
 
@@ -10,7 +10,7 @@ The Gradle plugin adds the API, runtime, and adapter for the selected platform:
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
     kotlin("jvm") version "2.4.21"
 }
 

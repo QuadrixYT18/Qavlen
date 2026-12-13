@@ -1,6 +1,6 @@
 # Installation
 
-Qavlen libraries are published on JitPack under `com.github.QuadrixYT18.Qavlen`. Use the version of a release's Git tag, including its leading `v`. The examples below use release `v0.5.6`.
+Qavlen libraries are published on JitPack under `com.github.QuadrixYT18.Qavlen`. Use the version of a release's Git tag, including its leading `v`. The examples below use the upcoming release `v0.5.7`. Its JitPack tag has not been published yet; use `v0.5.6` until the release is available.
 
 ## Gradle
 
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -36,7 +36,7 @@ Add JitPack as a repository and import the BOM through dependency management:
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.5.6</version>
+      <version>v0.5.7</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

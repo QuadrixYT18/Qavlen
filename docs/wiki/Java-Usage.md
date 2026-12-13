@@ -12,7 +12,7 @@ Annotated commands use the javac processor:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands")
     annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor")
 }

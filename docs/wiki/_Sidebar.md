@@ -18,7 +18,6 @@
 
 - [Core](Core)
 - [Configuration](Configuration)
-- [Typed Configuration](Typed-Configuration)
 - [Serialization](Serialization)
 - [Language and Localization](Language-and-Localization)
 - [Commands](Commands)

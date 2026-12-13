@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide creates a small JVM application using Qavlen's configuration module. Qavlen 0.5.6 requires Java 25 or newer. The Gradle plugin's first public listing is awaiting Plugin Portal approval. Use the manual dependency setup below until the plugin listing is available.
+This guide creates a small JVM application using Qavlen's configuration module. Qavlen 0.5.7 requires Java 25 or newer. The Gradle plugin's first public listing is awaiting Plugin Portal approval. The examples use the upcoming `v0.5.7` library tag, which is not published yet; use `v0.5.6` until the release is available. The Plugin Portal listing is also awaiting its initial approval. Use the manual dependency setup below until the plugin is listed.
 
 ## 1. Add the dependency
 
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```

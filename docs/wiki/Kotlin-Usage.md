@@ -17,9 +17,9 @@ plugins {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands")
-    ksp(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    ksp(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     ksp("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor")
 }
 ```

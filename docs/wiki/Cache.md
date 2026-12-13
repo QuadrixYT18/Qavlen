@@ -21,6 +21,6 @@ Profile profile = profiles.get(uuid, this::loadProfile);
 ```
 
 - `get(key, loader)` computes missing values once; concurrent callers wait for the same computation. `null` results are not cached.
-- `getAsync` shares one load per key between concurrent callers. Failed loads are not cached.
+- `getAsync` shares one load per key between concurrent callers. A `null` result or failure is not cached, and cancelling one caller's future does not cancel the load for other callers.
 - `expireAfterWrite`, `expireAfterAccess` and `maximumSize` control eviction; Caffeine evicts by a frequency-aware policy.
 - `stats()` reports hits, misses and evictions.

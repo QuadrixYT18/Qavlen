@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 // build.gradle.kts
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen {
@@ -41,15 +41,15 @@ The plugin JAR carries its own version and uses it for Qavlen libraries by defau
 
 ```kotlin
 qavlen {
-    version.set("0.5.6")
+    version.set("0.5.7")
     platform("standalone")
     modules { config() }
 }
 ```
 
-A plain semantic version such as `0.5.6` maps to JitPack tag `v0.5.6`. A version already beginning with `v`, a commit ID or a branch version is passed to JitPack as written. The plugin and library versions are independent: the Plugin Portal version has no `v` prefix; JitPack release tags do.
+A plain semantic version such as `0.5.7` maps to JitPack tag `v0.5.7`. A version already beginning with `v`, a commit ID or a branch version is passed to JitPack as written. The plugin and library versions are independent: the Plugin Portal version has no `v` prefix; JitPack release tags do.
 
-The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.6 requires Java 25.
+The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.7 requires Java 25.
 
 ## Platforms and modules
 
@@ -97,14 +97,14 @@ qavlen {
 
 ## Platform quickstarts
 
-These snippets use plugin version `0.5.6` and assume that exact version is listed in the Plugin Portal. The first public listing is still pending. The Qavlen plugin adds the selected Qavlen adapter; each platform API remains an application dependency.
+These snippets use plugin version `0.5.7` and assume that exact version is listed in the Plugin Portal. The first public listing is still pending. The Qavlen plugin adds the selected Qavlen adapter; each platform API remains an application dependency.
 
 ### Paper
 
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen { platform("paper"); modules { config() } }
@@ -117,7 +117,7 @@ dependencies { compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable") }
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen { platform("velocity"); modules { commands() } }
@@ -131,7 +131,7 @@ dependencies { compileOnly("com.velocitypowered:velocity-api:4.3.1") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen { platform("minestom"); modules { game() } }
@@ -146,7 +146,7 @@ application { mainClass.set("example.MainKt") }
 plugins {
     java
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen { platform("jda") }
@@ -161,7 +161,7 @@ application { mainClass.set("example.Bot") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen { platform("standalone"); modules { config() } }
@@ -181,7 +181,7 @@ Convenience methods are available for each scope: `api(name)`, `implementation(n
 ```kotlin
 plugins {
     `java-library`
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen {
@@ -194,7 +194,7 @@ For every configuration used by selected modules, the plugin adds `qavlen-bom` a
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.6"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -220,7 +220,7 @@ Kotlin DSL:
 plugins {
     kotlin("jvm") version "2.4.21"
     id("com.google.devtools.ksp") version "2.3.14"
-    id("io.github.quadrixyt18.qavlen") version "0.5.6"
+    id("io.github.quadrixyt18.qavlen") version "0.5.7"
 }
 
 qavlen {
@@ -235,7 +235,7 @@ Groovy DSL:
 ```groovy
 plugins {
     id 'java'
-    id 'io.github.quadrixyt18.qavlen' version '0.5.6'
+    id 'io.github.quadrixyt18.qavlen' version '0.5.7'
 }
 
 qavlen {
