@@ -1,3 +1,12 @@
+public final class de/quadrixyt/qavlen/menu/MenuAnimation {
+	public fun <init> (Ljava/util/List;JZ)V
+	public synthetic fun <init> (Ljava/util/List;JZILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun frameAt (J)Ljava/lang/Object;
+	public final fun getFrames ()Ljava/util/List;
+	public final fun getIntervalTicks ()J
+	public final fun getLoop ()Z
+}
+
 public final class de/quadrixyt/qavlen/menu/MenuPages {
 	public fun <init> (Ljava/util/Collection;I)V
 	public final fun filter (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuPages;
@@ -12,7 +21,8 @@ public final class de/quadrixyt/qavlen/menu/MenuRuntime : java/lang/AutoCloseabl
 	public fun <init> (Lde/quadrixyt/qavlen/menu/MenuHost;Ljava/util/function/Consumer;)V
 	public synthetic fun <init> (Lde/quadrixyt/qavlen/menu/MenuHost;Ljava/util/function/Consumer;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun back (Ljava/lang/Object;)Z
-	public final fun click (Ljava/lang/Object;ILde/quadrixyt/qavlen/menu/MenuButton;)V
+	public final fun click (Ljava/lang/Object;ILde/quadrixyt/qavlen/menu/MenuButton;Ljava/lang/Integer;)V
+	public static synthetic fun click$default (Lde/quadrixyt/qavlen/menu/MenuRuntime;Ljava/lang/Object;ILde/quadrixyt/qavlen/menu/MenuButton;Ljava/lang/Integer;ILjava/lang/Object;)V
 	public fun close ()V
 	public final fun close (Ljava/lang/Object;Z)V
 	public static synthetic fun close$default (Lde/quadrixyt/qavlen/menu/MenuRuntime;Ljava/lang/Object;ZILjava/lang/Object;)V
@@ -25,9 +35,18 @@ public final class de/quadrixyt/qavlen/menu/MenuRuntime : java/lang/AutoCloseabl
 }
 
 public final class de/quadrixyt/qavlen/menu/MenuRuntimeKt {
+	public static final fun animate (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILde/quadrixyt/qavlen/menu/MenuAnimation;Ljava/lang/String;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
+	public static synthetic fun animate$default (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILde/quadrixyt/qavlen/menu/MenuAnimation;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
 	public static final fun confirmationMenu (Ljava/lang/String;Lnet/kyori/adventure/text/Component;IILjava/lang/Object;ILjava/lang/Object;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 	public static final fun menu (Ljava/lang/String;Lnet/kyori/adventure/text/Component;Lde/quadrixyt/qavlen/menu/MenuTemplate;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 	public static synthetic fun menu$default (Ljava/lang/String;Lnet/kyori/adventure/text/Component;Lde/quadrixyt/qavlen/menu/MenuTemplate;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuSpec;
+	public static final fun pageItems (Lde/quadrixyt/qavlen/menu/MenuBuilder;Ljava/util/List;Lde/quadrixyt/qavlen/menu/MenuPages;Lkotlin/jvm/functions/Function2;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
+	public static final fun pauseAnimation (Lde/quadrixyt/qavlen/menu/MenuSession;Ljava/lang/String;)V
+	public static final fun resumeAnimation (Lde/quadrixyt/qavlen/menu/MenuSession;Ljava/lang/String;)V
+	public static final fun startAnimation (Lde/quadrixyt/qavlen/menu/MenuSession;Ljava/lang/String;)V
+	public static final fun stopAnimation (Lde/quadrixyt/qavlen/menu/MenuSession;Ljava/lang/String;)V
+	public static final fun toggle (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILjava/lang/String;Ljava/lang/Object;Ljava/lang/Object;ZLkotlin/jvm/functions/Function2;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
+	public static synthetic fun toggle$default (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILjava/lang/String;Ljava/lang/Object;Ljava/lang/Object;ZLkotlin/jvm/functions/Function2;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
 }
 
 public final class de/quadrixyt/qavlen/menu/MenuTemplate {
