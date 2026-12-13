@@ -80,6 +80,9 @@ public class Database private constructor(
     override fun <T> query(sql: String, mapper: RowMapper<T>, vararg parameters: Any?): List<T> =
         connection { session(it).query(sql, mapper, *parameters) }
 
+    override fun <T> queryFirst(sql: String, mapper: RowMapper<T>, vararg parameters: Any?): T? =
+        connection { session(it).queryFirst(sql, mapper, *parameters) }
+
     override fun update(sql: String, vararg parameters: Any?): Int = connection { session(it).update(sql, *parameters) }
 
     override fun insert(sql: String, vararg parameters: Any?): Long? = connection { session(it).insert(sql, *parameters) }
@@ -258,6 +261,12 @@ internal class ConnectionSession(private val connection: Connection, private val
             statement.executeQuery().use { result ->
                 buildList { while (result.next()) add(mapper.map(result)) }
             }
+        }
+
+    override fun <T> queryFirst(sql: String, mapper: RowMapper<T>, vararg parameters: Any?): T? =
+        prepare(sql).use { statement ->
+            bind(statement, parameters.asList())
+            statement.executeQuery().use { result -> if (result.next()) mapper.map(result) else null }
         }
 
     override fun update(sql: String, vararg parameters: Any?): Int = prepare(sql).use { statement ->

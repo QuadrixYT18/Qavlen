@@ -1,6 +1,7 @@
 package de.quadrixyt.qavlen.storage
 
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -47,6 +48,19 @@ class DatabaseTest {
         assertEquals(listOf("Alex", "Sam", "Robert'); DROP TABLE players;--"), names)
         assertEquals("ADMIN", database.queryFirst("SELECT player_rank FROM players WHERE id = ?", { it.getString(1) }, id))
         assertNull(database.queryFirst("SELECT name FROM players WHERE name = ?", { it.getString(1) }, "nobody"))
+    }
+
+    @Test
+    fun `query first maps only the first matching row`() {
+        val mappedRows = AtomicInteger()
+
+        val value = database.queryFirst("SELECT X FROM SYSTEM_RANGE(1, 100)", { row ->
+            mappedRows.incrementAndGet()
+            row.getInt(1)
+        })
+
+        assertEquals(1, value)
+        assertEquals(1, mappedRows.get())
     }
 
     @Test
