@@ -185,6 +185,7 @@ jobs:
         run: |
           set -euo pipefail
           url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/$TAG/build.log"
+          required_modules=(qavlen-storage-sqlite qavlen-storage-mongodb qavlen-updater-paper)
           for attempt in $(seq 1 40); do
             log="$(curl -fsS --max-time 30 "$url" || true)"
             if grep -q 'BUILD FAILED' <<< "$log"; then
@@ -203,9 +204,12 @@ jobs:
                 bom=1
               fi
               echo "JitPack lists $module_count module JARs and $bom BOM POMs."
-              if [[ "$module_count" -ge 23 && "$bom" -ge 1 ]]; then
+              if [[ "$module_count" -ge 26 && "$bom" -ge 1 ]]; then
                 artifact_root="https://jitpack.io/com/github/${GITHUB_REPOSITORY}"
                 ready=true
+                for module in "${required_modules[@]}"; do
+                  grep -Fxq "$module-$TAG.jar" <<< "$modules" || ready=false
+                done
                 while IFS= read -r jar; do
                   [[ -n "$jar" ]] || continue
                   module="${jar%-$TAG.jar}"
@@ -219,18 +223,21 @@ jobs:
                   curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.pom" -o qavlen-bom.pom
                   curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.module" -o qavlen-bom.module
                   constraint_count="$(grep -o '<artifactId>qavlen-[^<]*</artifactId>' qavlen-bom.pom | sort -u | wc -l | tr -d ' ')"
-                  if [[ "$constraint_count" -lt 23 ]] || ! grep -Fq "<version>$TAG</version>" qavlen-bom.pom; then
+                  if [[ "$constraint_count" -lt 26 ]] || ! grep -Fq "<version>$TAG</version>" qavlen-bom.pom; then
                     echo "::error::The public BOM is missing module constraints or does not reference $TAG."
                     exit 1
                   fi
-                  echo "JITPACK_STATUS=verified (23+ JARs, BOM POM and module metadata checked)" >> "$GITHUB_ENV"
+                  for module in "${required_modules[@]}"; do
+                    grep -Fq "<artifactId>$module</artifactId>" qavlen-bom.pom
+                  done
+                  echo "JITPACK_STATUS=verified (26+ JARs, BOM POM and module metadata checked)" >> "$GITHUB_ENV"
                   exit 0
                 fi
               fi
             fi
             sleep 20
           done
-          echo "::error::JitPack did not report all 23 module JARs and the BOM for $TAG."
+          echo "::error::JitPack did not report all 26 module JARs and the BOM for $TAG."
           exit 1
       - name: Submit the Gradle plugin once, with safe resume handling
         id: portal
