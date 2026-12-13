@@ -155,6 +155,8 @@ jobs:
               exit 1
             fi
           else
+            git config --local user.name "QuadrixYT"
+            git config --local user.email "323186987+QuadrixYT18@users.noreply.github.com"
             git tag -a "$TAG" "$RELEASE_SHA" -m "Release Qavlen ${{ needs.verify.outputs.version }}"
           fi
           git push origin "refs/tags/$TAG"
