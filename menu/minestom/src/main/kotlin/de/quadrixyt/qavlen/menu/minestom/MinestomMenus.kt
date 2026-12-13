@@ -1,7 +1,10 @@
 package de.quadrixyt.qavlen.menu.minestom
 
+import de.quadrixyt.qavlen.menu.MenuBuilder
 import de.quadrixyt.qavlen.menu.MenuButton
+import de.quadrixyt.qavlen.menu.MenuCapability
 import de.quadrixyt.qavlen.menu.MenuHost
+import de.quadrixyt.qavlen.menu.MenuKind
 import de.quadrixyt.qavlen.menu.MenuRuntime
 import de.quadrixyt.qavlen.menu.MenuSession
 import de.quadrixyt.qavlen.menu.MenuSpec
@@ -27,14 +30,36 @@ import net.minestom.server.timer.TaskSchedule
 import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import de.quadrixyt.qavlen.menu.menu as buildMenu
 
 /** Minestom menu adapter. Each viewer receives a distinct native container and entity-owned scheduling. */
 public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
-    internal data class NativeMenu(val specId: String, val inventory: Inventory)
+    /** Capabilities implemented by this Minestom adapter. */
+    public val supportedCapabilities: Set<MenuCapability> = setOf(
+        MenuCapability.CHEST_MENUS,
+        MenuCapability.HOPPER_MENUS,
+        MenuCapability.NATIVE_INVENTORY_TYPES,
+        MenuCapability.PRIVATE_CHAT_INPUT,
+        MenuCapability.NATIVE_CRAFTING,
+        MenuCapability.NATIVE_MERCHANT,
+    )
+
+    public companion object {
+        /** Creates a Minestom menu definition without exposing platform type parameters in Kotlin call sites. */
+        public fun menu(
+            id: String,
+            title: Component,
+            rows: Int,
+            configure: MenuBuilder<Player, ItemStack>.() -> Unit,
+        ): MenuSpec<Player, ItemStack> = buildMenu(id, title, rows, configure)
+    }
+
+    internal data class NativeMenu(val spec: MenuSpec<Player, ItemStack>, val inventory: Inventory)
     private val bySession: MutableMap<MenuSession<Player, ItemStack>, NativeMenu> = ConcurrentHashMap()
     private val byInventory: MutableMap<AbstractInventory, MenuSession<Player, ItemStack>> = ConcurrentHashMap()
     private val byPlayer: MutableMap<Player, MenuSession<Player, ItemStack>> = ConcurrentHashMap()
-    private val host: MenuHost<Player, ItemStack> = MinestomMenuHost(bySession, byInventory, byPlayer)
+    private val renderedItems: MutableMap<MenuSession<Player, ItemStack>, Map<Int, ItemStack>> = ConcurrentHashMap()
+    private val host: MenuHost<Player, ItemStack> = MinestomMenuHost(bySession, byInventory, byPlayer, renderedItems)
     public val runtime: MenuRuntime<Player, ItemStack> = MenuRuntime(host) { failure ->
         System.getLogger("de.quadrixyt.qavlen.menu").log(
             System.Logger.Level.ERROR,
@@ -47,6 +72,7 @@ public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
         .addListener(InventoryCloseEvent::class.java, ::onClose)
         .addListener(PlayerDisconnectEvent::class.java) { event ->
             cancel(event.player)
+            byPlayer[event.player]?.let { release(event.player, it) }
             runtime.close(event.player)
         }
         .addListener(PlayerChatEvent::class.java, ::onChat)
@@ -59,11 +85,27 @@ public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
     public fun open(player: Player, menu: MenuSpec<Player, ItemStack>): MenuSession<Player, ItemStack> =
         runtime.open(player, menu)
 
+    /** Creates and opens a native Minestom inventory type without intercepting its native interactions. */
+    public fun openNative(
+        player: Player,
+        type: InventoryType,
+        title: Component,
+    ): java.util.concurrent.CompletableFuture<Inventory> {
+        val result = java.util.concurrent.CompletableFuture<Inventory>()
+        player.scheduler().scheduleNextTick {
+            runCatching { Inventory(type, title).also(player::openInventory) }
+                .onSuccess(result::complete)
+                .onFailure(result::completeExceptionally)
+        }
+        return result
+    }
+
     private fun onPreClick(event: InventoryPreClickEvent) {
         val session = byPlayer[event.player] ?: return
         event.isCancelled = true
         val native = bySession[session] ?: return
         if (event.inventory !== native.inventory) return
+        if (runtime.session(event.player) !== session || session.current !== native.spec) return
         val slot = event.slot
         if (slot !in 0 until native.inventory.size) return
         val button = when (event.click) {
@@ -72,22 +114,30 @@ public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
             is Click.LeftShift -> MenuButton.SHIFT_LEFT
             is Click.RightShift -> MenuButton.SHIFT_RIGHT
             is Click.Middle -> MenuButton.MIDDLE
-            is Click.DropSlot, is Click.DropCursor -> MenuButton.DROP
-            is Click.OffhandSwap, is Click.HotbarSwap -> MenuButton.SWAP
+            is Click.Double -> MenuButton.DOUBLE
+            is Click.DropSlot -> MenuButton.DROP
+            is Click.DropCursor -> MenuButton.CONTROL_DROP
+            is Click.OffhandSwap -> MenuButton.OFFHAND_SWAP
+            is Click.HotbarSwap -> MenuButton.HOTBAR_SWAP
             else -> MenuButton.OTHER
         }
-        runtime.click(event.player, slot, button)
+        val hotbarSlot = (event.click as? Click.HotbarSwap)?.hotbarSlot
+        runtime.click(event.player, slot, button, hotbarSlot)
     }
 
     private fun onClose(event: InventoryCloseEvent) {
         val session = byInventory[event.inventory] ?: return
         val next = event.newInventory
         if (next != null && byInventory[next] === session) return
-        cancel(event.player)
-        byPlayer.remove(event.player, session)
+        if (runtime.session(event.player) === session) cancel(event.player)
+        release(event.player, session)
         runtime.closedByPlayer(event.player, session)
-        byInventory.remove(event.inventory)
-        bySession.remove(session)
+    }
+
+    private fun release(player: Player, session: MenuSession<Player, ItemStack>) {
+        byPlayer.remove(player, session)
+        bySession.remove(session)?.let { native -> byInventory.remove(native.inventory, session) }
+        renderedItems.remove(session)
     }
 
     private fun onChat(event: PlayerChatEvent) {
@@ -121,7 +171,13 @@ public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
     }
 
     override fun close() {
-        byPlayer.keys.toList().forEach { runtime.close(it, closeInventory = true) }
+        byPlayer.forEach { (player, session) ->
+            val inventory = bySession[session]?.inventory
+            host.execute(
+                player,
+                Runnable { if (inventory != null && player.openInventory === inventory) player.closeInventory() },
+            )
+        }
         runtime.close()
         inputs.values.forEach { it.cancel() }
         inputs.clear()
@@ -129,6 +185,7 @@ public class MinestomMenus : AutoCloseable, MenuTextInput<Player> {
         byInventory.clear()
         bySession.clear()
         byPlayer.clear()
+        renderedItems.clear()
     }
 }
 
@@ -136,6 +193,7 @@ private class MinestomMenuHost(
     private val bySession: MutableMap<MenuSession<Player, ItemStack>, MinestomMenus.NativeMenu>,
     private val byInventory: MutableMap<AbstractInventory, MenuSession<Player, ItemStack>>,
     private val byPlayer: MutableMap<Player, MenuSession<Player, ItemStack>>,
+    private val renderedItems: MutableMap<MenuSession<Player, ItemStack>, Map<Int, ItemStack>>,
 ) : MenuHost<Player, ItemStack> {
     override fun execute(player: Player, action: Runnable) {
         player.scheduler().scheduleNextTick(action)
@@ -148,20 +206,31 @@ private class MinestomMenuHost(
         items: Map<Int, ItemStack?>,
     ) {
         var native = bySession[session]
-        if (native == null || native.specId != spec.id) {
+        if (native == null || native.spec !== spec) {
             native?.let { byInventory.remove(it.inventory) }
-            val type = InventoryType.valueOf("CHEST_${spec.rows}_ROW")
-            native = MinestomMenus.NativeMenu(spec.id, Inventory(type, spec.title))
+            renderedItems.remove(session)
+            val type = when (spec.kind) {
+                MenuKind.CHEST -> InventoryType.valueOf("CHEST_${spec.rows}_ROW")
+                MenuKind.HOPPER -> InventoryType.HOPPER
+            }
+            native = MinestomMenus.NativeMenu(spec, Inventory(type, spec.title))
             bySession[session] = native
             byInventory[native.inventory] = session
         }
-        for (slot in 0 until spec.size) native.inventory.setItemStack(slot, items[slot] ?: ItemStack.AIR)
+        val previousItems = renderedItems[session]
+        val nextItems = mutableMapOf<Int, ItemStack>()
+        for (slot in 0 until spec.size) {
+            val item = items[slot] ?: ItemStack.AIR
+            if (previousItems == null || previousItems[slot] != item) native.inventory.setItemStack(slot, item)
+            nextItems[slot] = item
+        }
+        renderedItems[session] = nextItems
         byPlayer[player] = session
         if (player.openInventory !== native.inventory) player.openInventory(native.inventory)
     }
 
     override fun close(player: Player) {
-        player.closeInventory()
+        if (player.openInventory?.let(byInventory::containsKey) == true) player.closeInventory()
     }
 
     override fun repeat(player: Player, ticks: Long, action: Runnable): AutoCloseable {
