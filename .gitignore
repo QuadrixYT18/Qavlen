@@ -27,3 +27,7 @@ desktop.ini
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Generated consumer configuration
+/examples/consumer/manual-jvm/config.yml
+/examples/consumer/plugin-smoke/config.yml
