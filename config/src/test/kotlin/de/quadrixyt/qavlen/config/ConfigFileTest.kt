@@ -32,6 +32,54 @@ class ConfigFileTest {
     }
 
     @Test
+    fun `loads YAML and JSON files by extension`() {
+        val yamlPath = directory.resolve("settings.yml")
+        val jsonPath = directory.resolve("settings.json")
+        yamlPath.writeText("port: 25565\n")
+        jsonPath.writeText("{\"port\": 25566}")
+
+        val yaml = ConfigFile.load(yamlPath)
+        val json = ConfigFile.load(jsonPath)
+
+        assertTrue(yaml is YamlConfig)
+        assertTrue(json is JsonConfig)
+        assertEquals(25565, yaml.getInt("port"))
+        assertEquals(25566, json.getInt("port"))
+    }
+
+    @Test
+    fun `loads resources through the inferred format`() {
+        val path = directory.resolve("settings.json")
+        val resources = Files.createTempDirectory(directory, "config-resources")
+        resources.resolve("settings.json").writeText("{\"enabled\": true}")
+        java.net.URLClassLoader(arrayOf(resources.toUri().toURL()), null).use { loader ->
+            val config = ConfigFile.load(path, loader)
+
+            assertTrue(config is JsonConfig)
+            assertEquals(true, config.getBoolean("enabled"))
+            assertEquals("{\"enabled\": true}", path.readText())
+        }
+    }
+
+    @Test
+    fun `parses and reads detached documents with an explicit format`() {
+        val parsed = ConfigFile.parse("port: 25565\n", ConfigFormat.YAML)
+        val input = "{\"port\": 25566}".byteInputStream()
+        val read = ConfigFile.read(input, ConfigFormat.JSON)
+
+        assertEquals(25565, parsed.getInt("port"))
+        assertEquals(25566, read.getInt("port"))
+        assertFailsWith<ConfigException> { read.reload() }
+    }
+
+    @Test
+    fun `rejects unsupported file extensions`() {
+        val error = assertFailsWith<ConfigException> { ConfigFile.load(directory.resolve("settings.toml")) }
+
+        assertTrue(error.message!!.contains(".yml, .yaml and .json"))
+    }
+
+    @Test
     fun `adds missing defaults without replacing existing values`() {
         val path = directory.resolve("config.yml")
         path.writeText("database:\n  port: 5432\n")

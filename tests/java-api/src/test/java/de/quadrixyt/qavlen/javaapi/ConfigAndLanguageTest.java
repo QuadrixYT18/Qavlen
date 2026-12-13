@@ -2,14 +2,19 @@ package de.quadrixyt.qavlen.javaapi;
 
 import de.quadrixyt.qavlen.config.ConfigChange;
 import de.quadrixyt.qavlen.config.ConfigException;
+import de.quadrixyt.qavlen.config.ConfigFile;
+import de.quadrixyt.qavlen.config.ConfigFormat;
 import de.quadrixyt.qavlen.config.ConfigOptions;
 import de.quadrixyt.qavlen.config.ConfigSchema;
 import de.quadrixyt.qavlen.config.ConfigType;
 import de.quadrixyt.qavlen.config.ConfigValidationException;
+import de.quadrixyt.qavlen.config.JsonConfig;
 import de.quadrixyt.qavlen.config.YamlConfig;
 import de.quadrixyt.qavlen.language.Placeholder;
 import de.quadrixyt.qavlen.language.Translations;
 import de.quadrixyt.qavlen.serialization.ConfigBinding;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -65,6 +70,24 @@ class ConfigAndLanguageTest {
         config.set("database.extra", true);
         assertThrows(ConfigValidationException.class, config::save);
         assertThrows(ConfigException.class, () -> YamlConfig.parse("a: [broken"));
+    }
+
+    @Test
+    void sharedConfigurationEntryPointIsUsableFromJava() throws Exception {
+        Path file = directory.resolve("settings.json");
+        Files.writeString(file, "{\"enabled\": true}");
+
+        ConfigFile loaded = ConfigFile.load(file);
+        ConfigFile parsed = ConfigFile.parse("port: 25565\n", ConfigFormat.YAML);
+        ConfigFile read = ConfigFile.read(
+            new ByteArrayInputStream("{\"port\": 25566}".getBytes(StandardCharsets.UTF_8)),
+            ConfigFormat.JSON
+        );
+
+        assertTrue(loaded instanceof JsonConfig);
+        assertTrue(loaded.getBoolean("enabled", false));
+        assertEquals(25565, parsed.getInt("port", 0));
+        assertEquals(25566, read.getInt("port", 0));
     }
 
     @Test

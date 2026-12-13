@@ -4,7 +4,6 @@ import de.quadrixyt.qavlen.core.backupFile
 import de.quadrixyt.qavlen.core.createIfMissing
 import de.quadrixyt.qavlen.core.readBundledResource
 import de.quadrixyt.qavlen.core.writeAtomically
-import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.Reader
@@ -55,6 +54,69 @@ public sealed class ConfigFile(
 
     /** Text of the bundled resource this file was created from, whose comments new keys receive. */
     private var bundled: String? = null
+
+    public companion object {
+        /**
+         * Loads a YAML or JSON file by its extension, or creates it from [options] when it does not exist.
+         * Use this factory when the format should follow the file name; use [YamlConfig] or [JsonConfig] when it
+         * should be explicit.
+         */
+        @JvmStatic
+        @JvmOverloads
+        public fun load(path: Path, options: ConfigOptions = ConfigOptions.DEFAULT): ConfigFile =
+            when (inferredFormat(path)) {
+                ConfigFormat.YAML -> YamlConfig.load(path, options)
+                ConfigFormat.JSON -> JsonConfig.load(path, options)
+            }
+
+        /** Loads [path] with a same-named bundled resource from [classLoader] as its defaults. */
+        @JvmStatic
+        @JvmOverloads
+        public fun load(
+            path: Path,
+            classLoader: ClassLoader,
+            options: ConfigOptions = ConfigOptions.DEFAULT,
+        ): ConfigFile = when (inferredFormat(path)) {
+            ConfigFormat.YAML -> YamlConfig.load(path, classLoader, options)
+            ConfigFormat.JSON -> JsonConfig.load(path, classLoader, options)
+        }
+
+        /** Like [load] with a class loader, using the loader of [resourceOwner]. */
+        @JvmStatic
+        @JvmOverloads
+        public fun load(path: Path, resourceOwner: Class<*>, options: ConfigOptions = ConfigOptions.DEFAULT): ConfigFile =
+            when (inferredFormat(path)) {
+                ConfigFormat.YAML -> YamlConfig.load(path, resourceOwner, options)
+                ConfigFormat.JSON -> JsonConfig.load(path, resourceOwner, options)
+            }
+
+        /** Parses a detached document when no file path is available to infer its format. */
+        @JvmStatic
+        @JvmOverloads
+        public fun parse(text: String, format: ConfigFormat, options: ConfigOptions = ConfigOptions.DEFAULT): ConfigFile =
+            when (format) {
+                ConfigFormat.YAML -> YamlConfig.parse(text, options)
+                ConfigFormat.JSON -> JsonConfig.parse(text, options)
+            }
+
+        /** Reads and closes [input], with the format supplied because a stream has no file extension. */
+        @JvmStatic
+        @JvmOverloads
+        public fun read(input: InputStream, format: ConfigFormat, options: ConfigOptions = ConfigOptions.DEFAULT): ConfigFile =
+            when (format) {
+                ConfigFormat.YAML -> YamlConfig.read(input, options)
+                ConfigFormat.JSON -> JsonConfig.read(input, options)
+            }
+
+        private fun inferredFormat(path: Path): ConfigFormat = try {
+            ConfigFormat.fromFileName(path.fileName.toString())
+        } catch (exception: IllegalArgumentException) {
+            throw ConfigException(
+                "Cannot infer configuration format from '${path.fileName}'; supported extensions are .yml, .yaml and .json",
+                exception,
+            )
+        }
+    }
 
     override val path: String get() = ""
 
@@ -402,10 +464,6 @@ public class YamlConfig private constructor(file: Path?, options: ConfigOptions)
         public fun load(path: Path, options: ConfigOptions = ConfigOptions.DEFAULT): YamlConfig =
             YamlConfig(path, options).also { it.reload() }
 
-        @JvmStatic
-        @JvmOverloads
-        public fun load(file: File, options: ConfigOptions = ConfigOptions.DEFAULT): YamlConfig = load(file.toPath(), options)
-
         /**
          * Loads [path] with the resource of the same file name in [classLoader] as its default, for example
          * `messages.yml` from `src/main/resources`. When the file does not exist, the resource is copied unchanged,
@@ -457,10 +515,6 @@ public class JsonConfig private constructor(file: Path?, options: ConfigOptions)
         @JvmOverloads
         public fun load(path: Path, options: ConfigOptions = ConfigOptions.DEFAULT): JsonConfig =
             JsonConfig(path, options).also { it.reload() }
-
-        @JvmStatic
-        @JvmOverloads
-        public fun load(file: File, options: ConfigOptions = ConfigOptions.DEFAULT): JsonConfig = load(file.toPath(), options)
 
         /**
          * Loads [path] with the resource of the same file name in [classLoader] as its default, for example
