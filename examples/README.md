@@ -1,8 +1,8 @@
 # Examples
 
-The examples under this directory are subprojects of the Qavlen checkout so CI can compile them against the current source. From the repository root, use the checked-in wrapper and the task shown for each project. Independent consumer builds with their own Gradle wrappers are in [consumer](consumer/README.md).
+The projects in the tables below are subprojects of the Qavlen checkout. Run their tasks from the repository root with the checked-in Gradle wrapper. The [independent consumers](consumer/README.md) resolve the published Qavlen artifacts.
 
-For standalone dependency-resolution checks, see [consumer projects](consumer/README.md): one uses the JitPack BOM, and one checks the public Gradle plugin after Portal approval. [Independent menu consumers](consumer/menus/README.md) provide Paper/Folia and Minestom projects in Kotlin and Java.
+For standalone dependency-resolution checks, see [consumer projects](consumer/README.md): one uses the JitPack BOM, and one uses the published Gradle plugin. [Independent menu consumers](consumer/menus/README.md) provide Paper/Folia and Minestom projects in Kotlin and Java.
 
 All examples require JDK 25. Paper and Velocity examples produce plugin JARs; Minestom and JVM examples run as applications. Discord examples require a bot token and access to a Discord application.
 
