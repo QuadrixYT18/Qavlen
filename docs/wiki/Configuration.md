@@ -64,7 +64,7 @@ Updating an existing file follows these rules:
 
 `ConfigOptions` still apply. Validators, migrations and additional defaults work together with the resource; with `writeDefaults(false)`, added keys stay in memory only.
 
-TOML is not a format of `qavlen-config`; [typed configurations](Configuration#typed-bundled-default-files) support it, including bundled default files.
+TOML is not a format of `qavlen-config`; [typed configurations](Configuration.md#typed-bundled-default-files) support it, including bundled default files.
 
 ## Reading values
 
@@ -72,7 +72,7 @@ Paths are dot-separated. Typed getters (`getString`, `getInt`, `getLong`, `getDo
 
 ## Messages and components
 
-Values can be rendered as MiniMessage components with injection-safe placeholders. Adventure must be on the classpath; see [Adventure & MiniMessage](Adventure) for the dependency and the exact rules.
+Values can be rendered as MiniMessage components with injection-safe placeholders. Adventure must be on the classpath; see [Adventure & MiniMessage](Adventure.md) for the dependency and the exact rules.
 
 ```kotlin
 player.sendMessage(config.getComponent("messages.welcome", "player" to player.name))  // ConfigException when missing
@@ -148,7 +148,7 @@ Defaults only add missing keys; existing values are never replaced. Missing keys
 - Values are kept as written: unquoted YAML dates stay text, and numbers that do not fit `Long` or `Double` exactly are kept as `BigInteger` or `BigDecimal`.
 - An explicit `null` is a stored value: `contains` returns `true`, getters return `null`, and defaults do not replace it. JSON parsing is strict (no comments or trailing commas). YAML alias expansion is limited.
 - **Quotes are kept:** a value or key written as `"text"`, `'text'` or a `|` block keeps that style when the file is rewritten, also after its value changed. New keys from a [bundled default file](#bundled-default-files) take the quotes they have there.
-- **YAML comments are kept** when Qavlen rewrites a file, see [Format limits](Configuration#typed-format-limits). Files are only rewritten when defaults or migrations changed them or when you call `save()` after changes.
+- **YAML comments are kept** when Qavlen rewrites a file, see [Format limits](Configuration.md#typed-format-limits). Files are only rewritten when defaults or migrations changed them or when you call `save()` after changes.
 
 ## Validation
 

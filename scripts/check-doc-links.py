@@ -25,10 +25,6 @@ def resolve_link(source: Path, raw_target: str) -> Path | None:
         return None
 
     path = (source.parent / parsed.path).resolve()
-    if path.suffix == "" and not path.exists():
-        wiki_page = path.with_suffix(".md")
-        if wiki_page.exists():
-            path = wiki_page
     return path
 
 

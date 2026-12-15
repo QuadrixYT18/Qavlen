@@ -4,23 +4,25 @@ Qavlen is a Kotlin-first set of libraries with Java-facing APIs and optional pla
 
 ## Repository layout
 
-- General libraries live in top-level modules such as `core`, `config`, `commands`, `storage` and `network`.
-- Platform integrations live under `platform/` (`paper`, `velocity`, `jda`).
-- The optional Game API and adapters live under `game/`; the API module must remain platform-neutral.
+- Library projects live under `modules/`. The project path, artifact ID and physical directory are listed in `gradle/library-modules.txt`.
+- Platform integrations live under `modules/platform/` (`paper`, `velocity`, `jda`).
+- The optional Game API and adapters live under `modules/game/`; the API module must remain platform-neutral.
 - `gradle-plugin/` contains the public Gradle plugin and its TestKit suite.
 - `examples/` contains Kotlin and Java consumer projects.
 - Public guides are maintained in `docs/wiki/`; the Wiki workflow mirrors this directory to GitHub.
 
 ## Module responsibilities
 
-- `core`, `config`, `language` and `serialization` provide platform-neutral utilities, file configuration, translations and codecs.
-- `commands` and `commands-processor` define commands and generate descriptors for KSP or javac. `brigadier` adapts command definitions to Brigadier.
-- `storage`, `cache`, `cache-redis`, `network` and `scheduler` provide JDBC access, local or Redis caches, an HTTP client and task scheduling.
-- `updater` checks release providers. `platform/paper`, `platform/velocity` and `platform/jda` contain integration code for those APIs.
-- `game/api` is platform-neutral. `game/paper` and `game/minestom` provide its platform adapters.
+The manifest has three space-separated columns: Gradle project path without the leading colon, artifact ID, and directory relative to `modules/`. For example, `commands qavlen-commands commands/api` keeps `:commands` as the Gradle path. Directory moves do not change published coordinates.
+
+- `modules/core` includes scheduling. `modules/config` includes serialization and localization.
+- `modules/commands/api` contains commands and Brigadier. `modules/commands/processor` generates KSP and javac descriptors.
+- `modules/storage/sql`, `sqlite` and `mongodb` contain storage integrations. `modules/cache/local` and `redis` contain cache implementations.
+- `modules/network` provides HTTP and messaging utilities. `modules/updater` contains update checks and Paper staging.
+- `modules/platform/` contains Paper, Velocity and JDA integrations. `modules/game/` and `modules/menu/` contain their shared code and platform adapters.
 - `bom` aligns published module versions. `tests/java-api` exercises Java-facing public APIs.
 
-Keep platform APIs out of neutral modules and keep adapters optional. Add a dependency to the narrowest module that needs it; update the BOM and examples when adding a published artifact.
+Keep platform APIs out of neutral modules and keep adapters optional. Add a dependency to the narrowest module that needs it.
 
 ## Development setup
 
@@ -45,7 +47,7 @@ Redis integration tests run when `REDIS_URL` points to a running Redis instance.
 ## Adding or changing a module
 
 1. Reuse an existing module when the new API belongs there; avoid adding dependencies to general modules for platform-specific features.
-2. Register a new module in `settings.gradle.kts`, apply the repository conventions, add only required dependencies and add its artifact to the BOM constraints.
+2. Register a new module in `gradle/library-modules.txt`, apply the repository conventions and add only required dependencies. Settings, the BOM and the plugin read the manifest.
 3. Add unit tests for behavior and plain-Java coverage for Java-facing API changes.
 4. Update the relevant guides and the unreleased changelog section.
 5. Run the focused module check, then the full build when practical.

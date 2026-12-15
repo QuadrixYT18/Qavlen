@@ -2,7 +2,7 @@
 
 Use the external installer for Velocity plugins, Minestom servers and JDA
 applications. On Paper and Folia, use the native restart procedure provided by
-`updater-paper`.
+the Paper integration in `qavlen-updater`.
 
 Configure `UpdateWorkflowOptions` with the running JAR as `installedArtifact`
 and a separate `installDirectory` under that JAR's parent. For the examples below,

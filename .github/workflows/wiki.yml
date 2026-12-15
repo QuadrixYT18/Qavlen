@@ -3,7 +3,7 @@ name: Wiki
 on:
   push:
     branches: [master]
-    paths: ['docs/wiki/**']
+    paths: ['docs/wiki/**', 'scripts/prepare_wiki.py']
   workflow_dispatch:
 
 permissions:
@@ -29,7 +29,8 @@ jobs:
             echo "::warning::The wiki is not initialized. Create any page once in the GitHub UI, then re-run this workflow."
             exit 1
           fi
-          rsync -a --delete --exclude .git docs/wiki/ wiki/
+          python3 scripts/prepare_wiki.py "$RUNNER_TEMP/qavlen-wiki"
+          rsync -a --delete --exclude .git "$RUNNER_TEMP/qavlen-wiki/" wiki/
           cd wiki
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

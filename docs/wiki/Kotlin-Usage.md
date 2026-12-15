@@ -1,6 +1,6 @@
 # Kotlin Usage
 
-Start with the [Gradle plugin setup](Installation#install-with-the-gradle-plugin). Use Kotlin DSL builders, reified helpers and `use` for resources you own. Call `close()` for resources managed by your application or server plugin lifecycle.
+Start with the [Gradle plugin setup](Installation.md#install-with-the-gradle-plugin). Use Kotlin DSL builders, reified helpers and `use` for resources you own. Call `close()` for resources managed by your application or server plugin lifecycle.
 
 - Builders accept `java.util.function` types, which Kotlin lambdas convert to automatically: `command("coins") { it.permission("coins.use") }`.
 - Reified helpers avoid class literals: `context.argument<Int>("amount")`, `context.sender<Player>()`, `codec.decode<List<Item>>(json)`.

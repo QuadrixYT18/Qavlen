@@ -1,12 +1,12 @@
 # Menus
 
-Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.0, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
+Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.1, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
 
 The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 
 ## First menu
 
-Select the menu module and the application's platform as described in [Gradle Plugin](Gradle-Plugin). Keep the platform API in the application: Qavlen's Paper adapter is `compileOnly`, and the Minestom API is supplied by the Minestom application.
+Select the menu module and the application's platform as described in [Gradle Plugin](Gradle-Plugin.md). Keep the platform API in the application: Qavlen's Paper adapter is `compileOnly`, and the Minestom API is supplied by the Minestom application.
 
 Kotlin on Paper:
 

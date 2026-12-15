@@ -1,13 +1,13 @@
 # Build your first Paper plugin with Qavlen
 
-This example uses Java 25, Paper 26.3 build 256, and Qavlen 0.6.0. It builds a deployable plugin that loads a YAML config and writes a message to the server log. Use your existing Gradle wrapper or create one with `gradle wrapper --gradle-version 9.9.1` if Gradle is installed.
+This example uses Java 25, Paper 26.3 build 256, and Qavlen 0.6.1. It builds a deployable plugin that loads a YAML config and writes a message to the server log. Use your existing Gradle wrapper or create one with `gradle wrapper --gradle-version 9.9.1` if Gradle is installed.
 
 ## 1. Apply Qavlen in settings
 
 Create `settings.gradle.kts`. Qavlen configures JitPack and platform dependency repositories in settings. You can keep a central repository policy such as `FAIL_ON_PROJECT_REPOS`.
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.0" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.1" }
 rootProject.name = "example-paper"
 ```
 
@@ -47,7 +47,7 @@ qavlen {
 }
 ```
 
-`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.6.0` is also the default Qavlen library version, which maps to JitPack's `v0.6.0`. Keep the Paper API on `compileOnly` because the server supplies it. Shadow packages the runtime dependencies into your plugin JAR.
+`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.6.1` is also the default Qavlen library version, which maps to JitPack's `v0.6.1`. Keep the Paper API on `compileOnly` because the server supplies it. Shadow packages the runtime dependencies into your plugin JAR.
 
 The `paper` block generates `plugin.yml`. If your project already has a descriptor in `src/main/resources`, keep that file and omit the generator block. Once your plugin uses Folia-safe scheduling and APIs, select `platform("folia")` to use the Paper adapter and default generated metadata to `folia-supported: true`.
 
@@ -104,10 +104,10 @@ You install your own shaded JAR on the server. The Qavlen Gradle plugin runs dur
 
 | Goal | Add inside `modules { ... }` | Next step |
 | --- | --- | --- |
-| Inventory GUI | `menu()` | [Menu examples](Inventory-and-Menus) |
-| Annotated commands | `commands()` | [Use `processors { commandsJavac() }` for Java or `commandsKsp()` with KSP for Kotlin](Annotations) |
-| Embedded SQLite | `storageSqlite()` | [Connection and packaging](Storage) |
-| MongoDB | `storageMongodb()` | [Client and connection settings](Storage) |
-| Check for or stage plugin updates | `updater()` | [Configure the runtime updater](Update-Checker#paper-and-folia) |
+| Inventory GUI | `menu()` | [Menu examples](Inventory-and-Menus.md) |
+| Annotated commands | `commands()` | [Use `processors { commandsJavac() }` for Java or `commandsKsp()` with KSP for Kotlin](Annotations.md) |
+| Embedded SQLite | `storageSqlite()` | [Connection and packaging](Storage.md) |
+| MongoDB | `storageMongodb()` | [Client and connection settings](Storage.md) |
+| Check for or stage plugin updates | `updater()` | [Configure the runtime updater](Update-Checker.md#paper-and-folia) |
 
-[Gradle plugin reference](Gradle-Plugin) · [Troubleshooting](Troubleshooting)
+[Gradle plugin reference](Gradle-Plugin.md) · [Troubleshooting](Troubleshooting.md)

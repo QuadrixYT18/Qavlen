@@ -1,12 +1,12 @@
 # Gradle Plugin
 
-Apply `io.github.quadrixyt18.qavlen` in settings to configure repositories and in a JVM project to select platform and library dependencies. The release version here is `0.6.0`. See the [Paper quickstart](Paper-Quickstart) for a complete application layout and build.
+Apply `io.github.quadrixyt18.qavlen` in settings to configure repositories and in a JVM project to select platform and library dependencies. The release version here is `0.6.1`. See the [Paper quickstart](Paper-Quickstart.md) for a complete application layout and build.
 
 ## Repository management
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.0" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.1" }
 
 // Keep your existing mode and repository definitions here.
 dependencyResolutionManagement {
@@ -166,7 +166,7 @@ For every configuration used by selected modules, the plugin adds `qavlen-bom` a
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.1"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -206,7 +206,7 @@ Groovy uses the same plugin ID and settings extension:
 
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.0' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.1' }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 }
@@ -231,7 +231,7 @@ Use the consumer's normal Gradle plugin declarations for Kotlin, KSP, Shadow and
 
 ## Shadow and relocation
 
-Apply Shadow alongside Qavlen. Use `qavlen { shadow { relocate("de.quadrixyt.qavlen", "example.internal.qavlen") } }` to relocate Qavlen. The plugin configures service-file merging and preserves inputs to Kotlin metadata transformation. `qavlenVerifyJar` checks the shaded artifact when Shadow is applied. See the [Paper quickstart](Paper-Quickstart#2-configure-the-build) for the full build.
+Apply Shadow alongside Qavlen. Use `qavlen { shadow { relocate("de.quadrixyt.qavlen", "example.internal.qavlen") } }` to relocate Qavlen. The plugin configures service-file merging and preserves inputs to Kotlin metadata transformation. `qavlenVerifyJar` checks the shaded artifact when Shadow is applied. See the [Paper quickstart](Paper-Quickstart.md#2-configure-the-build) for the full build.
 
 Keep server APIs on `compileOnly`. Bundle your runtime dependencies, merge service files, preserve Kotlin module metadata, and relocate Qavlen into a namespace unique to your plugin. Keep the SQLite driver's package and native assets intact when using that module.
 
@@ -312,4 +312,4 @@ The plugin declares Configuration Cache compatibility in its Plugin Portal metad
 
 ## Manual installation
 
-For Maven or a Gradle build that declares its dependencies directly, see [Installation](Installation). The BOM and library coordinates use the JitPack tag `v0.6.0`.
+For Maven or a Gradle build that declares its dependencies directly, see [Installation](Installation.md). The BOM and library coordinates use the JitPack tag `v0.6.1`.

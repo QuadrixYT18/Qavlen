@@ -28,7 +28,7 @@ public final class PingCommand {
 | `@Execute` | method | runs when the root command is used without subcommand |
 | `@Subcommand(path, aliases, description)` | method | subcommand; `"admin reset"` creates nested nodes |
 | `@Permission(value)` | class, method | required permission; on the class it applies to every subcommand |
-| `@Require(Condition::class)` | class, method | [conditions](Commands#conditions); classes need a public no-argument constructor, Kotlin objects are used directly |
+| `@Require(Condition::class)` | class, method | [conditions](Commands.md#conditions); classes need a public no-argument constructor, Kotlin objects are used directly |
 | `@Cooldown(seconds)` | method | per-source cooldown |
 | `@Arg(name, description)` | parameter | argument name and description |
 | `@Optional` | parameter | optional argument (nullable in Kotlin, wrapper type in Java) |
@@ -54,4 +54,4 @@ The build fails with a message on the offending element when, for example:
 
 ## Build setup
 
-Use `qavlen { processors { commands() } }`. The plugin adds the command API, the BOM, and the matching processor dependency. Kotlin projects apply KSP, and Java projects apply the Java plugin. See the [Gradle plugin reference](Gradle-Plugin#command-processors) for explicit processor selection. Both generate identical descriptors. The KSP processor is isolating per source file and the javac processor is registered as isolating for Gradle's incremental compilation.
+Use `qavlen { processors { commands() } }`. The plugin adds the command API, the BOM, and the matching processor dependency. Kotlin projects apply KSP, and Java projects apply the Java plugin. See the [Gradle plugin reference](Gradle-Plugin.md#command-processors) for explicit processor selection. Both generate identical descriptors. The KSP processor is isolating per source file and the javac processor is registered as isolating for Gradle's incremental compilation.

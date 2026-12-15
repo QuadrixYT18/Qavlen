@@ -37,7 +37,7 @@ Migrations are recorded in `qavlen_schema_history` with a checksum. Each runs in
 
 ## Settings in configurations
 
-`DatabaseSettings` holds everything needed to connect and can be part of a [typed configuration](Configuration#binding-a-section-to-a-class):
+`DatabaseSettings` holds everything needed to connect and can be part of a [typed configuration](Configuration.md#binding-a-section-to-a-class):
 
 ```kotlin
 @Configuration

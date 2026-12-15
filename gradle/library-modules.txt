@@ -1,20 +1,20 @@
-core qavlen-core
-config qavlen-config
-commands qavlen-commands
-network qavlen-network
-storage qavlen-storage
-storage-sqlite qavlen-storage-sqlite
-storage-mongodb qavlen-storage-mongodb
-cache qavlen-cache
-cache-redis qavlen-cache-redis
-updater qavlen-updater
-commands-processor qavlen-commands-processor
-platform:paper qavlen-paper
-platform:velocity qavlen-velocity
-platform:jda qavlen-jda
-game:api qavlen-game-api
-game:paper qavlen-game-paper
-game:minestom qavlen-game-minestom
-menu qavlen-menu
-menu:paper qavlen-menu-paper
-menu:minestom qavlen-menu-minestom
+core qavlen-core core
+config qavlen-config config
+commands qavlen-commands commands/api
+network qavlen-network network
+storage qavlen-storage storage/sql
+storage-sqlite qavlen-storage-sqlite storage/sqlite
+storage-mongodb qavlen-storage-mongodb storage/mongodb
+cache qavlen-cache cache/local
+cache-redis qavlen-cache-redis cache/redis
+updater qavlen-updater updater
+commands-processor qavlen-commands-processor commands/processor
+platform:paper qavlen-paper platform/paper
+platform:velocity qavlen-velocity platform/velocity
+platform:jda qavlen-jda platform/jda
+game:api qavlen-game-api game/api
+game:paper qavlen-game-paper game/paper
+game:minestom qavlen-game-minestom game/minestom
+menu qavlen-menu menu/core
+menu:paper qavlen-menu-paper menu/paper
+menu:minestom qavlen-menu-minestom menu/minestom

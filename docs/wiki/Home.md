@@ -4,29 +4,29 @@ Qavlen provides optional Kotlin and Java libraries for JVM applications. Platfor
 
 ## Start here
 
-- [Paper quickstart](Paper-Quickstart) builds and installs a Paper plugin from scratch.
-- [Getting Started](Getting-Started) runs a standalone configuration example.
-- [Installation](Installation) explains the Gradle plugin, JitPack BOM, and Maven setup.
-- [Gradle Plugin](Gradle-Plugin) lists selectors, dependency scopes, and tasks.
+- [Paper quickstart](Paper-Quickstart.md) builds and installs a Paper plugin from scratch.
+- [Getting Started](Getting-Started.md) runs a standalone configuration example.
+- [Install with the Gradle plugin](Installation.md#install-with-the-gradle-plugin) is the recommended setup. Manual JitPack and Maven instructions are available on the same page.
+- [Gradle Plugin](Gradle-Plugin.md) lists selectors, dependency scopes, and tasks.
 
 ## Modules
 
-- [Core](Core) — shared JVM utilities
-- [Configuration](Configuration) — path-based YAML/JSON and typed configuration
-- [Serialization](Serialization) and [Language and Localization](Language-and-Localization)
-- [Commands](Commands), [annotations](Annotations) and [Brigadier](Brigadier)
-- [Storage](Storage), [caching](Cache) and [Redis](Redis)
-- [Networking](Networking), [scheduling](Scheduler) and [update checks](Update-Checker)
-- [Adventure](Adventure) — MiniMessage components
+- [Core](Core.md) — shared JVM utilities
+- [Configuration](Configuration.md) — path-based YAML/JSON and typed configuration
+- [Serialization](Serialization.md) and [Language and Localization](Language-and-Localization.md)
+- [Commands](Commands.md), [annotations](Annotations.md) and [Brigadier](Brigadier.md)
+- [Storage](Storage.md), [caching](Cache.md) and [Redis](Redis.md)
+- [Networking](Networking.md), [scheduling](Scheduler.md) and [update checks](Update-Checker.md)
+- [Adventure](Adventure.md) — MiniMessage components
 
 ## Platforms
 
-- [Paper and Folia](Paper), [Velocity](Velocity) and [JDA](JDA)
-- [Game Framework](Game-Framework) with Paper and Minestom adapters
-- [Inventory and Menus](Inventory-and-Menus) with Paper/Folia and Minestom adapters
+- [Paper and Folia](Paper.md), [Velocity](Velocity.md) and [JDA](JDA.md)
+- [Game Framework](Game-Framework.md) with Paper and Minestom adapters
+- [Inventory and Menus](Inventory-and-Menus.md) with Paper/Folia and Minestom adapters
 
 ## Reference
 
-[Examples](Examples) · [Gradle Plugin](Gradle-Plugin) · [Java Usage](Java-Usage) · [Kotlin Usage](Kotlin-Usage) · [Compatibility](Compatibility) · [Troubleshooting](Troubleshooting) · [Migration Guides](Migration-Guides)
+[Examples](Examples.md) · [Gradle Plugin](Gradle-Plugin.md) · [Java Usage](Java-Usage.md) · [Kotlin Usage](Kotlin-Usage.md) · [Compatibility](Compatibility.md) · [Troubleshooting](Troubleshooting.md) · [Migration Guides](Migration-Guides.md)
 
 The repository's `docs/wiki/` directory is the source for this GitHub Wiki. The [wiki workflow](https://github.com/QuadrixYT18/Qavlen/blob/master/.github/workflows/wiki.yml) syncs it after changes land on `master`, if the wiki repository has been initialized.

@@ -13,7 +13,7 @@ qavlen {
 }
 ```
 
-Paper also needs its API as `compileOnly`. Minestom needs `net.minestom:minestom` as `implementation`; the Qavlen plugin does not add it. For manual installation, add `qavlen-game-api` and one adapter using the same version from a JitPack tag that contains these modules. Confirm that tag exists before resolving the dependencies. See [Installation](Installation).
+Paper also needs its API as `compileOnly`. Minestom needs `net.minestom:minestom` as `implementation`; the Qavlen plugin does not add it. For manual installation, add `qavlen-game-api` and one adapter using the same version from a JitPack tag that contains these modules. Confirm that tag exists before resolving the dependencies. See [Installation](Installation.md).
 
 ## A match, step by step
 

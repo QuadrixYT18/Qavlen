@@ -1,10 +1,10 @@
 # Commands
 
-`qavlen-commands` defines commands once and runs them on every platform. The platform adapters translate the same `CommandDefinition` into Brigadier trees ([Paper](Paper), [Velocity](Velocity)) or slash commands ([JDA](JDA)); the `CommandDispatcher` parses plain text for console applications and tests.
+`qavlen-commands` defines commands once and runs them on every platform. The platform adapters translate the same `CommandDefinition` into Brigadier trees ([Paper](Paper.md), [Velocity](Velocity.md)) or slash commands ([JDA](JDA.md)); the `CommandDispatcher` parses plain text for console applications and tests.
 
 ## Defining commands
 
-Annotations are the most convenient way, see [Annotations](Annotations). The same structure can be built in code:
+Annotations are the most convenient way, see [Annotations](Annotations.md). The same structure can be built in code:
 
 ```kotlin
 val coins = command("coins") { root ->

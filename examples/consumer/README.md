@@ -1,6 +1,6 @@
 # Independent consumer projects
 
-These builds exercise the same dependencies as an application outside the Qavlen repository. They require JDK 25 and default to the 0.6.0 release coordinates.
+These builds exercise the same dependencies as an application outside the Qavlen repository. They require JDK 25 and default to the 0.6.1 release coordinates.
 
 | Project | What it checks |
 | --- | --- |
@@ -16,8 +16,8 @@ From the repository root on Windows:
 ```powershell
 $repo = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
 .\gradlew.bat publishToMavenLocal -x test "-Dmaven.repo.local=$repo"
-.\gradlew.bat -p examples/consumer/plugin-smoke run "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.0"
-.\gradlew.bat -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.0"
+.\gradlew.bat -p examples/consumer/plugin-smoke run "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.1"
+.\gradlew.bat -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.1"
 ```
 
 Use the equivalent `./gradlew` commands on macOS and Linux, or run `bash scripts/check-consumers.sh` from the repository root to verify all four builds and the BOM. The override supplies both the Gradle plugin publication and the Qavlen libraries. Public consumer checks use the Plugin Portal and JitPack after release.

@@ -1,4 +1,11 @@
-# Qavlen 0.6.0 - Simpler modules and Gradle setup
+# Qavlen 0.6.1 - Repository layout
+
+## 0.6.1 - 2026-12-15
+
+- Move the 20 library projects under `modules/` and group related implementations by feature.
+- Keep Gradle project paths, artifact coordinates, APIs and the plugin DSL unchanged.
+- Validate the module layout in CI, JitPack and release checks.
+- Fix documentation links in both repository Markdown and the GitHub Wiki, and highlight Gradle plugin installation.
 
 ## 0.6.0 - 2026-12-15
 

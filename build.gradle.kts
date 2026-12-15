@@ -39,7 +39,7 @@ subprojects {
 
 val gradlePluginTestRepository = layout.buildDirectory.dir("testkit-maven-repository")
 val libraryModules = file("gradle/library-modules.txt").readLines().associate { line ->
-    ":${line.substringBefore(' ')}" to line.substringAfter(' ')
+    ":${line.substringBefore(' ')}" to line.split(' ')[1]
 }
 extra["qavlenLibraryModules"] = libraryModules
 val gradlePluginTestPublicationProjects = libraryModules.keys + ":bom"
