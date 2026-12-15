@@ -2,7 +2,7 @@
 
 This independent Gradle build uses the Plugin Portal and JitPack by default. It contains Kotlin and Java examples for Paper/Folia and Minestom.
 
-The examples target Qavlen 0.5.8 and are intended to be built against the public Plugin Portal and JitPack releases, without Maven Local. They become resolvable after the 0.5.8 plugin marker, implementation publication, BOM, and menu artifacts are public. Run from this directory after release:
+The examples pin Qavlen 0.5.8 to demonstrate that release's menu API. Run from this directory with JDK 25:
 
 ```powershell
 .\gradlew.bat build
