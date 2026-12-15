@@ -82,13 +82,6 @@ public class SQLiteSettings private constructor(builder: Builder) {
     public companion object {
         @JvmStatic
         public fun builder(): Builder = Builder()
-
-        /** Kotlin DSL for a configured SQLite database. */
-        @JvmStatic
-        public fun open(configure: Builder.() -> Unit): SQLiteDatabase = open(Builder().apply(configure).build())
-
-        @JvmStatic
-        public fun open(settings: SQLiteSettings): SQLiteDatabase = SQLiteDatabase.connect(settings)
     }
 }
 
@@ -301,10 +294,9 @@ public class SQLiteDatabase private constructor(
         private val THREAD_IDS = AtomicInteger()
 
         @JvmStatic
-        public fun open(configure: SQLiteSettings.Builder.() -> Unit): SQLiteDatabase = SQLiteSettings.open(configure)
-
-        @JvmStatic
-        public fun open(settings: SQLiteSettings): SQLiteDatabase = SQLiteSettings.open(settings)
+        public fun open(
+            configure: SQLiteSettings.Builder.() -> Unit,
+        ): SQLiteDatabase = open(SQLiteSettings.builder().apply(configure).build())
 
         /** SQLite primary/extended error codes for lock contention, through a Qavlen database exception. */
         @JvmStatic
@@ -316,7 +308,9 @@ public class SQLiteDatabase private constructor(
         private const val SQLITE_BUSY = 5
         private const val SQLITE_LOCKED = 6
 
-        internal fun connect(settings: SQLiteSettings): SQLiteDatabase {
+        /** Opens the storage resource using the supplied settings. */
+        @JvmStatic
+        public fun open(settings: SQLiteSettings): SQLiteDatabase {
             try {
                 val file = settings.file
                 file?.parent?.let(Files::createDirectories)

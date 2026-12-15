@@ -53,15 +53,15 @@ val database = Database.connect(config.value.database)
 
 With `DatabaseType.SQLITE`, `database` is the path of the database file; host, port, username and password are ignored. The pool uses a single connection, because SQLite allows only one writer at a time. Add `org.xerial:sqlite-jdbc` as driver.
 
-### Dedicated SQLite module in 0.5.9
+### Dedicated SQLite module
 
-Select `storageSqlite()` in the Qavlen plugin or add `qavlen-storage-sqlite` to a project using the 0.5.9 BOM. Use `SQLiteSettings.file(path)` for persistent storage or `SQLiteSettings.inMemory()` for a connection-local database. Open either via `SQLiteDatabase.open(settings)` and close it with Kotlin `use` or Java try-with-resources.
+Select `storageSqlite()` in the Qavlen plugin or add `qavlen-storage-sqlite` to a project using the BOM. Start with `SQLiteSettings.builder()` and call `file(path)` for persistent storage or `inMemory()` for a connection-local database. Open either via `SQLiteDatabase.open(settings)` and close it with Kotlin `use` or Java try-with-resources.
 
 `SQLiteDatabase` serializes operations on one connection. It supports prepared queries, generated keys, batch writes, transactions and savepoints. `SQLiteMigrations` tracks applied SQL migrations. WAL is for file databases. Use `checkpoint()` to flush WAL pages and `backup(path)` for a consistent snapshot. Close all connections and stop other writers before restoring a database file.
 
 For Shadow, preserve the `org.sqlite` package and the native resources bundled in the SQLite JDBC driver. Avoid minimizing the driver or excluding its service metadata. Ship the runtime dependencies together if you use a distribution instead of a shaded JAR.
 
-### MongoDB in 0.5.9
+### MongoDB
 
 Select `storageMongodb()` or add `qavlen-storage-mongodb`. Pass the connection string through runtime configuration, for example `MONGODB_URI`. Use `MongoStorage` with `MongoSettings` to get typed collections and close the client after use. The official driver handles Atlas SRV records, TLS, authentication and replica-set discovery through the connection string.
 

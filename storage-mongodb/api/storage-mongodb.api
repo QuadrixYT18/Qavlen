@@ -78,8 +78,8 @@ public final class de/quadrixyt/qavlen/storage/mongodb/MongoFilter {
 }
 
 public final class de/quadrixyt/qavlen/storage/mongodb/MongoMigration {
-	public fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)V
-	public final fun getApply ()Lkotlin/jvm/functions/Function1;
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/util/function/Consumer;)V
+	public final fun getApply ()Ljava/util/function/Consumer;
 	public final fun getDescription ()Ljava/lang/String;
 	public final fun getId ()Ljava/lang/String;
 }
@@ -115,8 +115,6 @@ public final class de/quadrixyt/qavlen/storage/mongodb/MongoQuery {
 public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings {
 	public static final field Companion Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Companion;
 	public static final fun builder ()Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
-	public static final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
-	public static final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
 	public final fun getCodecRegistry ()Lorg/bson/codecs/configuration/CodecRegistry;
 	public final fun getDatabase ()Ljava/lang/String;
 	public final fun getMaxPoolSize ()I
@@ -137,8 +135,6 @@ public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder {
 
 public final class de/quadrixyt/qavlen/storage/mongodb/MongoSettings$Companion {
 	public final fun builder ()Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings$Builder;
-	public final fun connect (Lde/quadrixyt/qavlen/storage/mongodb/MongoSettings;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
-	public final fun connect (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;
 }
 
 public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorage : java/lang/AutoCloseable {
@@ -154,9 +150,9 @@ public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorage : java/lang/
 	public static synthetic fun gridFs$default (Lde/quadrixyt/qavlen/storage/mongodb/MongoStorage;Ljava/lang/String;ILjava/lang/Object;)Lcom/mongodb/client/gridfs/GridFSBucket;
 	public final fun migrate (Ljava/util/List;)Ljava/util/List;
 	public final fun migrateTransactionally (Ljava/util/List;)Ljava/util/List;
-	public final fun transaction (Lkotlin/jvm/functions/Function2;)Ljava/lang/Object;
-	public final fun transactionAsync (Lkotlin/jvm/functions/Function2;)Ljava/util/concurrent/CompletableFuture;
-	public final fun withDatabase (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public final fun transaction (Ljava/util/function/BiFunction;)Ljava/lang/Object;
+	public final fun transactionAsync (Ljava/util/function/BiFunction;)Ljava/util/concurrent/CompletableFuture;
+	public final fun withDatabase (Ljava/util/function/Function;)Ljava/lang/Object;
 }
 
 public final class de/quadrixyt/qavlen/storage/mongodb/MongoStorage$Companion {

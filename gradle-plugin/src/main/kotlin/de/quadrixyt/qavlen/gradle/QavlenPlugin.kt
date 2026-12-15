@@ -8,11 +8,11 @@ import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.initialization.Settings
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.SetProperty
-import org.gradle.api.tasks.AbstractCopyTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Internal
@@ -29,12 +29,21 @@ import org.gradle.language.jvm.tasks.ProcessResources
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
 import java.nio.file.Files
+import java.util.Locale
 import java.util.zip.ZipFile
 import javax.inject.Inject
 
 /** Adds opt-in Qavlen dependencies to a JVM project. */
-public class QavlenPlugin : Plugin<Project> {
-    override fun apply(project: Project) {
+public class QavlenPlugin : Plugin<Any> {
+    override fun apply(target: Any) {
+        when (target) {
+            is Settings -> configureQavlenSettings(target)
+            is Project -> configureProject(target)
+            else -> error("Apply the Qavlen plugin to Gradle settings or a JVM project.")
+        }
+    }
+
+    private fun configureProject(project: Project) {
         val extension = project.extensions.create("qavlen", QavlenExtension::class.java, project)
         project.pluginManager.withPlugin("com.google.devtools.ksp") { extension.kspPluginApplied.set(true) }
         project.pluginManager.withPlugin("java") { extension.javaPluginApplied.set(true) }
@@ -42,6 +51,7 @@ public class QavlenPlugin : Plugin<Project> {
         registerMetadataTasks(project, extension)
         configureDevelopmentTasks(project, extension)
         configureShadow(project, extension)
+        configureQavlenProjectRepositories(project, extension)
     }
 
     private fun configureDevelopmentTasks(project: Project, extension: QavlenExtension) {
@@ -164,56 +174,53 @@ public class QavlenPlugin : Plugin<Project> {
 
     private fun configureShadow(project: Project, extension: QavlenExtension) {
         project.pluginManager.withPlugin("com.gradleup.shadow") {
-            project.tasks.configureEach { task ->
-                if (task.name == "shadowJar") {
-                    val copyTask = task as? AbstractCopyTask
-                        ?: error("The applied Shadow plugin's shadowJar task is not a Gradle copy task.")
-                    copyTask.eachFile(
-                        Action<FileCopyDetails> { details ->
-                            if (details.path.startsWith("META-INF/services/") || details.path.endsWith(".kotlin_module")) {
-                                details.duplicatesStrategy = DuplicatesStrategy.INCLUDE
-                            }
-                        },
-                    )
-                    val transformersMethod = task.javaClass.methods.firstOrNull { method ->
-                        method.name == "getTransformers" && method.parameterCount == 0
-                    }
-                    val transformers = transformersMethod?.invoke(task)
-                    val transformerValues = transformers?.javaClass?.methods
-                        ?.firstOrNull { method -> method.name == "get" && method.parameterCount == 0 }
-                        ?.invoke(transformers) as? Iterable<*>
-                    val serviceTransformerRegistered = transformerValues
-                        ?.any { transformer -> transformer?.javaClass?.simpleName == "ServiceFileTransformer" }
-                        ?: false
-                    if (!serviceTransformerRegistered) {
-                        val mergeServices = task.javaClass.methods.firstOrNull { method ->
-                            method.name == "mergeServiceFiles" && method.parameterCount == 0
-                        } ?: error("The applied Shadow plugin does not support mergeServiceFiles().")
-                        mergeServices.invoke(task)
-                    }
-                    extension.relocations.get().forEach { (source, target) ->
-                        val methods = task.javaClass.methods.filter { method ->
-                            method.name == "relocate" &&
-                                method.parameterTypes
-                                    .take(2)
-                                    .all { it == String::class.java }
+            val shadowJar = project.tasks.named("shadowJar", Jar::class.java)
+            shadowJar.configure { task ->
+                task.eachFile(
+                    Action<FileCopyDetails> { details ->
+                        if (details.path.startsWith("META-INF/services/") || details.path.endsWith(".kotlin_module")) {
+                            details.duplicatesStrategy = DuplicatesStrategy.INCLUDE
                         }
-                        val simpleRelocation = methods.firstOrNull { it.parameterTypes.size == 2 }
-                        if (simpleRelocation != null) {
-                            simpleRelocation.invoke(task, source, target)
-                        } else {
-                            val actionRelocation = methods.firstOrNull { method ->
-                                method.parameterTypes.size == 3 &&
-                                    method.parameterTypes[2].isAssignableFrom(Action::class.java)
-                            } ?: error("Applied Shadow plugin does not expose a compatible relocate method.")
-                            actionRelocation.invoke(task, source, target, Action<Any> {})
-                        }
+                    },
+                )
+                val transformersMethod = task.javaClass.methods.firstOrNull { method ->
+                    method.name == "getTransformers" && method.parameterCount == 0
+                }
+                val transformers = transformersMethod?.invoke(task)
+                val transformerValues = transformers?.javaClass?.methods
+                    ?.firstOrNull { method -> method.name == "get" && method.parameterCount == 0 }
+                    ?.invoke(transformers) as? Iterable<*>
+                val serviceTransformerRegistered = transformerValues
+                    ?.any { transformer -> transformer?.javaClass?.simpleName?.startsWith("ServiceFileTransformer") == true }
+                    ?: false
+                if (!serviceTransformerRegistered) {
+                    val mergeServices = task.javaClass.methods.firstOrNull { method ->
+                        method.name == "mergeServiceFiles" && method.parameterCount == 0
+                    } ?: error("The applied Shadow plugin does not support mergeServiceFiles().")
+                    mergeServices.invoke(task)
+                }
+                extension.relocations.get().forEach { (source, target) ->
+                    val methods = task.javaClass.methods.filter { method ->
+                        method.name == "relocate" &&
+                            method.parameterTypes
+                                .take(2)
+                                .all { it == String::class.java }
                     }
-                    project.tasks.named("qavlenVerifyJar", QavlenVerifyJarTask::class.java).configure { verify ->
-                        verify.jarFile.set(project.layout.file(project.provider { task.outputs.files.singleFile }))
-                        verify.dependsOn(task)
+                    val simpleRelocation = methods.firstOrNull { it.parameterTypes.size == 2 }
+                    if (simpleRelocation != null) {
+                        simpleRelocation.invoke(task, source, target)
+                    } else {
+                        val actionRelocation = methods.firstOrNull { method ->
+                            method.parameterTypes.size == 3 &&
+                                method.parameterTypes[2].isAssignableFrom(Action::class.java)
+                        } ?: error("Applied Shadow plugin does not expose a compatible relocate method.")
+                        actionRelocation.invoke(task, source, target, Action<Any> {})
                     }
                 }
+            }
+            project.tasks.named("qavlenVerifyJar", QavlenVerifyJarTask::class.java).configure { verify ->
+                verify.jarFile.set(shadowJar.flatMap { it.archiveFile })
+                verify.dependsOn(shadowJar)
             }
         }
     }
@@ -221,6 +228,14 @@ public class QavlenPlugin : Plugin<Project> {
 
 /** Configuration for Qavlen coordinates and optional modules. */
 public open class QavlenExtension internal constructor(private val project: Project) {
+    /** Adds Qavlen's dependency repositories unless settings manages them. */
+    public val manageRepositories: Property<Boolean> = project.objects.property(Boolean::class.javaObjectType)
+        .convention(repositoryManagement(project.providers))
+
+    /** Location of the Qavlen BOM and library artifacts. Defaults to JitPack. */
+    public val libraryRepository: Property<String> = project.objects.property(String::class.java)
+        .convention(libraryRepository(project.providers))
+
     private val implementationVersion = QavlenPlugin::class.java.`package`.implementationVersion
 
     /** Qavlen library and BOM version. Defaults to the version of the applied plugin. */
@@ -279,9 +294,8 @@ public open class QavlenExtension internal constructor(private val project: Proj
     public val velocity: QavlenVelocityConfiguration = QavlenVelocityConfiguration(project)
     private val bomConfigurations: MutableSet<String> = linkedSetOf()
     private val managedModuleConfigurations: MutableSet<Pair<String, String>> = linkedSetOf()
-    private var gameConfiguration: String = "implementation"
-    private var menuConfiguration: String = "implementation"
-    private var updaterConfiguration: String = "implementation"
+    private val gameConfigurations = linkedSetOf<String>()
+    private val menuConfigurations = linkedSetOf<String>()
     private var explicitlySelectedPlatform: String? = null
 
     /** Configures Qavlen modules using the Kotlin DSL. */
@@ -316,21 +330,22 @@ public open class QavlenExtension internal constructor(private val project: Proj
 
     /** Selects one supported platform and its Qavlen adapter, if it has one. */
     public fun platform(name: String) {
-        require(name in platforms) { "Unsupported Qavlen platform '$name'." }
+        val platform = name.lowercase(Locale.ROOT).let { if (it == "folia") "paper" else it }
+        require(platform in platforms) { "Unsupported Qavlen platform '$name'." }
         val previous = explicitlySelectedPlatform
-        require(previous == null || previous == name) {
+        require(previous == null || previous == platform) {
             "Only one Qavlen platform can be selected per project; '$previous' is already selected, cannot also select '$name'."
         }
-        explicitlySelectedPlatform = name
-        selectedPlatform.set(name)
-        platforms[name]?.let(::addModule)
+        explicitlySelectedPlatform = platform
+        selectedPlatform.set(platform)
+        if (name.equals("folia", ignoreCase = true)) paper.foliaSupported.convention(true)
+        platforms[platform]?.let(::addModule)
         // A platform may be selected after modules { game() } in either DSL.
-        if ("game-api" in selectedModules.get()) addGameAdapter()
-        if ("menu-api" in selectedModules.get()) addMenuAdapter()
-        if (name == "paper" && "updater" in selectedModules.get()) addUpdaterAdapter()
+        gameConfigurations.forEach(::addGameAdapter)
+        menuConfigurations.forEach(::addMenuAdapter)
     }
 
-    internal fun addModule(module: String, configurationName: String = "implementation") {
+    internal fun addModule(name: String, configurationName: String = "implementation") {
         require(configurationName in supportedConfigurations) {
             "Unsupported dependency configuration '$configurationName'. Supported: ${supportedConfigurations.sorted().joinToString()}"
         }
@@ -340,7 +355,8 @@ public open class QavlenExtension internal constructor(private val project: Proj
         require(configurationName != "annotationProcessor" || project.pluginManager.hasPlugin("java")) {
             "Qavlen dependency scope 'annotationProcessor' requires the Gradle 'java' plugin."
         }
-        require(module in artifacts) { "Unknown Qavlen module '$module'." }
+        val module = aliases[name] ?: name
+        require(module in artifacts) { "Unknown Qavlen module '$name'. Available: ${artifacts.keys.sorted().joinToString()}" }
         if (configurationName in processorConfigurations) selectedProcessors.add(configurationName)
         selectedModules.add(module)
         selectedDependencyScopes.add("$configurationName:$module")
@@ -376,68 +392,41 @@ public open class QavlenExtension internal constructor(private val project: Proj
         )
     }
 
-    internal fun addGameModule() {
-        addModule("game-api")
-        addGameAdapter()
-    }
-
-    internal fun addGameModule(configuration: String) {
-        require(configuration in supportedConfigurations) {
-            "Unsupported dependency configuration '$configuration'. Supported: ${supportedConfigurations.sorted().joinToString()}"
-        }
-        gameConfiguration = configuration
+    internal fun addGameModule(configuration: String = "implementation") {
         addModule("game-api", configuration)
-        addGameAdapter()
+        gameConfigurations.add(configuration)
+        addGameAdapter(configuration)
     }
 
-    /** Adds the platform-neutral menu modules and the selected native adapter. */
     internal fun addMenuModule(configuration: String = "implementation") {
-        require(configuration in supportedConfigurations) {
-            "Unsupported dependency configuration '$configuration'. Supported: ${supportedConfigurations.sorted().joinToString()}"
-        }
-        menuConfiguration = configuration
-        addModule("menu-api", configuration)
-        addModule("menu-core", configuration)
-        addMenuAdapter()
+        addModule("menu", configuration)
+        menuConfigurations.add(configuration)
+        addMenuAdapter(configuration)
     }
 
-    internal fun addUpdaterModule(configuration: String = "implementation") {
-        updaterConfiguration = configuration
-        addModule("updater", configuration)
-        addUpdaterAdapter()
+    internal fun addDefaultProcessor() {
+        val kotlin = project.pluginManager.hasPlugin("org.jetbrains.kotlin.jvm")
+        addProcessor(if (kotlin) "ksp" else "annotationProcessor")
     }
 
-    private fun addUpdaterAdapter() {
-        if (selectedPlatform.get() == "paper") addModule("updater-paper", updaterConfiguration)
-    }
-
-    private fun addMenuAdapter() {
-        val adapter = when (selectedPlatform.get()) {
-            "paper" -> "menu-paper"
-            "minestom" -> "menu-minestom"
-            else -> null
-        }
-        adapter?.let { addModule(it, menuConfiguration) }
+    private fun addMenuAdapter(configuration: String) {
+        menuAdapters[selectedPlatform.get()]?.let { addModule(it, configuration) }
     }
 
     /** Adds a module using the plugin's managed dependency version. */
-    public fun module(name: String) {
-        require(name in artifacts) { "Unknown Qavlen module '$name'. Available: ${artifacts.keys.sorted().joinToString()}" }
-        if (name == "updater") addUpdaterModule() else addModule(name)
-    }
+    public fun module(name: String): Unit = module(name, "implementation")
 
     /** Adds a selected Qavlen artifact through another standard JVM dependency scope. */
     public fun module(name: String, configuration: String) {
-        require(name in artifacts) { "Unknown Qavlen module '$name'. Available: ${artifacts.keys.sorted().joinToString()}" }
-        if (name == "game-api") gameConfiguration = configuration
-        if (name == "updater") addUpdaterModule(configuration) else addModule(name, configuration)
-        if (name == "game-api") addGameAdapter()
+        when (name) {
+            "game-api" -> addGameModule(configuration)
+            "menu" -> addMenuModule(configuration)
+            else -> addModule(name, configuration)
+        }
     }
 
-    private fun addGameAdapter() {
-        gameAdapters[selectedPlatform.get()]?.let { adapter ->
-            addModule(adapter, gameConfiguration)
-        }
+    private fun addGameAdapter(configuration: String) {
+        gameAdapters[selectedPlatform.get()]?.let { addModule(it, configuration) }
     }
 
     private companion object {
@@ -469,34 +458,21 @@ public open class QavlenExtension internal constructor(private val project: Proj
             "jda" to "jda",
             "standalone" to null,
         )
-        val artifacts = mapOf(
-            "core" to "qavlen-core",
-            "config" to "qavlen-config",
-            "language" to "qavlen-language",
-            "commands" to "qavlen-commands",
-            "commands-processor" to "qavlen-commands-processor",
-            "serialization" to "qavlen-serialization",
-            "storage" to "qavlen-storage",
-            "storage-sqlite" to "qavlen-storage-sqlite",
-            "storage-mongodb" to "qavlen-storage-mongodb",
-            "cache" to "qavlen-cache",
-            "redis" to "qavlen-cache-redis",
-            "network" to "qavlen-network",
-            "scheduler" to "qavlen-scheduler",
-            "updater" to "qavlen-updater",
-            "updater-paper" to "qavlen-updater-paper",
-            "brigadier" to "qavlen-brigadier",
-            "game-api" to "qavlen-game-api",
-            "paper" to "qavlen-paper",
-            "velocity" to "qavlen-velocity",
-            "game-minestom" to "qavlen-game-minestom",
-            "game-paper" to "qavlen-game-paper",
-            "jda" to "qavlen-jda",
-            "menu-api" to "qavlen-menu-api",
-            "menu-core" to "qavlen-menu-core",
-            "menu-paper" to "qavlen-menu-paper",
-            "menu-minestom" to "qavlen-menu-minestom",
+        val artifacts = requireNotNull(QavlenExtension::class.java.getResourceAsStream("/qavlen/library-modules.txt"))
+            .bufferedReader().useLines { lines ->
+                lines.map { it.substringAfter(' ') }.associateBy { it.removePrefix("qavlen-") }
+            }
+        val aliases = mapOf(
+            "scheduler" to "core",
+            "serialization" to "config",
+            "language" to "config",
+            "brigadier" to "commands",
+            "menu-api" to "menu",
+            "menu-core" to "menu",
+            "updater-paper" to "updater",
+            "redis" to "cache-redis",
         )
+        val menuAdapters = mapOf("paper" to "menu-paper", "minestom" to "menu-minestom")
         val gameAdapters = mapOf("paper" to "game-paper", "minestom" to "game-minestom")
     }
 }
@@ -586,6 +562,9 @@ public open class QavlenVelocityConfiguration internal constructor(project: Proj
 
 /** Adds the command annotation processor to either Kotlin KSP or Java's annotation processor path. */
 public class QavlenProcessors internal constructor(private val extension: QavlenExtension) {
+    /** Uses KSP for a Kotlin JVM project and javac for a Java project. */
+    public fun commands(): Unit = extension.addDefaultProcessor()
+
     /** Uses KSP; apply the KSP plugin to enable Kotlin source processing. */
     public fun commandsKsp(): Unit = extension.addProcessor("ksp")
 
@@ -604,7 +583,7 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun config(): Unit = extension.addModule("config")
     public fun language(): Unit = extension.addModule("language")
     public fun commands(): Unit = extension.addModule("commands")
-    public fun commandsProcessor(): Unit = extension.addModule("commands-processor")
+    public fun commandsProcessor(): Unit = extension.addDefaultProcessor()
     public fun serialization(): Unit = extension.addModule("serialization")
     public fun storage(): Unit = extension.addModule("storage")
     public fun storageSqlite(): Unit = extension.addModule("storage-sqlite")
@@ -613,8 +592,8 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun redis(): Unit = extension.addModule("redis")
     public fun network(): Unit = extension.addModule("network")
     public fun scheduler(): Unit = extension.addModule("scheduler")
-    public fun updater(): Unit = extension.addUpdaterModule()
-    public fun updater(configuration: String): Unit = extension.addUpdaterModule(configuration)
+    public fun updater(): Unit = extension.addModule("updater")
+    public fun updater(configuration: String): Unit = extension.addModule("updater", configuration)
     public fun brigadier(): Unit = extension.addModule("brigadier")
     public fun game(): Unit = extension.addGameModule()
     public fun game(configuration: String): Unit = extension.addGameModule(configuration)
@@ -628,6 +607,7 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun menuPaper(): Unit = extension.addModule("menu-paper")
     public fun menuMinestom(): Unit = extension.addModule("menu-minestom")
     public fun paper(): Unit = extension.platform("paper")
+    public fun folia(): Unit = extension.platform("folia")
     public fun velocity(): Unit = extension.platform("velocity")
     public fun jda(): Unit = extension.platform("jda")
     public fun minestom(): Unit = extension.platform("minestom")

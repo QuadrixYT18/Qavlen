@@ -54,4 +54,4 @@ The build fails with a message on the offending element when, for example:
 
 ## Build setup
 
-Kotlin uses KSP (`ksp(...)`), Java uses `annotationProcessor(...)`, see [Installation](Installation). Both generate identical descriptors. The KSP processor is isolating per source file and the javac processor is registered as isolating for Gradle's incremental compilation.
+Use `qavlen { processors { commands() } }`. The plugin adds the command API, the BOM, and the matching processor dependency. Kotlin projects apply KSP, and Java projects apply the Java plugin. See the [Gradle plugin reference](Gradle-Plugin#command-processors) for explicit processor selection. Both generate identical descriptors. The KSP processor is isolating per source file and the javac processor is registered as isolating for Gradle's incremental compilation.

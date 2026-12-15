@@ -2,7 +2,7 @@
 
 ## Plugin not found
 
-**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.9'] was not found`
+**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.6.0'] was not found`
 
 1. Confirm the requested plugin ID and version appear in the Plugin Portal listing. A not-yet-listed version cannot resolve from `plugins {}`.
 2. Add `gradlePluginPortal()` to `pluginManagement.repositories` in `settings.gradle.kts`.
@@ -13,16 +13,16 @@
 
 **Error:** `Could not find com.github.QuadrixYT18.Qavlen:qavlen-bom:<version>`
 
-- Add `maven("https://jitpack.io")` to dependency resolution in `settings.gradle.kts` when repository mode is centralized.
-- Use `v0.5.9` for the BOM or other direct Qavlen library dependencies. Keep `0.5.9` in `plugins {}`.
-- The Gradle plugin maps a numeric release such as `0.5.9` to `v0.5.9`. To override its default library version, set `qavlen { version.set("0.5.9") }`; use an existing JitPack tag, branch snapshot or commit hash.
+- Apply Qavlen in `settings.gradle.kts` for automatic centralized repository setup. If automation is disabled, include JitPack in the effective dependency repositories.
+- Use `v0.6.0` for the BOM or other direct Qavlen library dependencies. Keep `0.6.0` in `plugins {}`.
+- The Gradle plugin maps a numeric release such as `0.6.0` to `v0.6.0`. To override its default library version, set `qavlen { version.set("0.6.0") }`; use an existing JitPack tag, branch snapshot or commit hash.
 - Open the JitPack build log for the exact tag and check that all module JARs and `qavlen-bom` were published.
 
 ## Wrong Java version
 
 **Error:** `UnsupportedClassVersionError` or `Execution failed for task ...: Kotlin compilation ... JVM target`
 
-Qavlen 0.5.9 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
+Qavlen 0.6.0 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
 
 ## Missing KSP plugin
 
@@ -40,7 +40,7 @@ Select `processors { commandsKsp() }` for Kotlin or `processors { commandsJavac(
 
 **Error:** `The game-paper adapter requires platform('paper').` or a missing platform module diagnostic.
 
-Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.9.
+Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. For Velocity or JDA, use the neutral game API if your application provides its own integration.
 
 ## Platform API is missing
 
@@ -50,7 +50,7 @@ Qavlen platform artifacts do not bundle their server APIs. Add Paper or Velocity
 
 ## Shadow and relocation issues
 
-If Gradle reports `Could not create task ':shadowJar'` followed by `NamedDomainObjectProvider.configure(Action)` with Qavlen 0.5.9, follow the [Paper quickstart's standalone Shadow task](Paper-Quickstart#2-configure-the-build). If you already have a Shadow build, use the [manual BOM setup](Installation#gradle).
+Apply Shadow and Qavlen together using the [Paper quickstart](Paper-Quickstart#2-configure-the-build). Run `qavlenVerifyJar` to inspect the effective JAR.
 
 **Symptom:** duplicate service-file warnings, Kotlin metadata warnings or `NoClassDefFoundError` after deployment.
 

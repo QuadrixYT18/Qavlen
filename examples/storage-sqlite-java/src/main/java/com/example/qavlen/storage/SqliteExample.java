@@ -1,6 +1,7 @@
 package com.example.qavlen.storage;
 
 import de.quadrixyt.qavlen.storage.RowMapper;
+import de.quadrixyt.qavlen.storage.sqlite.SQLiteDatabase;
 import de.quadrixyt.qavlen.storage.sqlite.SQLiteMigrations;
 import de.quadrixyt.qavlen.storage.sqlite.SQLiteSettings;
 import java.nio.file.Path;
@@ -15,7 +16,7 @@ public final class SqliteExample {
             .foreignKeys(true)
             .busyTimeout(java.time.Duration.ofSeconds(5))
             .build();
-        try (var database = SQLiteSettings.open(settings)) {
+        try (var database = SQLiteDatabase.open(settings)) {
             new SQLiteMigrations(database)
                 .add(1, "create player table", "CREATE TABLE players (id TEXT PRIMARY KEY, score INTEGER NOT NULL)")
                 .migrate();

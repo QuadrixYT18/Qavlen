@@ -3,6 +3,8 @@ plugins {
 }
 
 dependencies {
-    api(project(":core"))
-    api(project(":language"))
+    implementation(project(":core"))
+    api(project(":config"))
+    compileOnly(libs.brigadier)
+    testImplementation(libs.brigadier)
 }

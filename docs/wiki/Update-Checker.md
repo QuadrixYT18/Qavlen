@@ -1,6 +1,6 @@
 # Update Checker
 
-`qavlen-updater` checks for new releases on Modrinth, GitHub Releases, Hangar, or a release source supplied by the application. It runs in any JVM application. Starting with 0.5.9, the same core module also offers an opt-in download and staging workflow.
+`qavlen-updater` checks for new releases on Modrinth, GitHub Releases, Hangar, or a release source supplied by the application. It runs in any JVM application. It also offers opt-in downloads, staging and the Paper integration.
 
 Use `UpdateChecker` for check-only behavior. Enable download or staging explicitly through `UpdateWorkflow`.
 
@@ -9,7 +9,7 @@ Use `UpdateChecker` for check-only behavior. Enable download or staging explicit
 ```kotlin
 repositories { mavenCentral(); maven("https://jitpack.io") }
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
 }
 ```
@@ -147,7 +147,7 @@ Network errors are never reported as up to date. Reasons name the provider and p
 
 ## Download and stage a release
 
-Use the 0.5.9 BOM for the workflow APIs. A check can be followed by `download()` and `stage(downloaded)`, or you can opt in to periodic checks and staging:
+A check can be followed by `download()` and `stage(downloaded)`, or you can opt in to periodic checks and staging:
 
 ```kotlin
 val checker = UpdateChecker.github("QuadrixYT18/LandClaim", "1.1.0") {
@@ -191,7 +191,7 @@ Load provider settings, the opt-in flags, artifact selector, and check interval 
 
 ### Paper and Folia
 
-Add `qavlen-updater-paper` or select `platform("paper")` and `modules { updater() }` with the 0.5.9 Gradle plugin. The adapter stages the validated release under Paper's configured `settings.update-folder` and verifies the installed release when the plugin starts again.
+Select `platform("paper")` and `modules { updater() }`, or add `qavlen-updater` directly. The adapter stages the validated release under Paper's configured `settings.update-folder` and verifies the installed release when the plugin starts again.
 
 Paper 26.3 build 256 matches the staged JAR by plugin descriptor name. It copies the update over the installed artifact during server startup and uses the staged filename for the installed artifact. If `plugins/LandClaim-1.1.0.jar` and `plugins/update/LandClaim-1.2.0.jar` exist, the expected result after a regular restart is `plugins/LandClaim-1.2.0.jar`. Qavlen checks the destination for a conflicting sibling before staging. See the [Paper and Folia updater demos](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/updater).
 

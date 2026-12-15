@@ -1,9 +1,5 @@
 package de.quadrixyt.qavlen.config
 
-import com.google.gson.GsonBuilder
-import com.google.gson.Strictness
-import com.google.gson.stream.JsonReader
-import com.google.gson.stream.JsonToken
 import org.yaml.snakeyaml.DumperOptions
 import org.yaml.snakeyaml.LoaderOptions
 import org.yaml.snakeyaml.Yaml
@@ -14,7 +10,13 @@ import org.yaml.snakeyaml.nodes.ScalarNode
 import org.yaml.snakeyaml.nodes.Tag
 import org.yaml.snakeyaml.representer.Representer
 import org.yaml.snakeyaml.resolver.Resolver
-import java.io.StringReader
+import tools.jackson.core.JacksonException
+import tools.jackson.core.StreamReadFeature
+import tools.jackson.core.util.DefaultIndenter
+import tools.jackson.core.util.DefaultPrettyPrinter
+import tools.jackson.core.util.Separators
+import tools.jackson.databind.DeserializationFeature
+import tools.jackson.databind.json.JsonMapper
 import java.math.BigDecimal
 import java.math.BigInteger
 import java.util.Date
@@ -163,20 +165,15 @@ public enum class ConfigFormat {
     JSON {
         override fun decode(text: String, source: String): Node {
             if (text.isBlank()) return linkedMapOf()
-            val reader = JsonReader(StringReader(text)).apply { strictness = Strictness.STRICT }
-            val root = try {
-                readJson(reader, "").also {
-                    if (reader.peek() != JsonToken.END_DOCUMENT) throw ConfigException("Unexpected content after the JSON document")
-                }
-            } catch (exception: java.io.IOException) {
-                throw ConfigException("Invalid JSON in $source: ${exception.message}", exception)
-            } catch (exception: IllegalStateException) {
-                throw ConfigException("Invalid JSON in $source: ${exception.message}", exception)
+            val value = try {
+                configJson.readValue(text, Any::class.java)
+            } catch (exception: JacksonException) {
+                throw ConfigException("Invalid JSON in $source: ${exception.originalMessage}", exception)
             }
-            return root(root, source)
+            return root(value, source)
         }
 
-        override fun encode(root: Map<String, Any?>): String = gson.toJson(root) + "\n"
+        override fun encode(root: Map<String, Any?>): String = configJsonWriter.writeValueAsString(root) + "\n"
     }, ;
 
     internal abstract fun decode(text: String, source: String): Node
@@ -194,7 +191,23 @@ public enum class ConfigFormat {
     }
 }
 
-private val gson = GsonBuilder().setPrettyPrinting().serializeNulls().disableHtmlEscaping().create()
+private val configJson = JsonMapper.builder()
+    .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+    .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+    .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+    .build()
+
+private val configJsonWriter = configJson.writer().with(
+    DefaultPrettyPrinter()
+        .withSeparators(
+            Separators.createDefaultInstance()
+                .withObjectNameValueSpacing(Separators.Spacing.AFTER)
+                .withObjectEmptySeparator("")
+                .withArrayEmptySeparator(""),
+        )
+        .withObjectIndenter(DefaultIndenter("  ", "\n"))
+        .withArrayIndenter(DefaultIndenter("  ", "\n")),
+)
 
 private fun root(value: Any?, source: String): Node = when (value) {
     null -> linkedMapOf()
@@ -243,29 +256,4 @@ private class PlainTimestamps : Resolver() {
     override fun addImplicitResolver(tag: Tag, regexp: Pattern, first: String?, limit: Int) {
         if (tag != Tag.TIMESTAMP) super.addImplicitResolver(tag, regexp, first, limit)
     }
-}
-
-private fun readJson(reader: JsonReader, path: String): Any? = when (reader.peek()) {
-    JsonToken.BEGIN_OBJECT -> {
-        val result = linkedMapOf<String, Any?>()
-        reader.beginObject()
-        while (reader.hasNext()) {
-            val key = reader.nextName()
-            if (result.containsKey(key)) throw ConfigException("Duplicate JSON key '${join(path, key)}'")
-            result[key] = readJson(reader, join(path, key))
-        }
-        reader.endObject()
-        result
-    }
-    JsonToken.BEGIN_ARRAY -> {
-        val result = ArrayList<Any?>()
-        reader.beginArray()
-        while (reader.hasNext()) result += readJson(reader, path)
-        reader.endArray()
-        result
-    }
-    JsonToken.NUMBER -> narrow(reader.nextString())
-    JsonToken.BOOLEAN -> reader.nextBoolean()
-    JsonToken.NULL -> reader.nextNull().let { null }
-    else -> reader.nextString()
 }

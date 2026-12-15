@@ -16,33 +16,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "qavlen"
 
+val libraryProjects = file("gradle/library-modules.txt").readLines().map { it.substringBefore(' ') }
+include(*libraryProjects.toTypedArray())
+
 include(
-    "core",
-    "config",
-    "language",
-    "commands",
-    "serialization",
-    "network",
-    "storage",
-    "storage-sqlite",
-    "storage-mongodb",
-    "cache",
-    "cache-redis",
-    "scheduler",
-    "updater",
-    "updater-paper",
-    "commands-processor",
-    "brigadier",
-    "platform:paper",
-    "platform:velocity",
-    "platform:jda",
-    "game:api",
-    "game:paper",
-    "game:minestom",
-    "menu:api",
-    "menu:core",
-    "menu:paper",
-    "menu:minestom",
     "gradle-plugin",
     "bom",
     "tests:java-api",

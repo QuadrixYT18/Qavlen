@@ -1,27 +1,13 @@
 # Build your first Paper plugin with Qavlen
 
-This example uses Java 25, Paper 26.3 build 256, and Qavlen 0.5.9. It builds a deployable plugin that loads a YAML config and writes a message to the server log. Use your existing Gradle wrapper or create one with `gradle wrapper --gradle-version 9.9.1` if Gradle is installed.
+This example uses Java 25, Paper 26.3 build 256, and Qavlen 0.6.0. It builds a deployable plugin that loads a YAML config and writes a message to the server log. Use your existing Gradle wrapper or create one with `gradle wrapper --gradle-version 9.9.1` if Gradle is installed.
 
-## 1. Configure repositories
+## 1. Apply Qavlen in settings
 
-Create `settings.gradle.kts`. Gradle gets the build plugin from the Plugin Portal. The application libraries resolve separately from Maven Central, JitPack and Paper's repository.
+Create `settings.gradle.kts`. Qavlen configures JitPack and platform dependency repositories in settings. You can keep a central repository policy such as `FAIL_ON_PROJECT_REPOS`.
 
 ```kotlin
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-    }
-}
-
-dependencyResolutionManagement {
-    repositories {
-        mavenCentral()
-        maven("https://jitpack.io")
-        maven("https://repo.papermc.io/repository/maven-public/")
-    }
-}
-
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.0" }
 rootProject.name = "example-paper"
 ```
 
@@ -30,12 +16,10 @@ rootProject.name = "example-paper"
 Create `build.gradle.kts`. `platform("paper")` adds Qavlen's Paper adapter. `config()` adds the YAML/JSON library. The plugin also imports the Qavlen BOM, which keeps both dependencies on the same release.
 
 ```kotlin
-import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.9"
-    id("com.gradleup.shadow") version "9.6.1" apply false
+    id("io.github.quadrixyt18.qavlen")
+    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "example"
@@ -59,26 +43,13 @@ qavlen {
         apiVersion.set("26.3")
         generateMetadata.set(true)
     }
-}
-
-tasks.register<ShadowJar>("shadowJar") {
-    archiveClassifier.set("all")
-    from(sourceSets.main.get().output)
-    configurations.add(project.configurations.runtimeClasspath)
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    filesMatching(listOf("META-INF/services/**", "**/*.kotlin_module")) {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
-    mergeServiceFiles()
-    relocate("de.quadrixyt.qavlen", "example.internal.qavlen")
+    shadow { relocate("de.quadrixyt.qavlen", "example.internal.qavlen") }
 }
 ```
 
-`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.5.9` is also the default Qavlen library version, which maps to JitPack's `v0.5.9`. Keep the Paper API on `compileOnly` because the server supplies it. Shadow packages the runtime dependencies into your plugin JAR.
+`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.6.0` is also the default Qavlen library version, which maps to JitPack's `v0.6.0`. Keep the Paper API on `compileOnly` because the server supplies it. Shadow packages the runtime dependencies into your plugin JAR.
 
-The published Qavlen 0.5.9 plugin and Shadow 9.6.1 can fail during task configuration when both plugins are applied directly. The example loads Shadow with `apply false` and registers its JAR task explicitly. If your project already applies Shadow, the [manual Qavlen BOM setup](Installation#gradle) also works with your existing Shadow task.
-
-The `paper` block generates `plugin.yml`. If your project already has a descriptor in `src/main/resources`, keep that file and omit the generator block. For Folia, use the same platform selector and declare Folia support only after checking that your plugin uses Folia-safe scheduling and APIs.
+The `paper` block generates `plugin.yml`. If your project already has a descriptor in `src/main/resources`, keep that file and omit the generator block. Once your plugin uses Folia-safe scheduling and APIs, select `platform("folia")` to use the Paper adapter and default generated metadata to `folia-supported: true`.
 
 ## 3. Add a plugin class
 
@@ -122,7 +93,7 @@ class ExamplePlugin : JavaPlugin() {
 Run this from the project directory on Windows:
 
 ```powershell
-.\gradlew.bat qavlenCheck qavlenDependencies shadowJar
+.\gradlew.bat qavlenCheck qavlenDependencies shadowJar qavlenVerifyJar
 ```
 
 On Linux or macOS, use `./gradlew` with the same tasks. Copy `build/libs/example-paper-1.0.0-all.jar` into your Paper server's `plugins/` folder and start the server. Look for `Server name: lobby` in the log. Put `server:` with an indented `name: my-server` into `plugins/ExamplePaper/config.yml` to change it for the next start.

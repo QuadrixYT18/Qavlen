@@ -1,6 +1,6 @@
 # Menus
 
-Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.5.9, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
+Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.0, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
 
 The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 
@@ -218,7 +218,3 @@ These are platform-native views, not managed GUI slots. The common API does not 
 | Minestom | Native chest/hopper and selectable `InventoryType`; player scheduler | Private chat response | Native anvil text input and dialogs are not exposed by the adapter |
 
 Paper item metadata is built with Qavlen's `de.quadrixyt.qavlen.paper.ItemBuilder`; Minestom uses its native `ItemStack` API or `MinestomItemBuilder`. The shared menu API has no mandatory Minecraft dependency.
-
-## Migration from 0.5.7
-
-Menu APIs are not source- or binary-compatible across this rewrite. Replace old `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler`, and `Menus.install(plugin)` usage with a `PaperMenus` or `MinestomMenus` instance, immutable `MenuSpec` definitions, and player-scoped `MenuSession` state. Replace runtime-level navigation calls with `click.session.open(menu)`, `click.session.back()`, and `click.session.close()`. Existing Qavlen modules outside `menu:*` are unchanged by this menu migration.

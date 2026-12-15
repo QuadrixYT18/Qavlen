@@ -98,7 +98,7 @@ jobs:
       - name: Run full build and publish validation
         run: |
           ./gradlew build --no-configuration-cache
-          ./gradlew publishToMavenLocal -x test --no-configuration-cache
+          bash scripts/check-consumers.sh
 
   publish:
     needs: verify
@@ -185,7 +185,7 @@ jobs:
         run: |
           set -euo pipefail
           url="https://jitpack.io/com/github/${GITHUB_REPOSITORY}/$TAG/build.log"
-          required_modules=(qavlen-storage-sqlite qavlen-storage-mongodb qavlen-updater-paper)
+          mapfile -t required_modules < <(awk '{print $2}' gradle/library-modules.txt)
           for attempt in $(seq 1 40); do
             log="$(curl -fsS --max-time 30 "$url" || true)"
             if grep -q 'BUILD FAILED' <<< "$log"; then
@@ -194,50 +194,27 @@ jobs:
               exit 1
             fi
             if grep -q 'BUILD SUCCESSFUL' <<< "$log"; then
-              modules="$(grep -oE 'qavlen-[a-z-]+-'"$TAG"'\.jar' <<< "$log" | sort -u || true)"
-              module_count=0
-              if [[ -n "$modules" ]]; then
-                module_count="$(printf '%s\n' "$modules" | wc -l | tr -d ' ')"
-              fi
-              bom=0
-              if grep -qE 'qavlen-bom-'"$TAG"'\.pom' <<< "$log"; then
-                bom=1
-              fi
-              echo "JitPack lists $module_count module JARs and $bom BOM POMs."
-              if [[ "$module_count" -ge 26 && "$bom" -ge 1 ]]; then
-                artifact_root="https://jitpack.io/com/github/${GITHUB_REPOSITORY}"
-                ready=true
-                for module in "${required_modules[@]}"; do
-                  grep -Fxq "$module-$TAG.jar" <<< "$modules" || ready=false
-                done
-                while IFS= read -r jar; do
-                  [[ -n "$jar" ]] || continue
-                  module="${jar%-$TAG.jar}"
-                  status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/$module/$TAG/$jar" || true)"
-                  [[ "$status" == 200 ]] || ready=false
-                done <<< "$modules"
-                pom_status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.pom" || true)"
-                module_status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.module" || true)"
-                [[ "$pom_status" == 200 && "$module_status" == 200 ]] || ready=false
-                if [[ "$ready" == true ]]; then
-                  curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.pom" -o qavlen-bom.pom
-                  curl -fLsS --max-time 30 "$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG.module" -o qavlen-bom.module
-                  constraint_count="$(grep -o '<artifactId>qavlen-[^<]*</artifactId>' qavlen-bom.pom | sort -u | wc -l | tr -d ' ')"
-                  if [[ "$constraint_count" -lt 26 ]] || ! grep -Fq "<version>$TAG</version>" qavlen-bom.pom; then
-                    echo "::error::The public BOM is missing module constraints or does not reference $TAG."
-                    exit 1
-                  fi
-                  for module in "${required_modules[@]}"; do
-                    grep -Fq "<artifactId>$module</artifactId>" qavlen-bom.pom
-                  done
-                  echo "JITPACK_STATUS=verified (26+ JARs, BOM POM and module metadata checked)" >> "$GITHUB_ENV"
-                  exit 0
+              artifact_root="https://jitpack.io/com/github/${GITHUB_REPOSITORY}"
+              ready=true
+              for module in "${required_modules[@]}"; do
+                if ! grep -Fq "$module-$TAG.jar" <<< "$log"; then
+                  ready=false
+                  continue
                 fi
+                status="$(curl -LsS --max-time 30 -o /dev/null -w '%{http_code}' "$artifact_root/$module/$TAG/$module-$TAG.jar" || true)"
+                [[ "$status" == 200 ]] || ready=false
+              done
+              bom_url="$artifact_root/qavlen-bom/$TAG/qavlen-bom-$TAG"
+              if [[ "$ready" == true ]] && curl -fsSL --max-time 30 "$bom_url.pom" -o qavlen-bom.pom \
+                && curl -fsSL --max-time 30 "$bom_url.module" -o qavlen-bom.module; then
+                python3 scripts/check_bom.py "$TAG" qavlen-bom.pom qavlen-bom.module
+                echo "JITPACK_STATUS=verified (${#required_modules[@]} JARs, BOM POM and module metadata checked)" >> "$GITHUB_ENV"
+                exit 0
               fi
             fi
             sleep 20
           done
-          echo "::error::JitPack did not report all 26 module JARs and the BOM for $TAG."
+          echo "::error::JitPack did not publish the expected artifacts and BOM for $TAG."
           exit 1
       - name: Submit the Gradle plugin once, with safe resume handling
         id: portal

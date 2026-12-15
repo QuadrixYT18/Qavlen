@@ -3,9 +3,11 @@ plugins {
 }
 
 dependencies {
-    api(project(":core"))
+    implementation(project(":core"))
     implementation(libs.snakeyaml)
-    implementation(libs.gson)
+    api(libs.jackson.databind)
+    implementation(libs.jackson.kotlin)
+    implementation(libs.jackson.toml)
     // Provided by Paper and Velocity; other applications add adventure-text-minimessage to use components.
     compileOnly(libs.adventure.api)
     compileOnly(libs.adventure.minimessage)

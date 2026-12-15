@@ -1,6 +1,6 @@
 # Scheduling
 
-`qavlen-scheduler` runs delayed and repeating tasks in plain JVM applications and bots.
+The scheduler in `qavlen-core` runs delayed and repeating tasks in plain JVM applications and bots.
 
 ```kotlin
 TaskScheduler("backups", threads = 1).use { scheduler ->

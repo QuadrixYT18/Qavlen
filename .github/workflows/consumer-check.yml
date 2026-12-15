@@ -21,6 +21,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - uses: gradle/actions/setup-gradle@v5
       - name: Check published JitPack library without Maven Local
         working-directory: examples/consumer/manual-jvm
         run: bash ./gradlew run --no-daemon
@@ -28,3 +29,8 @@ jobs:
         if: inputs.checkPluginPortal
         working-directory: examples/consumer/plugin-smoke
         run: bash ./gradlew run --no-daemon
+      - name: Build published Paper and Minestom consumers
+        if: inputs.checkPluginPortal
+        run: |
+          ./gradlew -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar
+          ./gradlew -p examples/consumer/updater build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar

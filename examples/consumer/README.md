@@ -1,28 +1,23 @@
-# Independent consumer checks
+# Independent consumer projects
 
-These independent projects use the published Qavlen artifacts. They run outside the root multi-project build. Each guide shows which Gradle wrapper to invoke.
+These builds exercise the same dependencies as an application outside the Qavlen repository. They require JDK 25 and default to the 0.6.0 release coordinates.
 
-- [Menu consumers](menus/README.md) cover Java and Kotlin on Paper/Folia and Minestom.
-- [Paper updater demos](updater/README.md) demonstrate an opt-in GitHub update in Java and Kotlin.
+| Project | What it checks |
+| --- | --- |
+| `manual-jvm` | Direct Gradle integration with the JitPack BOM |
+| `plugin-smoke` | Gradle plugin, automatic project repositories, and a runnable Kotlin configuration example |
+| [menus](menus/README.md) | Kotlin and Java on Paper/Folia and Minestom with strict central repositories |
+| [updater](updater/README.md) | Kotlin and Java Paper plugins with prefer-settings repository mode and Shadow |
 
-## Manual JitPack consumer
+## Verify a local publication
 
-This project verifies the published library coordinates when run after a release:
-
-```powershell
-cd examples/consumer/manual-jvm
-.\gradlew.bat run
-```
-
-It resolves the `v0.5.9` BOM and `qavlen-config` from JitPack.
-
-## Gradle Plugin Portal consumer
-
-This project applies `io.github.quadrixyt18.qavlen` version `0.5.9`, selects the configuration module and runs a small JVM application:
+From the repository root on Windows:
 
 ```powershell
-cd examples/consumer/plugin-smoke
-.\gradlew.bat run
+$repo = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
+.\gradlew.bat publishToMavenLocal -x test "-Dmaven.repo.local=$repo"
+.\gradlew.bat -p examples/consumer/plugin-smoke run "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.0"
+.\gradlew.bat -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.0"
 ```
 
-The build resolves the plugin from the Gradle Plugin Portal and the libraries from JitPack.
+Use the equivalent `./gradlew` commands on macOS and Linux, or run `bash scripts/check-consumers.sh` from the repository root to verify all four builds and the BOM. The override supplies both the Gradle plugin publication and the Qavlen libraries. Public consumer checks use the Plugin Portal and JitPack after release.

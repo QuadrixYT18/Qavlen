@@ -3,8 +3,8 @@ plugins {
 }
 
 dependencies {
-    api(project(":brigadier"))
-    api(project(":language"))
+    api(project(":commands"))
+    api(project(":config"))
     compileOnly(libs.paper.api)
     testImplementation(libs.paper.api)
     testImplementation(libs.adventure.plain)

@@ -10,8 +10,11 @@ kotlin {
     jvmToolchain(25)
 }
 
+val release = providers.gradleProperty("qavlenVerificationVersion").getOrElse("0.6.0")
+val bomVersion = if (release.endsWith("-SNAPSHOT")) release else "v$release"
+
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:$bomVersion"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 

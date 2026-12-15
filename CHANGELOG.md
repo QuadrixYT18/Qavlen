@@ -1,4 +1,12 @@
-# Qavlen 0.5.9 - Storage and Updater
+# Qavlen 0.6.0 - Simpler modules and Gradle setup
+
+## 0.6.0 - 2026-12-15
+
+- Publish 20 libraries. Core includes the scheduler, Config includes serialization and localization, Commands includes Brigadier, Menu combines the shared API and runtime, and Updater includes Paper staging.
+- Use the Qavlen Gradle plugin in settings to configure dependency repositories, including restricted repository modes, and in the project to select modules and command processing.
+- Configure Shadow and JAR verification through task providers. Build against Java 25 with Kotlin or Java.
+- Config paths and typed JSON now share Jackson. Use resource factories on `SQLiteDatabase` and `MongoStorage`.
+- See the [migration guide](docs/wiki/Migration-Guides.md) for updated module coordinates.
 
 ## 0.5.9 - 2026-12-13
 

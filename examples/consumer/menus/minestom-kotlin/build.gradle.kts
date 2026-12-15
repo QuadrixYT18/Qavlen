@@ -8,7 +8,6 @@ kotlin { jvmToolchain(25) }
 application { mainClass.set("example.MainKt") }
 
 qavlen {
-    version.set("0.5.8")
     platform("minestom")
     modules { menu() }
 }

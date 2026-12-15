@@ -1,7 +1,7 @@
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.9"
+    id("io.github.quadrixyt18.qavlen")
 }
 
 group = "example"
@@ -12,6 +12,7 @@ kotlin {
 }
 
 qavlen {
+    providers.gradleProperty("qavlenVerificationRepository").orNull?.let { libraryRepository.set(uri(it).toString()) }
     platform("standalone")
     modules { config() }
 }
