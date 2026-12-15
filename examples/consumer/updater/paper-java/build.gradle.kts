@@ -7,7 +7,6 @@ plugins {
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 
 qavlen {
-    version.set(providers.gradleProperty("qavlenVerificationVersion").getOrElse("0.5.9"))
     platform("paper")
     modules {
         config()

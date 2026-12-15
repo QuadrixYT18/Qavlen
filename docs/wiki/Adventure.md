@@ -1,6 +1,6 @@
 # Adventure and MiniMessage
 
-Qavlen renders MiniMessage texts as [Adventure](https://docs.advntr.dev) components. Texts stored in a configuration need only `qavlen-config`; translations add `qavlen-language`.
+Qavlen renders MiniMessage texts as [Adventure](https://docs.advntr.dev) components. Configuration and translated messages are both available in `qavlen-config`.
 
 ## Dependencies
 
@@ -14,7 +14,7 @@ Qavlen compiles against Adventure but does not bring it along: `compileOnly` mea
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
     implementation("net.kyori:adventure-api:5.2.0")
     implementation("net.kyori:adventure-text-minimessage:5.2.0")
@@ -112,7 +112,7 @@ Values that are Adventure components (`ComponentLike`), such as an item's displa
 
 ## Translations
 
-`AdventureMessages` renders [translations](Language-and-Localization) per locale. It ships with `qavlen-language`.
+`AdventureMessages` renders [translations](Language-and-Localization) per locale. It ships with `qavlen-config`.
 
 ```kotlin
 val messages = AdventureMessages(translations)
@@ -130,39 +130,3 @@ messages.send(player, "shop.bought", Placeholder.of("item", "Diamond"));
 ```
 
 Translation values work like configuration texts: `<prefix>` renders the translation key `prefix` for the same locale, and a missing key renders as the key itself. Values are formatted for the locale. `send`, `actionBar` and `title` use the audience's `Identity.LOCALE`. That is the client language for players on Paper and Velocity, and the translations' default locale for the console. `locale(audience)` returns the same value for your own rendering.
-
-## Migrating from `qavlen-adventure`
-
-**0.4.1 is a breaking change for anyone who declares `qavlen-adventure`.** The artifact was removed in this patch release, so a build that still declares it fails to resolve.
-
-Up to 0.4.0, `AdventureMessages` lived in the separate artifact `qavlen-adventure`, and `MessageTemplate` and `ValueFormatter` lived in `qavlen-language`. Since 0.4.1, each class exists in exactly one artifact:
-
-| Class | Artifact since 0.4.1 |
-| --- | --- |
-| `de.quadrixyt.qavlen.adventure.AdventureMessages` | `qavlen-language` |
-| `de.quadrixyt.qavlen.config.MessageComponents`, `PlaceholderFormatter` | `qavlen-config` |
-| `de.quadrixyt.qavlen.language.MessageTemplate`, `ValueFormatter` | `qavlen-config` (included by `qavlen-language`) |
-| `de.quadrixyt.qavlen.language.Translations`, `Placeholder` | `qavlen-language` |
-
-To migrate, update the dependencies; your code does not change:
-
-```kotlin
-dependencies {
-    // before
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-adventure:v0.4.0")
-    // after: translations and AdventureMessages
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-language:v0.4.1")
-    // or, for components from configurations only
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config:v0.5.9")
-}
-```
-
-On Paper and Velocity, remove `qavlen-adventure` without replacement: `qavlen-paper` and `qavlen-velocity` already include `qavlen-language`. Package and class names are unchanged, so imports and code compiled against 0.4.0 keep working.
-
-If `qavlen-adventure` is still declared, Gradle stops with a capability conflict, because `qavlen-language` declares that it replaces it:
-
-```
-Cannot select module because of conflict with ...:qavlen-language:... Both provide capability '...:qavlen-adventure:...'
-```
-
-Remove the `qavlen-adventure` line to fix it. Maven cannot detect this conflict. Remove `qavlen-adventure` by hand there, and check with `mvn dependency:tree` that it is gone.

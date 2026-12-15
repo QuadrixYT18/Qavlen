@@ -19,6 +19,7 @@ class QavlenPluginTest {
         get() = File(System.getProperty("qavlen.test.repository")).toURI().toString()
 
     private fun writeSettings(projectName: String) {
+        File(projectDir.toFile(), "gradle.properties").writeText("qavlen.manageRepositories=false\n")
         File(projectDir.toFile(), "settings.gradle.kts").writeText(
             """
             dependencyResolutionManagement {
@@ -56,7 +57,7 @@ class QavlenPluginTest {
         val runner = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("tasks", "--all", "qavlenCheck", "dependencies", "--configuration", "implementation", "--configuration-cache")
+            .withQavlenArguments("tasks", "--all", "qavlenCheck", "dependencies", "--configuration", "implementation", "--configuration-cache")
         val result = runner.build()
 
         assertTrue(result.output.contains("qavlen-game-api"), result.output)
@@ -91,7 +92,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("printJavaToolchain", "qavlenCheck")
+            .withQavlenArguments("printJavaToolchain", "qavlenCheck")
             .build()
 
         assertTrue(result.output.contains("CONSUMER_JAVA=21"), result.output)
@@ -114,7 +115,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "qavlenDependencies")
+            .withQavlenArguments("qavlenCheck", "qavlenDependencies")
             .build()
 
         assertTrue(result.output.contains("Qavlen module: game-api"), result.output)
@@ -140,11 +141,10 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
+            .withQavlenArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
             .build()
 
-        assertTrue(result.output.contains("Qavlen module: menu-api"), result.output)
-        assertTrue(result.output.contains("Qavlen module: menu-core"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu"), result.output)
         assertTrue(result.output.contains("Qavlen module: menu-paper"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: implementation:menu-paper"), result.output)
     }
@@ -166,11 +166,10 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
+            .withQavlenArguments("qavlenCheck", "qavlenDependencies", "--configuration-cache")
             .build()
 
-        assertTrue(result.output.contains("Qavlen module: menu-api"), result.output)
-        assertTrue(result.output.contains("Qavlen module: menu-core"), result.output)
+        assertTrue(result.output.contains("Qavlen module: menu"), result.output)
         assertTrue(result.output.contains("Qavlen module: menu-paper"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: implementation:menu-paper"), result.output)
     }
@@ -192,7 +191,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "qavlenDependencies", "dependencies", "--configuration", "api")
+            .withQavlenArguments("qavlenCheck", "qavlenDependencies", "dependencies", "--configuration", "api")
             .build()
 
         assertTrue(result.output.contains("Qavlen dependency: api:game-api"), result.output)
@@ -221,13 +220,13 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenDependencies")
+            .withQavlenArguments("qavlenDependencies")
             .build()
 
         assertTrue(result.output.contains("Qavlen dependency: implementation:storage-sqlite"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: runtimeOnly:storage-mongodb"), result.output)
         assertTrue(result.output.contains("Qavlen dependency: api:updater"), result.output)
-        assertTrue(result.output.contains("Qavlen dependency: api:updater-paper"), result.output)
+        assertFalse(result.output.contains("updater-paper"), result.output)
     }
 
     @Test
@@ -246,7 +245,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenDependencies", "dependencies", "--configuration", "runtimeClasspath")
+            .withQavlenArguments("qavlenDependencies", "dependencies", "--configuration", "runtimeClasspath")
             .build()
 
         assertTrue(result.output.contains("Qavlen dependency: implementation:storage"), result.output)
@@ -272,7 +271,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck")
+            .withQavlenArguments("qavlenCheck")
             .buildAndFail()
 
         assertTrue(result.output.contains("requires the Gradle 'java-library' plugin"), result.output)
@@ -296,7 +295,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck")
+            .withQavlenArguments("qavlenCheck")
             .buildAndFail()
 
         assertTrue(result.output.contains("Only one Qavlen platform can be selected"), result.output)
@@ -318,7 +317,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenDependencies", "dependencies", "--configuration", "runtimeOnly")
+            .withQavlenArguments("qavlenDependencies", "dependencies", "--configuration", "runtimeOnly")
             .build()
 
         assertTrue(result.output.contains("Qavlen dependency: runtimeOnly:config"), result.output)
@@ -342,7 +341,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck")
+            .withQavlenArguments("qavlenCheck")
             .buildAndFail()
 
         assertTrue(result.output.contains("valid Java package names"), result.output)
@@ -373,7 +372,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "dependencies", "--configuration", "implementation", "--configuration-cache")
+            .withQavlenArguments("qavlenCheck", "dependencies", "--configuration", "implementation", "--configuration-cache")
             .build()
 
         assertTrue(result.output.contains("qavlen-config"), result.output)
@@ -383,13 +382,13 @@ class QavlenPluginTest {
 
     @Test
     fun `javac processor is routed through BOM managed annotation processor path`() {
-        File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"processor-sample\"")
+        writeSettings("processor-sample")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
             """
             plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
             qavlen {
                 version.set("$qavlenVersion")
-                processors { commandsJavac() }
+                processors { commands() }
             }
             """.trimIndent(),
         )
@@ -397,16 +396,17 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck", "dependencies", "--configuration", "annotationProcessor", "--configuration-cache")
+            .withQavlenArguments("qavlenCheck", "dependencies", "--configuration", "annotationProcessor", "--configuration-cache")
             .build()
 
         assertTrue(result.output.contains("qavlen-bom"), result.output)
         assertTrue(result.output.contains("qavlen-commands-processor"), result.output)
+        assertFalse("FAILED" in result.output, result.output)
     }
 
     @Test
     fun `ksp processor is routed through a dedicated managed configuration`() {
-        File(projectDir.toFile(), "settings.gradle").writeText("rootProject.name = 'processor-sample'")
+        writeSettings("processor-sample")
         File(projectDir.toFile(), "build.gradle").writeText(
             """
             plugins { id 'java'; id 'io.github.quadrixyt18.qavlen' }
@@ -420,11 +420,12 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenDependencies", "dependencies", "--configuration", "ksp", "--configuration-cache")
+            .withQavlenArguments("qavlenDependencies", "dependencies", "--configuration", "ksp", "--configuration-cache")
             .build()
 
         assertTrue(result.output.contains("qavlen-bom"), result.output)
         assertTrue(result.output.contains("qavlen-commands-processor"), result.output)
+        assertFalse("FAILED" in result.output, result.output)
     }
 
     @Test
@@ -444,7 +445,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenCheck")
+            .withQavlenArguments("qavlenCheck")
             .buildAndFail()
 
         assertTrue(result.output.contains("com.google.devtools.ksp"), result.output)
@@ -475,7 +476,7 @@ class QavlenPluginTest {
         val runner = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenDoctor", "qavlenDependencies", "qavlenGenerateMetadata", "--configuration-cache")
+            .withQavlenArguments("qavlenDoctor", "qavlenDependencies", "qavlenGenerateMetadata", "--configuration-cache")
         val result = runner.build()
         assertTrue(result.output.contains("Qavlen Doctor: configuration is valid"), result.output)
         assertTrue(result.output.contains("Local run tasks use Java 21"), result.output)
@@ -519,7 +520,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenVerifyJar", "--configuration-cache")
+            .withQavlenArguments("qavlenVerifyJar", "--configuration-cache")
             .build()
 
         assertTrue(result.output.contains("Qavlen JAR verification passed for paper"), result.output)
@@ -565,7 +566,7 @@ class QavlenPluginTest {
         val result = GradleRunner.create()
             .withProjectDir(projectDir.toFile())
             .withPluginClasspath()
-            .withArguments("qavlenVerifyJar", "--configuration-cache")
+            .withQavlenArguments("qavlenVerifyJar", "--configuration-cache")
             .build()
 
         assertTrue(result.output.contains("Qavlen JAR verification passed for velocity"), result.output)

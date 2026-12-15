@@ -41,8 +41,8 @@ jobs:
         run: ./gradlew updateKotlinAbi --no-configuration-cache
       - name: Build, test and analyse
         run: ./gradlew build --no-configuration-cache
-      - name: Validate publications
-        run: ./gradlew publishToMavenLocal -x test --no-configuration-cache
+      - name: Validate publications and independent Java and Kotlin consumers
+        run: bash scripts/check-consumers.sh
       - name: Ensure Kotlin API dumps are committed
         run: git diff --exit-code -- ':(glob)**/api/*.api'
       - name: Upload test reports

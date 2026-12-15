@@ -1,28 +1,68 @@
 # Installation
 
-Use JDK 25. Choose the [Gradle plugin](Gradle-Plugin) to select modules with the `qavlen {}` DSL, or use the manual coordinates below for Gradle or Maven. The build plugin is version `0.5.9` on the Gradle Plugin Portal. Qavlen library artifacts use the tag `v0.5.9` on JitPack under `com.github.QuadrixYT18.Qavlen`.
+Use JDK 25 and the Gradle wrapper. The repository uses Gradle 9.9.1. The examples below use `0.6.0`. For development builds, use an [isolated local publication](Examples#independent-consumers).
 
-## Gradle
+## Install with the Gradle plugin
 
-Add JitPack in the repository block that your build uses. If repositories are centralized, put it in `settings.gradle.kts` under `dependencyResolutionManagement.repositories`.
+In `settings.gradle.kts`, apply the plugin at settings level:
 
 ```kotlin
-repositories {
-    mavenCentral()
-    maven("https://jitpack.io")
+plugins {
+    id("io.github.quadrixyt18.qavlen") version "0.6.0"
 }
 
+rootProject.name = "example"
+```
+
+In `build.gradle.kts`, apply it again to select the libraries your project uses:
+
+```kotlin
+plugins {
+    java
+    id("io.github.quadrixyt18.qavlen")
+}
+
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
+
+qavlen {
+    platform("standalone")
+    modules { config() }
+}
+```
+
+Gradle obtains the Qavlen plugin from the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.quadrixyt18.qavlen). The plugin configures dependency repositories and imports the BOM, so `config()` needs no individual library version. Add your platform API where required. The [Gradle plugin reference](Gradle-Plugin#repository-management) describes central settings, repository precedence, custom mirrors and disabling automation.
+
+## Manual installation
+
+Qavlen libraries resolve from JitPack under `com.github.QuadrixYT18.Qavlen`. Direct library coordinates use the tag `v0.6.0`. The Gradle plugin's own version uses `0.6.0`.
+
+### Gradle
+
+Add JitPack to the effective dependency repositories, normally in `settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.QuadrixYT18.Qavlen") }
+        }
+    }
+}
+```
+
+Then select libraries in `build.gradle.kts`:
+
+```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
 
-The BOM supplies the version for each Qavlen module. Add only the modules the project uses.
+### Maven
 
-## Maven
-
-Add JitPack as a repository and import the BOM through dependency management:
+Add JitPack and import the BOM through dependency management:
 
 ```xml
 <repositories>
@@ -36,7 +76,7 @@ Add JitPack as a repository and import the BOM through dependency management:
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.5.9</version>
+      <version>v0.6.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -52,22 +92,12 @@ Add JitPack as a repository and import the BOM through dependency management:
 
 ## Platform APIs
 
-Qavlen adapters compile against platform APIs but do not provide them to your application.
+| Project | Declare separately |
+| --- | --- |
+| Paper or Folia | `paper-api` as `compileOnly`, from Paper's Maven repository |
+| Velocity | `velocity-api` as `compileOnly`, from Paper's Maven repository |
+| Minestom | Minestom as `implementation` |
+| JDA | JDA as `implementation` |
+| Standalone JVM | No platform API needed |
 
-- Paper: add `paper-api` as `compileOnly` and include Paper's Maven repository.
-- Velocity: add `velocity-api` as `compileOnly`.
-- Minestom: add Minestom as `implementation` for a standalone server.
-- JDA: add JDA as `implementation` for a bot process.
-- Standalone JVM: no platform API is required.
-
-The [platform pages](Home#platforms) describe adapter-specific setup. With `qavlen-storage`, add your JDBC driver explicitly. The optional `qavlen-storage-sqlite` and `qavlen-storage-mongodb` modules declare their own drivers. See [Storage](Storage) for configuration and packaging.
-
-## Command annotation processors
-
-The processor is a build-time dependency, not a runtime dependency. For Kotlin, apply Kotlin JVM and KSP and add `qavlen-commands-processor` to `ksp`. For Java, apply `java` and use `annotationProcessor`. The [Gradle plugin](Gradle-Plugin) can configure the matching processor using `processors { commandsKsp() }` or `processors { commandsJavac() }`.
-
-## Gradle plugin
-
-The plugin ID is `io.github.quadrixyt18.qavlen`, and its implementation group is `io.github.quadrixyt18.qavlen`. Its Java/Kotlin packages remain `de.quadrixyt.qavlen`; library artifacts keep the JitPack coordinates above. Check the Gradle Plugin Portal for the exact ID and version before using its plugin DSL; manual library dependencies do not require the plugin.
-
-For deployment, keep platform APIs out of plugin JARs. See the [Paper](Paper) and [Velocity](Velocity) examples for their Shadow setup.
+With Maven, use `provided` where a server supplies its API. Use [Shadow](Paper-Quickstart#2-configure-the-build) to bundle the runtime libraries inside a Paper or Velocity plugin. See [Annotations](Annotations) for Kotlin KSP and Java annotation processing.

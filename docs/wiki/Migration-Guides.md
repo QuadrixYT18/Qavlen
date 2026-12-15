@@ -1,43 +1,32 @@
-# Migration Guides
+# Upgrade from Qavlen 0.5.9 to 0.6.0
 
-This page collects migration notes for changes that affect existing Qavlen projects. Keep the existing `de.quadrixyt.qavlen` package names when updating library modules.
+Upgrade the Gradle plugin and all Qavlen libraries together. The plugin version is `0.6.0` and direct JitPack dependencies use `v0.6.0`. Use [Installation](Installation) for new projects.
 
-## Menu sessions in 0.5.8
+## Replace retired artifacts
 
-The 0.5.8 menu API adds direct navigation and closing to `MenuSession`, plus a Kotlin slot DSL. Existing adapter-based definitions remain valid. Replace runtime-level navigation where convenient:
+| 0.5.9 artifacts | 0.6.0 artifact | Gradle selector |
+| --- | --- | --- |
+| `qavlen-core`, `qavlen-scheduler` | `qavlen-core` | `core()` |
+| `qavlen-config`, `qavlen-serialization`, `qavlen-language` | `qavlen-config` | `config()` |
+| `qavlen-commands`, `qavlen-brigadier` | `qavlen-commands` | `commands()` |
+| `qavlen-menu-api`, `qavlen-menu-core` | `qavlen-menu` | `menu()` for platform selection, `module("menu")` with `platform("standalone")` for the shared code |
+| `qavlen-updater`, `qavlen-updater-paper` | `qavlen-updater` | `updater()` |
 
-```kotlin
-// Before
-runtime.push(player, child)
-runtime.back(player)
-runtime.close(player)
+The Java and Kotlin packages are unchanged. Remove the retired coordinates even if your project still resolves them from an older cache. Mixing generations can load duplicate classes. Keep Paper and Velocity APIs on `compileOnly`. When using Brigadier on a different platform, declare the Brigadier API your runtime provides.
 
-// After
-click.session.open(child)
-click.session.back()
-click.session.close()
-```
+Declare `core()` or `qavlen-core` explicitly if your code imports Qavlen's core helpers or scheduler. The config and commands modules now keep core off their public compile classpath.
 
-Use `PaperMenus.menu(...)` or `MinestomMenus.menu(...)` in Kotlin to let the platform factory infer player and item types. Java can continue to use `MenusApi.builder(...)`; click callbacks can now navigate with `click.getSession()`.
+## Gradle repositories and packaging
 
-If your application implements `MenuSession` itself, implement the new `open(MenuSpec)`, `back()`, and `close()` methods. Applications using Qavlen's adapters do not need a custom implementation. See [Menus](Inventory-and-Menus) for the updated examples and currently supported capabilities.
+Apply the same plugin ID in `settings.gradle.kts` as well as in each consuming project to automate central repositories. Keep any existing `repositoriesMode` and repositories. If your build manages all repositories itself, set `qavlen.manageRepositories=false` in `gradle.properties` and keep the JitPack entry.
 
-## Removed `qavlen-adventure`
+You can apply Shadow directly alongside the 0.6.0 plugin. Replace any separate task used to work around 0.5.9 with the standard `shadowJar` task and verify that output with `qavlenVerifyJar`. Optional generated metadata still uses `paper { ... }` or `velocity { ... }`.
 
-The `qavlen-adventure` artifact was removed in 0.4.1. Use `qavlen-language` for `AdventureMessages`, or `qavlen-config` for `MessageComponents` and `PlaceholderFormatter`. See [Adventure and MiniMessage](Adventure#migrating-from-qavlen-adventure).
+## Factory and file changes
 
-## Database migration behavior
+- Create SQLite databases with `SQLiteDatabase.open(settings)` or the Kotlin `SQLiteDatabase.open { ... }` DSL. `SQLiteSettings.builder()` continues to create settings.
+- Create MongoDB clients with `MongoStorage.connect(settings)` or `MongoStorage.connect { ... }`. `MongoSettings.builder()` continues to create settings.
+- MongoDB transaction and non-transactional migration callbacks use Java functional interfaces. Java lambdas use normal return types, and Kotlin trailing lambdas still work.
+- Path-based JSON configuration now uses the same Jackson dependency as typed JSON. Valid configuration files load as before. Duplicate keys and trailing JSON still fail, and high-precision values remain exact. Formatting of rewritten files may change.
 
-`storage` supports SQLite, MariaDB and PostgreSQL. Cross-database migration is deliberately restricted and rejects schemas with unsupported indexes, foreign keys, or auto-increment behavior before writing. See [Storage](Storage#switching-databases).
-
-## Inventory menus in 0.5.6
-
-The old Paper-only `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler`, and `Menus.install` API has been replaced by the unified menu modules. Add `modules { menu() }` to the Qavlen plugin configuration and create one platform adapter (`PaperMenus` or `MinestomMenus`) per application. Define menus with `menu<Player, ItemStack>(...)` in Kotlin or `MenusApi.builder(...)` in Java, then pass the resulting `MenuSpec` to the adapter's `open` method. See [Inventory and Menus](Inventory-and-Menus) for complete examples.
-
-## Configuration factories in 0.5.7
-
-`YamlConfig.load(File)` and `JsonConfig.load(File)` were convenience wrappers around the `Path` overloads and have been removed from the snapshot API. Convert a Java `File` with `file.toPath()`. The format-neutral `ConfigFile.load(Path)` factory now selects YAML or JSON from `.yml`, `.yaml` or `.json`, so callers that do not need a concrete config type can use one entry point.
-
-```java
-ConfigFile config = ConfigFile.load(file.toPath());
-```
+For processor selection, `processors { commands() }` picks KSP in Kotlin JVM projects and javac in Java projects. `commandsKsp()` and `commandsJavac()` still allow explicit selection. Kotlin projects still declare their compatible KSP plugin.

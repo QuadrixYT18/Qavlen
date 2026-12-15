@@ -38,35 +38,11 @@ subprojects {
 }
 
 val gradlePluginTestRepository = layout.buildDirectory.dir("testkit-maven-repository")
-val gradlePluginTestPublicationProjects = setOf(
-    ":bom",
-    ":brigadier",
-    ":cache",
-    ":cache-redis",
-    ":commands",
-    ":commands-processor",
-    ":config",
-    ":core",
-    ":game:api",
-    ":game:minestom",
-    ":game:paper",
-    ":menu:api",
-    ":menu:core",
-    ":menu:paper",
-    ":menu:minestom",
-    ":language",
-    ":network",
-    ":platform:paper",
-    ":platform:velocity",
-    ":platform:jda",
-    ":scheduler",
-    ":serialization",
-    ":storage",
-    ":storage-sqlite",
-    ":storage-mongodb",
-    ":updater",
-    ":updater-paper",
-)
+val libraryModules = file("gradle/library-modules.txt").readLines().associate { line ->
+    ":${line.substringBefore(' ')}" to line.substringAfter(' ')
+}
+extra["qavlenLibraryModules"] = libraryModules
+val gradlePluginTestPublicationProjects = libraryModules.keys + ":bom"
 
 val cleanGradlePluginTestRepository = tasks.register<Delete>("cleanGradlePluginTestRepository") {
     delete(gradlePluginTestRepository)

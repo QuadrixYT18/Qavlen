@@ -40,6 +40,9 @@ import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.function.BiFunction
+import java.util.function.Consumer
+import java.util.function.Function
 
 /** Connection and codec configuration. Authentication, TLS and replica-set options can also be supplied in [uri]. */
 public class MongoSettings private constructor(builder: Builder) {
@@ -105,12 +108,6 @@ public class MongoSettings private constructor(builder: Builder) {
     public companion object {
         @JvmStatic
         public fun builder(): Builder = Builder()
-
-        @JvmStatic
-        public fun connect(configure: Builder.() -> Unit): MongoStorage = connect(Builder().apply(configure).build())
-
-        @JvmStatic
-        public fun connect(settings: MongoSettings): MongoStorage = MongoStorage.open(settings)
     }
 }
 
@@ -128,14 +125,14 @@ public class MongoStorage private constructor(
     }
 
     /** Runs a callback in a MongoDB session transaction. Requires a replica set or sharded cluster. */
-    public fun <T> transaction(work: (ClientSession, MongoDatabase) -> T): T = client.startSession().use { session ->
-        session.withTransaction { TransactionValue(work(session, nativeDatabase)) }.value
+    public fun <T> transaction(work: BiFunction<ClientSession, MongoDatabase, T>): T = client.startSession().use { session ->
+        session.withTransaction { TransactionValue(work.apply(session, nativeDatabase)) }.value
     }
 
     private class TransactionValue<T>(val value: T)
 
     /** Driver retries may call [work] more than once. Keep external side effects out of the callback. */
-    public fun <T> transactionAsync(work: (ClientSession, MongoDatabase) -> T): CompletableFuture<T> =
+    public fun <T> transactionAsync(work: BiFunction<ClientSession, MongoDatabase, T>): CompletableFuture<T> =
         executor.submit { transaction(work) }
 
     /** Applies ordered, idempotent migrations. Run this during startup on one application instance at a time. */
@@ -148,7 +145,7 @@ public class MongoStorage private constructor(
             .toSet()
         val pending = migrations.filter { it.id !in known }
         pending.forEach { migration ->
-            migration.apply(nativeDatabase)
+            migration.apply.accept(nativeDatabase)
             history.insertOne(
                 org.bson.BsonDocument("_id", org.bson.BsonString(migration.id))
                     .append("description", org.bson.BsonString(migration.description)),
@@ -179,7 +176,7 @@ public class MongoStorage private constructor(
     }
 
     /** Enables direct use of MongoDB APIs such as change streams and GridFS. */
-    public fun <T> withDatabase(block: (MongoDatabase) -> T): T = block(nativeDatabase)
+    public fun <T> withDatabase(block: Function<MongoDatabase, T>): T = block.apply(nativeDatabase)
 
     /** Opens the native GridFS bucket API. The returned bucket shares this storage client's lifecycle. */
     @JvmOverloads
@@ -191,12 +188,13 @@ public class MongoStorage private constructor(
 
     public companion object {
         @JvmStatic
-        public fun connect(configure: MongoSettings.Builder.() -> Unit): MongoStorage = MongoSettings.connect(configure)
+        public fun connect(
+            configure: MongoSettings.Builder.() -> Unit,
+        ): MongoStorage = connect(MongoSettings.builder().apply(configure).build())
 
+        /** Opens the storage resource using the supplied settings. */
         @JvmStatic
-        public fun connect(settings: MongoSettings): MongoStorage = MongoSettings.connect(settings)
-
-        internal fun open(settings: MongoSettings): MongoStorage {
+        public fun connect(settings: MongoSettings): MongoStorage {
             val client = MongoClients.create(
                 MongoClientSettings.builder()
                     .applyConnectionString(settings.connectionString)
@@ -337,7 +335,7 @@ public class DocumentCollection<T : Any> internal constructor(
 }
 
 /** A named MongoDB schema or data migration. */
-public class MongoMigration(public val id: String, public val description: String, public val apply: (MongoDatabase) -> Unit) {
+public class MongoMigration(public val id: String, public val description: String, public val apply: Consumer<MongoDatabase>) {
     init {
         validateMigration(id, description)
     }

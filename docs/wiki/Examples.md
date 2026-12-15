@@ -24,10 +24,12 @@ The small configuration example in [Getting Started](Getting-Started) is the min
 - [Paper, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java): arena lifecycle, teams and reconnect handling.
 - [Minestom, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java): a standalone server using the game adapter.
 
-The Paper and Minestom examples also contain a small Kotlin or Java menu integration. See [Inventory and Menus](Inventory-and-Menus) for the API guide and migration from 0.5.7.
+The Paper and Minestom examples also contain a small Kotlin or Java menu integration. See [Inventory and Menus](Inventory-and-Menus) for the API guide.
 
 The Paper and Minestom game samples combine arena lifecycle, teams and reconnect handling. The JVM Kotlin example combines commands, typed configuration and translations.
 
 Run tasks and required environment variables are documented in each example's `README.md`. Do not put bot tokens in source files or Gradle scripts.
+
+## Independent consumers
 
 For builds outside the monorepo, see the [independent consumer checks](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer). They resolve the published Qavlen dependencies from JitPack and the Gradle Plugin Portal.

@@ -1,4 +1,7 @@
 pluginManagement {
+    plugins {
+        id("io.github.quadrixyt18.qavlen") version providers.gradleProperty("qavlenVerificationVersion").getOrElse("0.6.0")
+    }
     repositories {
         providers.gradleProperty("qavlenVerificationRepository").orNull?.let { maven(uri(it)) }
         gradlePluginPortal()
@@ -6,13 +9,12 @@ pluginManagement {
     }
 }
 
-dependencyResolutionManagement {
-    repositories {
-        providers.gradleProperty("qavlenVerificationRepository").orNull?.let { maven(uri(it)) }
-        mavenCentral()
-        maven("https://jitpack.io")
-        maven("https://repo.papermc.io/repository/maven-public/")
-    }
+plugins { id("io.github.quadrixyt18.qavlen") }
+
+dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS) }
+
+qavlenRepositories {
+    providers.gradleProperty("qavlenVerificationRepository").orNull?.let { libraryRepository.set(uri(it).toString()) }
 }
 
 rootProject.name = "qavlen-menu-consumers"

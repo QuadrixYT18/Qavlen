@@ -34,6 +34,10 @@ gradlePlugin {
     }
 }
 
+tasks.processResources {
+    from(rootProject.file("gradle/library-modules.txt")) { into("qavlen") }
+}
+
 tasks.jar {
     manifest.attributes["Implementation-Version"] = project.version
 }
@@ -43,35 +47,12 @@ dependencies {
 }
 
 val gradlePluginTestRepository = rootProject.layout.buildDirectory.dir("testkit-maven-repository")
-val gradlePluginTestPublicationTasks = listOf(
-    ":bom",
-    ":brigadier",
-    ":cache",
-    ":cache-redis",
-    ":commands",
-    ":commands-processor",
-    ":config",
-    ":core",
-    ":game:api",
-    ":game:minestom",
-    ":game:paper",
-    ":menu:api",
-    ":menu:core",
-    ":menu:paper",
-    ":menu:minestom",
-    ":language",
-    ":network",
-    ":platform:paper",
-    ":platform:velocity",
-    ":platform:jda",
-    ":scheduler",
-    ":serialization",
-    ":storage",
-    ":storage-sqlite",
-    ":storage-mongodb",
-    ":updater",
-    ":updater-paper",
-).map { path -> rootProject.project(path).tasks.matching { it.name == "publishMavenPublicationToTestKitRepository" } }
+
+@Suppress("UNCHECKED_CAST")
+val qavlenLibraryModules = rootProject.extra["qavlenLibraryModules"] as Map<String, String>
+val gradlePluginTestPublicationTasks = (qavlenLibraryModules.keys + ":bom").map { path ->
+    rootProject.project(path).tasks.matching { it.name == "publishMavenPublicationToTestKitRepository" }
+}
 
 val publishGradlePluginTestFixtures = tasks.register("publishGradlePluginTestFixtures") {
     group = "verification"
@@ -83,6 +64,7 @@ publishGradlePluginTestFixtures.configure { dependsOn(rootProject.tasks.named("c
 
 tasks.test {
     dependsOn(publishGradlePluginTestFixtures)
+    systemProperty("qavlen.test.cache", layout.buildDirectory.dir("testkit-project-cache").get().asFile.absolutePath)
     systemProperty("qavlen.test.version", project.version.toString())
     systemProperty("qavlen.test.repository", gradlePluginTestRepository.get().asFile.absolutePath)
 }

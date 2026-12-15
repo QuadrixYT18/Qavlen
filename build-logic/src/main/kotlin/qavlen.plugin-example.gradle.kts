@@ -13,7 +13,6 @@ tasks.named<ShadowJar>("shadowJar") {
     val prefix = "com.example.qavlen.libs"
     relocate("de.quadrixyt.qavlen", "$prefix.qavlen")
     relocate("org.yaml.snakeyaml", "$prefix.snakeyaml")
-    relocate("com.google.gson", "$prefix.gson")
     eachFile {
         if (path.startsWith("META-INF/services/") || path.endsWith(".kotlin_module")) {
             duplicatesStrategy = DuplicatesStrategy.INCLUDE

@@ -1,3 +1,27 @@
+public final class de/quadrixyt/qavlen/adventure/AdventureMessages {
+	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;)V
+	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;)V
+	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;Ljava/lang/String;)V
+	public synthetic fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun actionBar (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)V
+	public final fun getTranslations ()Lde/quadrixyt/qavlen/language/Translations;
+	public final fun locale (Lnet/kyori/adventure/audience/Audience;)Ljava/util/Locale;
+	public final fun render (Lde/quadrixyt/qavlen/language/MessageTemplate;Ljava/util/Locale;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
+	public final fun render (Ljava/util/Locale;Ljava/lang/String;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
+	public final fun render (Ljava/util/Locale;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Lnet/kyori/adventure/text/Component;
+	public final fun renderLines (Ljava/util/Locale;Ljava/lang/String;Ljava/util/Map;)Ljava/util/List;
+	public final fun renderLines (Ljava/util/Locale;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Ljava/util/List;
+	public final fun renderText (Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
+	public final fun renderText (Ljava/lang/String;Ljava/util/Locale;[Lde/quadrixyt/qavlen/language/Placeholder;)Lnet/kyori/adventure/text/Component;
+	public final fun send (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/util/Map;)V
+	public final fun send (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)V
+	public final fun sendText (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)V
+	public final fun title (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun title (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
+	public final fun title (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lnet/kyori/adventure/title/Title$Times;)V
+	public static synthetic fun title$default (Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lnet/kyori/adventure/title/Title$Times;ILjava/lang/Object;)V
+}
+
 public final class de/quadrixyt/qavlen/config/ConfigChange {
 	public final fun affects (Ljava/lang/String;)Z
 	public final fun getConfig ()Lde/quadrixyt/qavlen/config/ConfigFile;
@@ -450,6 +474,87 @@ public final class de/quadrixyt/qavlen/language/MessageTemplate$Segment$Text : d
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class de/quadrixyt/qavlen/language/Placeholder {
+	public static final field Companion Lde/quadrixyt/qavlen/language/Placeholder$Companion;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getName ()Ljava/lang/String;
+	public final fun getValue ()Ljava/lang/Object;
+	public fun hashCode ()I
+	public static final fun of (Ljava/lang/String;Ljava/lang/Object;)Lde/quadrixyt/qavlen/language/Placeholder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/language/Placeholder$Companion {
+	public final fun of (Ljava/lang/String;Ljava/lang/Object;)Lde/quadrixyt/qavlen/language/Placeholder;
+}
+
+public final class de/quadrixyt/qavlen/language/PlaceholderKt {
+	public static final fun placeholder (Ljava/lang/String;Ljava/lang/Object;)Lde/quadrixyt/qavlen/language/Placeholder;
+}
+
+public final class de/quadrixyt/qavlen/language/TranslationException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public final class de/quadrixyt/qavlen/language/TranslationIssue {
+	public fun <init> (Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/util/Locale;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/language/TranslationIssue;
+	public static synthetic fun copy$default (Lde/quadrixyt/qavlen/language/TranslationIssue;Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/language/TranslationIssue;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getKey ()Ljava/lang/String;
+	public final fun getLocale ()Ljava/util/Locale;
+	public final fun getMessage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/language/Translations {
+	public static final field Companion Lde/quadrixyt/qavlen/language/Translations$Companion;
+	public static final fun builder ()Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun contains (Ljava/util/Locale;Ljava/lang/String;)Z
+	public final fun format (Ljava/util/Locale;Ljava/lang/String;Ljava/util/Map;)Ljava/lang/String;
+	public final fun format (Ljava/util/Locale;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Ljava/lang/String;
+	public final fun formatPlaceholder (Lde/quadrixyt/qavlen/language/MessageTemplate$Segment$Placeholder;Ljava/util/Locale;Ljava/util/Map;)Ljava/lang/String;
+	public final fun getDefaultLocale ()Ljava/util/Locale;
+	public final fun getLocales ()Ljava/util/Set;
+	public final fun getZone ()Ljava/time/ZoneId;
+	public final fun isTranslated (Ljava/util/Locale;Ljava/lang/String;)Z
+	public final fun keys ()Ljava/util/Set;
+	public final fun keys (Ljava/util/Locale;)Ljava/util/Set;
+	public static synthetic fun keys$default (Lde/quadrixyt/qavlen/language/Translations;Ljava/util/Locale;ILjava/lang/Object;)Ljava/util/Set;
+	public final fun localizations (Ljava/lang/String;)Ljava/util/Map;
+	public final fun missingKeys (Ljava/util/Locale;)Ljava/util/Set;
+	public final fun reload ()V
+	public final fun render (Lde/quadrixyt/qavlen/language/MessageTemplate;Ljava/util/Locale;Ljava/util/Map;)Ljava/lang/String;
+	public final fun template (Ljava/util/Locale;Ljava/lang/String;)Lde/quadrixyt/qavlen/language/MessageTemplate;
+	public final fun validate ()Ljava/util/List;
+	public final fun validate (Ljava/util/Collection;)Ljava/util/List;
+}
+
+public final class de/quadrixyt/qavlen/language/Translations$Builder {
+	public final fun build ()Lde/quadrixyt/qavlen/language/Translations;
+	public final fun defaultLocale (Ljava/util/Locale;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun directory (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun editableResources (Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun editableResources (Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;Ljava/nio/file/Path;Ljava/lang/String;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public static synthetic fun editableResources$default (Lde/quadrixyt/qavlen/language/Translations$Builder;Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;Ljava/nio/file/Path;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun messages (Ljava/util/Locale;Ljava/util/Map;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun messages (Ljava/util/Locale;Ljava/util/Map;Ljava/lang/String;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public static synthetic fun messages$default (Lde/quadrixyt/qavlen/language/Translations$Builder;Ljava/util/Locale;Ljava/util/Map;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun resources (Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun resources (Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public static synthetic fun resources$default (Lde/quadrixyt/qavlen/language/Translations$Builder;Ljava/lang/ClassLoader;Ljava/lang/String;Ljava/util/List;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+	public final fun zone (Ljava/time/ZoneId;)Lde/quadrixyt/qavlen/language/Translations$Builder;
+}
+
+public final class de/quadrixyt/qavlen/language/Translations$Companion {
+	public final fun builder ()Lde/quadrixyt/qavlen/language/Translations$Builder;
+}
+
 public final class de/quadrixyt/qavlen/language/ValueFormatter {
 	public static final field INSTANCE Lde/quadrixyt/qavlen/language/ValueFormatter;
 	public static final fun format (Ljava/lang/Object;Ljava/lang/String;Ljava/util/Locale;)Ljava/lang/String;
@@ -458,5 +563,203 @@ public final class de/quadrixyt/qavlen/language/ValueFormatter {
 	public static final fun formatPlaceholder (Lde/quadrixyt/qavlen/language/MessageTemplate$Segment$Placeholder;Ljava/util/Map;Ljava/util/Locale;)Ljava/lang/String;
 	public static final fun formatPlaceholder (Lde/quadrixyt/qavlen/language/MessageTemplate$Segment$Placeholder;Ljava/util/Map;Ljava/util/Locale;Ljava/time/ZoneId;)Ljava/lang/String;
 	public static synthetic fun formatPlaceholder$default (Lde/quadrixyt/qavlen/language/MessageTemplate$Segment$Placeholder;Ljava/util/Map;Ljava/util/Locale;Ljava/time/ZoneId;ILjava/lang/Object;)Ljava/lang/String;
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Comment : java/lang/annotation/Annotation {
+	public abstract fun value ()[Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/serialization/ConfigBinding {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/serialization/ConfigBinding;
+	public static final fun bind (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/Class;)Ljava/lang/Object;
+	public static final fun bind (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/JsonCodec;)Ljava/lang/Object;
+	public static final fun bind (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+	public static final fun bind (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/JsonCodec;)Ljava/lang/Object;
+	public static synthetic fun bind$default (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/JsonCodec;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun bind$default (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/JsonCodec;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun getCodec ()Lde/quadrixyt/qavlen/serialization/JsonCodec;
+	public static final fun toMap (Ljava/lang/Object;)Ljava/util/Map;
+	public static final fun toMap (Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/JsonCodec;)Ljava/util/Map;
+	public static synthetic fun toMap$default (Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/JsonCodec;ILjava/lang/Object;)Ljava/util/Map;
+	public static final fun write (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Object;)V
+	public static final fun write (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/JsonCodec;)V
+	public static synthetic fun write$default (Lde/quadrixyt/qavlen/config/ConfigSection;Ljava/lang/String;Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/JsonCodec;ILjava/lang/Object;)V
+}
+
+public final class de/quadrixyt/qavlen/serialization/ConfigConflictException : de/quadrixyt/qavlen/config/ConfigConflictException {
+	public fun <init> (Ljava/lang/String;)V
+	public fun <init> (Ljava/lang/String;Ljava/lang/Throwable;)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Throwable;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+}
+
+public abstract class de/quadrixyt/qavlen/serialization/ConfigFileFormat : java/lang/Enum {
+	public static final field Companion Lde/quadrixyt/qavlen/serialization/ConfigFileFormat$Companion;
+	public static final field JSON Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public static final field TOML Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public static final field YAML Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public static final fun fromFileName (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public static fun values ()[Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+}
+
+public final class de/quadrixyt/qavlen/serialization/ConfigFileFormat$Companion {
+	public final fun fromFileName (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+}
+
+public final class de/quadrixyt/qavlen/serialization/Configs {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/serialization/Configs;
+	public static final fun encode (Ljava/lang/Object;)Ljava/lang/String;
+	public static final fun encode (Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;)Ljava/lang/String;
+	public static final fun encode (Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/JsonCodec;)Ljava/lang/String;
+	public static synthetic fun encode$default (Ljava/lang/Object;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/JsonCodec;ILjava/lang/Object;)Ljava/lang/String;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/Class;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static final fun open (Ljava/nio/file/Path;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static synthetic fun open$default (Ljava/nio/file/Path;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static final fun parse (Ljava/lang/String;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static final fun parse (Ljava/lang/String;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static synthetic fun parse$default (Ljava/lang/String;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static final fun read (Ljava/io/InputStream;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static final fun read (Ljava/io/InputStream;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+	public static synthetic fun read$default (Ljava/io/InputStream;Ljava/lang/Class;Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfig;
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Configuration : java/lang/annotation/Annotation {
+	public abstract fun header ()[Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/serialization/JsonCodec {
+	public static final field Companion Lde/quadrixyt/qavlen/serialization/JsonCodec$Companion;
+	public static final fun builder ()Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun convert (Ljava/lang/Object;Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun decode (Ljava/io/InputStream;Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun decode (Ljava/lang/String;Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun decode (Ljava/lang/String;Ltools/jackson/core/type/TypeReference;)Ljava/lang/Object;
+	public final fun decode ([BLjava/lang/Class;)Ljava/lang/Object;
+	public final fun decodeList (Ljava/lang/String;Ljava/lang/Class;)Ljava/util/List;
+	public final fun decodeMap (Ljava/lang/String;Ljava/lang/Class;)Ljava/util/Map;
+	public final fun encode (Ljava/lang/Object;)Ljava/lang/String;
+	public final fun encodeToBytes (Ljava/lang/Object;)[B
+	public static final fun getDefault ()Lde/quadrixyt/qavlen/serialization/JsonCodec;
+	public final fun toBuilder ()Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+}
+
+public final class de/quadrixyt/qavlen/serialization/JsonCodec$Builder {
+	public final fun build ()Lde/quadrixyt/qavlen/serialization/JsonCodec;
+	public final fun caseInsensitiveEnums (Z)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun failOnUnknownProperties (Z)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun module (Ltools/jackson/databind/JacksonModule;)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun prettyPrint (Z)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun propertyNaming (Ltools/jackson/databind/PropertyNamingStrategy;)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun stringType (Ljava/lang/Class;Ljava/util/function/Function;Ljava/util/function/Function;)Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+}
+
+public final class de/quadrixyt/qavlen/serialization/JsonCodec$Companion {
+	public final fun builder ()Lde/quadrixyt/qavlen/serialization/JsonCodec$Builder;
+	public final fun getDefault ()Lde/quadrixyt/qavlen/serialization/JsonCodec;
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Length : java/lang/annotation/Annotation {
+	public abstract fun max ()I
+	public abstract fun min ()I
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/NotBlank : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Pattern : java/lang/annotation/Annotation {
+	public abstract fun regex ()Ljava/lang/String;
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Range : java/lang/annotation/Annotation {
+	public abstract fun max ()D
+	public abstract fun min ()D
+}
+
+public abstract interface annotation class de/quadrixyt/qavlen/serialization/Required : java/lang/annotation/Annotation {
+}
+
+public final class de/quadrixyt/qavlen/serialization/SerializationException : java/lang/RuntimeException {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)V
+	public final fun getPath ()Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/serialization/TypedConfig {
+	public final fun addListener (Ljava/util/function/Consumer;)Ljava/lang/AutoCloseable;
+	public final fun encode ()Ljava/lang/String;
+	public final fun getFile ()Ljava/nio/file/Path;
+	public final fun getFormat ()Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public final fun getOptions ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;
+	public final fun getType ()Ljava/lang/Class;
+	public final fun getUnknownKeys ()Ljava/util/Set;
+	public final fun getValue ()Ljava/lang/Object;
+	public final fun reload ()Ljava/lang/Object;
+	public final fun reloadIfModified ()Z
+	public final fun save ()Z
+	public final fun save (Z)Z
+	public static synthetic fun save$default (Lde/quadrixyt/qavlen/serialization/TypedConfig;ZILjava/lang/Object;)Z
+	public final fun set (Ljava/lang/Object;)Ljava/lang/Object;
+	public fun toString ()Ljava/lang/String;
+	public final fun update (Ljava/util/function/UnaryOperator;)Ljava/lang/Object;
+	public final synthetic fun update (Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class de/quadrixyt/qavlen/serialization/TypedConfigOptions {
+	public static final field Companion Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Companion;
+	public static final fun builder ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public static final fun defaults ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;
+	public final fun getBackups ()Z
+	public final fun getBundled ()Ljava/lang/ClassLoader;
+	public final fun getCodec ()Lde/quadrixyt/qavlen/serialization/JsonCodec;
+	public final fun getFormat ()Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;
+	public final fun getMigrations ()Ljava/util/List;
+	public final fun getPrefix ()Ljava/lang/String;
+	public final fun getUnknownKeys ()Lde/quadrixyt/qavlen/serialization/UnknownKeys;
+	public final fun getValidators ()Ljava/util/List;
+	public final fun getVersion ()Ljava/lang/Integer;
+	public final fun getVersionKey ()Ljava/lang/String;
+	public final fun getWriteDefaults ()Z
+}
+
+public final class de/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder {
+	public final fun backups (Z)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun build ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;
+	public final fun bundled (Ljava/lang/Class;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun bundled (Ljava/lang/ClassLoader;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun codec (Lde/quadrixyt/qavlen/serialization/JsonCodec;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun environment (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun environment (Ljava/lang/String;Ljava/util/Map;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public static synthetic fun environment$default (Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun format (Lde/quadrixyt/qavlen/serialization/ConfigFileFormat;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun migration (ILde/quadrixyt/qavlen/config/ConfigMigration$Migrator;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun overrides (Ljava/util/Map;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun prefix (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun systemProperties (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun systemProperties (Ljava/lang/String;Ljava/util/Map;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public static synthetic fun systemProperties$default (Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;Ljava/lang/String;Ljava/util/Map;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun unknownKeys (Lde/quadrixyt/qavlen/serialization/UnknownKeys;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun validator (Lde/quadrixyt/qavlen/serialization/TypedValidator;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun version (I)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun version (ILjava/lang/String;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public static synthetic fun version$default (Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;ILjava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun writeDefaults (Z)Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+}
+
+public final class de/quadrixyt/qavlen/serialization/TypedConfigOptions$Companion {
+	public final fun builder ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions$Builder;
+	public final fun defaults ()Lde/quadrixyt/qavlen/serialization/TypedConfigOptions;
+}
+
+public abstract interface class de/quadrixyt/qavlen/serialization/TypedValidator {
+	public abstract fun validate (Ljava/lang/Object;)Ljava/util/List;
+}
+
+public final class de/quadrixyt/qavlen/serialization/UnknownKeys : java/lang/Enum {
+	public static final field KEEP Lde/quadrixyt/qavlen/serialization/UnknownKeys;
+	public static final field REMOVE Lde/quadrixyt/qavlen/serialization/UnknownKeys;
+	public static final field WARN Lde/quadrixyt/qavlen/serialization/UnknownKeys;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/quadrixyt/qavlen/serialization/UnknownKeys;
+	public static fun values ()[Lde/quadrixyt/qavlen/serialization/UnknownKeys;
 }
 

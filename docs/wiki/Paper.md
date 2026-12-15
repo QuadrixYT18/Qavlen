@@ -61,7 +61,7 @@ On Folia there is no main thread; never touch an entity or block from another re
 
 ## Inventory menus
 
-Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources, and migration from 0.5.7.
+Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources,.
 
 ## Events
 

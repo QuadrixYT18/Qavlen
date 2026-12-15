@@ -1,6 +1,6 @@
 # Serialization
 
-`qavlen-serialization` wraps Jackson 3 with defaults suited for application data.
+The `qavlen-config` module includes a Jackson 3 codec for application data, in the `de.quadrixyt.qavlen.serialization` package.
 
 ```kotlin
 val codec = JsonCodec.default

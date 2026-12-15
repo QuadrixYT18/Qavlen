@@ -2,11 +2,11 @@
 
 ## Choosing an API
 
-Use `qavlen-config` when you want to read and update individual paths without adding Jackson. Add `qavlen-serialization` when a whole configuration should be bound to a Kotlin data class, Java record or bean, or when you need TOML, typed validation and external value sources. The artifacts stay separate so simple YAML and JSON use does not gain a Jackson dependency.
+Choose the path-based API for individual values, or bind an entire file to a Kotlin data class, Java record or bean. Both are included in `qavlen-config`. Use the typed API for TOML, validation and external value sources.
 
 Both APIs are documented on this page; typed configuration begins at [Binding a section to a class](#binding-a-section-to-a-class).
 
-`qavlen-config` reads and writes YAML (SnakeYAML) and JSON (Gson) documents through paths such as `database.port`. The typed API is included below and requires the separate `qavlen-serialization` artifact.
+The path-based API reads and writes YAML and JSON through keys such as `database.port`. Qavlen uses SnakeYAML for YAML and Jackson for JSON.
 
 For files, `ConfigFile.load(path)` chooses YAML or JSON from `.yml`, `.yaml` or `.json`. Use `YamlConfig` or `JsonConfig` when you want the concrete format in the type; use `Configs.open<T>(path)` for the data-class API.
 
@@ -86,7 +86,7 @@ player.sendMessage(config.getComponent("messages.welcome", Map.of("player", play
 
 ## Data classes
 
-With `qavlen-serialization` on the classpath, sections can be read into Kotlin data classes, records or Java beans:
+With `qavlen-config` on the classpath, sections can be read into Kotlin data classes, records or Java beans:
 
 ```kotlin
 data class DatabaseSettings(
@@ -219,7 +219,7 @@ The version is stored under `config-version` (configurable); a file without it i
 
 ## Typed configuration
 
-Typed configurations bind a whole file to a class: a Kotlin data class with default values, a Java record or a Java bean. They live in `qavlen-serialization`, so plugins that only need the path-based [Configuration](#choosing-an-api) API do not pull in Jackson.
+Typed configurations bind a whole file to a class: a Kotlin data class with default values, a Java record or a Java bean. Use `qavlen-config` for both typed files and [path-based access](#choosing-an-api).
 
 ```kotlin
 @Configuration("Example plugin configuration")

@@ -4,6 +4,6 @@ plugins {
 
 dependencies {
     api(project(":cache"))
-    api(project(":serialization"))
+    api(project(":config"))
     api(libs.jedis)
 }

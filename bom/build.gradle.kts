@@ -7,36 +7,12 @@ javaPlatform {
     allowDependencies()
 }
 
+@Suppress("UNCHECKED_CAST")
+val qavlenLibraryModules = rootProject.extra["qavlenLibraryModules"] as Map<String, String>
+
 dependencies {
     constraints {
-        listOf(
-            "qavlen-core",
-            "qavlen-config",
-            "qavlen-language",
-            "qavlen-commands",
-            "qavlen-serialization",
-            "qavlen-network",
-            "qavlen-storage",
-            "qavlen-storage-sqlite",
-            "qavlen-storage-mongodb",
-            "qavlen-cache",
-            "qavlen-cache-redis",
-            "qavlen-scheduler",
-            "qavlen-updater",
-            "qavlen-updater-paper",
-            "qavlen-commands-processor",
-            "qavlen-brigadier",
-            "qavlen-paper",
-            "qavlen-velocity",
-            "qavlen-jda",
-            "qavlen-game-api",
-            "qavlen-game-paper",
-            "qavlen-game-minestom",
-            "qavlen-menu-api",
-            "qavlen-menu-core",
-            "qavlen-menu-paper",
-            "qavlen-menu-minestom",
-        ).forEach { artifact ->
+        qavlenLibraryModules.values.forEach { artifact ->
             api("com.github.QuadrixYT18.Qavlen:$artifact:${project.version}")
         }
     }

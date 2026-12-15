@@ -1,6 +1,6 @@
 # Java Usage
 
-Every API is designed to be called from Java without Kotlin function types, `Pair` or `Unit`.
+Start with the [Gradle plugin setup](Installation#install-with-the-gradle-plugin). Java uses static factories, builders, callback interfaces and `CompletableFuture` methods for asynchronous work. Close owned clients, schedulers and workflows with try-with-resources or the platform shutdown hook.
 
 - Factories are static: `YamlConfig.load(path)`, `Translations.builder()`, `CommandDefinition.builder("coins")`, `Database.mariadb(...)`.
 - Optional parameters have overloads (`@JvmOverloads`).
@@ -11,11 +11,12 @@ Every API is designed to be called from Java without Kotlin function types, `Pai
 Annotated commands use the javac processor:
 
 ```kotlin
-dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
-    implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands")
-    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor")
+plugins {
+    java
+    id("io.github.quadrixyt18.qavlen")
 }
+
+qavlen { processors { commands() } }
 ```
 
 ```java

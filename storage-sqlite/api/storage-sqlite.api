@@ -46,8 +46,6 @@ public final class de/quadrixyt/qavlen/storage/sqlite/SQLiteSettings {
 	public final fun getForeignKeys ()Z
 	public final fun getPragmas ()Ljava/util/Map;
 	public final fun getWal ()Z
-	public static final fun open (Lde/quadrixyt/qavlen/storage/sqlite/SQLiteSettings;)Lde/quadrixyt/qavlen/storage/sqlite/SQLiteDatabase;
-	public static final fun open (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/sqlite/SQLiteDatabase;
 }
 
 public final class de/quadrixyt/qavlen/storage/sqlite/SQLiteSettings$Builder {
@@ -63,7 +61,5 @@ public final class de/quadrixyt/qavlen/storage/sqlite/SQLiteSettings$Builder {
 
 public final class de/quadrixyt/qavlen/storage/sqlite/SQLiteSettings$Companion {
 	public final fun builder ()Lde/quadrixyt/qavlen/storage/sqlite/SQLiteSettings$Builder;
-	public final fun open (Lde/quadrixyt/qavlen/storage/sqlite/SQLiteSettings;)Lde/quadrixyt/qavlen/storage/sqlite/SQLiteDatabase;
-	public final fun open (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/storage/sqlite/SQLiteDatabase;
 }
 

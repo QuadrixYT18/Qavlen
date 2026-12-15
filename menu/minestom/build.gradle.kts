@@ -7,7 +7,7 @@ publishing.publications.named<org.gradle.api.publish.maven.MavenPublication>("ma
 }
 
 dependencies {
-    api(project(":menu:core"))
+    api(project(":menu"))
     compileOnly(libs.minestom)
     testImplementation(libs.minestom)
 }
