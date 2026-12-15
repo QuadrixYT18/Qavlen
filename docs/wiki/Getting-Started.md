@@ -7,7 +7,7 @@ Use this guide to run a standalone Java or Kotlin application that reads a YAML 
 In `settings.gradle.kts`, apply Qavlen so it configures repositories:
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.1" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.2" }
 rootProject.name = "qavlen-config-example"
 ```
 

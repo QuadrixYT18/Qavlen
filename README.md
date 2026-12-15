@@ -16,7 +16,7 @@ Use JDK 25 and the Gradle wrapper. Apply `io.github.quadrixyt18.qavlen` in your 
 | Use Gradle without the plugin or use Maven | [Manual JitPack installation](docs/wiki/Installation.md#manual-installation) |
 | Upgrade an existing 0.5.9 project | [Migration guide](docs/wiki/Migration-Guides.md) |
 
-The current release is [0.6.1](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.1). See the [independent consumers](examples/consumer/README.md) for local publication and verification examples.
+The current release is [0.6.2](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.2). See the [independent consumers](examples/consumer/README.md) for local publication and verification examples.
 
 ## Libraries
 

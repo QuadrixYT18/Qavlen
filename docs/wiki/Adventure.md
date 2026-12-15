@@ -14,7 +14,7 @@ Qavlen compiles against Adventure but does not bring it along: `compileOnly` mea
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.1"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.2"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
     implementation("net.kyori:adventure-api:5.2.0")
     implementation("net.kyori:adventure-text-minimessage:5.2.0")
