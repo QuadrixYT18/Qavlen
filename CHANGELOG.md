@@ -1,4 +1,10 @@
-# Qavlen 0.6.1 - Repository layout
+# Qavlen 0.6.2 - Publishing fixes
+
+## 0.6.2 - 2026-12-15
+
+- Make the module layout check compatible with the Python version used by JitPack.
+- Detect JitPack build failures immediately during release verification.
+- Update installation examples and consumer defaults to 0.6.2.
 
 ## 0.6.1 - 2026-12-15
 
