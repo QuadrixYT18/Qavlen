@@ -2,9 +2,16 @@
 
 The Gradle plugin selects Qavlen modules, imports the matching BOM and adds platform adapters. Server and service APIs remain the consumer project's responsibility.
 
-The configured plugin ID and implementation Maven group are `io.github.quadrixyt18.qavlen`. The Java and Kotlin packages remain `de.quadrixyt.qavlen`. Gradle resolves this plugin only when the exact ID and version are listed in the Plugin Portal; otherwise use the manual coordinates in [Installation](Installation).
+The plugin ID is `io.github.quadrixyt18.qavlen`. Use `0.5.9` in `plugins {}`. Imports in Java and Kotlin use `de.quadrixyt.qavlen`. For a complete project with a deployable JAR, follow the [Paper quickstart](Paper-Quickstart).
 
-## Minimal setup
+| Where | What to set |
+| --- | --- |
+| `settings.gradle.kts` → `pluginManagement` | Gradle Plugin Portal for the build plugin |
+| `settings.gradle.kts` → `dependencyResolutionManagement` | JitPack for Qavlen and the repositories needed by your other dependencies |
+| `build.gradle.kts` → `plugins` | Java or Kotlin, Qavlen, and Shadow if packaging a server plugin |
+| `build.gradle.kts` → `qavlen` | Platform and the Qavlen modules your code uses |
+
+## Configure Gradle
 
 Plugin resolution uses the Gradle Plugin Portal. The Qavlen modules and BOM resolve from JitPack, so add JitPack to dependency repositories:
 
@@ -28,12 +35,12 @@ dependencyResolutionManagement {
 // build.gradle.kts
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen {
     platform("paper")
-    modules { core() }
+    modules { config() }
 }
 ```
 
@@ -41,15 +48,15 @@ The plugin JAR carries its own version and uses it for Qavlen libraries by defau
 
 ```kotlin
 qavlen {
-    version.set("0.5.7")
+    version.set("0.5.9")
     platform("standalone")
     modules { config() }
 }
 ```
 
-A plain semantic version such as `0.5.7` maps to JitPack tag `v0.5.7`. A version already beginning with `v`, a commit ID or a branch version is passed to JitPack as written. The plugin and library versions are independent: the Plugin Portal version has no `v` prefix; JitPack release tags do.
+A plain semantic version such as `0.5.9` maps to JitPack tag `v0.5.9`. A value already beginning with `v`, a commit ID or a branch version is passed to JitPack as written. Set this override only when your project deliberately uses a different library version from the build plugin.
 
-The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.7 requires Java 25.
+The plugin does not change the consumer's Java toolchain and does not add Paper, Velocity, Minestom or JDA APIs. Qavlen 0.5.9 requires Java 25.
 
 ## Platforms and modules
 
@@ -114,14 +121,14 @@ qavlen {
 
 ## Platform quickstarts
 
-These snippets use plugin version `0.5.7` and assume that exact version is listed in the Plugin Portal. The first public listing is still pending. The Qavlen plugin adds the selected Qavlen adapter; each platform API remains an application dependency.
+Use the repositories above and JDK 25. Each build declares its own platform API. The Paper and Velocity snippets select dependencies; for deployment, also provide plugin metadata and use Shadow to package Qavlen.
 
 ### Paper
 
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen { platform("paper"); modules { config() } }
@@ -134,7 +141,7 @@ dependencies { compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable") }
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen { platform("velocity"); modules { commands() } }
@@ -148,7 +155,7 @@ dependencies { compileOnly("com.velocitypowered:velocity-api:4.3.1") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen { platform("minestom"); modules { game() } }
@@ -163,7 +170,7 @@ application { mainClass.set("example.MainKt") }
 plugins {
     java
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen { platform("jda") }
@@ -178,7 +185,7 @@ application { mainClass.set("example.Bot") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen { platform("standalone"); modules { config() } }
@@ -198,7 +205,7 @@ Convenience methods are available for each scope: `api(name)`, `implementation(n
 ```kotlin
 plugins {
     `java-library`
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen {
@@ -211,7 +218,7 @@ For every configuration used by selected modules, the plugin adds `qavlen-bom` a
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -237,7 +244,7 @@ Kotlin DSL:
 plugins {
     kotlin("jvm") version "2.4.21"
     id("com.google.devtools.ksp") version "2.3.14"
-    id("io.github.quadrixyt18.qavlen") version "0.5.7"
+    id("io.github.quadrixyt18.qavlen") version "0.5.9"
 }
 
 qavlen {
@@ -252,7 +259,7 @@ Groovy DSL:
 ```groovy
 plugins {
     id 'java'
-    id 'io.github.quadrixyt18.qavlen' version '0.5.7'
+    id 'io.github.quadrixyt18.qavlen' version '0.5.9'
 }
 
 qavlen {
@@ -266,21 +273,9 @@ Use the consumer's normal Gradle plugin declarations for Kotlin, KSP, Shadow and
 
 ## Shadow and relocation
 
-Apply Shadow yourself. `shadow { relocate(from, to) }` records validated Java package names and applies them to `shadowJar` when the Shadow plugin is present. The plugin enables service-file merging and processes Kotlin module metadata using targeted duplicate handling. Platform APIs should remain `compileOnly` and must not be shaded.
+With Qavlen 0.5.9 and Shadow 9.6.1, applying both plugins directly can fail while Gradle creates `shadowJar`. Use the [standalone Shadow task in the Paper quickstart](Paper-Quickstart#2-configure-the-build) to keep the Qavlen DSL, or use the [manual Qavlen BOM](Installation#gradle) with an existing Shadow build.
 
-```kotlin
-plugins {
-    id("com.gradleup.shadow") version "9.6.1"
-}
-
-qavlen {
-    platform("velocity")
-    modules { commands() }
-    shadow {
-        relocate("de.quadrixyt.qavlen", "example.plugin.internal.qavlen")
-    }
-}
-```
+Keep server APIs on `compileOnly`. Bundle your runtime dependencies, merge service files, preserve Kotlin module metadata, and relocate Qavlen into a namespace unique to your plugin. Keep the SQLite driver's package and native assets intact when using that module.
 
 ## Metadata
 
@@ -328,7 +323,7 @@ Velocity settings: `id`, `name`, `description`, `url`, `authors`, `mainClass`, `
 - `qavlenDoctor` reports common configuration problems and the local Java version used by Qavlen run tasks.
 - `qavlenDependencies` lists selected modules and dependency scopes.
 - `qavlenGenerateMetadata` and `qavlenGenerateVelocityMetadata` generate requested platform metadata.
-- `qavlenVerifyJar` builds and checks the JAR for required metadata and accidentally bundled platform APIs. It checks `shadowJar` when Shadow is applied.
+- `qavlenVerifyJar` checks the ordinary JAR for required metadata and accidentally bundled platform APIs. When you register a standalone Shadow task as in the quickstart, inspect its separate output before deploying it.
 - `qavlenPaperRun` runs a Paper server JAR you provide. Defaults are `run/paper/server.jar`, `run/paper`, and `nogui`.
 - `qavlenMinestomRun` is registered when Gradle's `application` plugin is applied. Set `minestomMainClass` to the application's entry point.
 
@@ -359,4 +354,4 @@ The plugin declares Configuration Cache compatibility in its Plugin Portal metad
 
 ## Manual installation
 
-If the plugin ID/version is not listed in the Plugin Portal, add JitPack and the BOM manually. Use the version of a published Git tag, including its leading `v`; see [Installation](Installation) for Maven coordinates and platform API repositories.
+For Maven or a Gradle build that declares its dependencies directly, see [Installation](Installation). The BOM and library coordinates use the JitPack tag `v0.5.9`.

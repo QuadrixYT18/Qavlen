@@ -1,6 +1,6 @@
 # Menus
 
-Qavlen 0.5.8 replaces the earlier menu API with a shared definition and per-player sessions. The 0.5.8 release is still in development; use the released 0.5.7 coordinates for existing projects until 0.5.8 is published.
+Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.5.9, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
 
 The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 
