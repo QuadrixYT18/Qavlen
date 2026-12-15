@@ -9,7 +9,7 @@ Use `UpdateChecker` for check-only behavior. Enable download or staging explicit
 ```kotlin
 repositories { mavenCentral(); maven("https://jitpack.io") }
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
 }
 ```

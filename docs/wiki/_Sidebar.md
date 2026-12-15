@@ -8,6 +8,7 @@
 
 **Platforms**
 
+- [Paper quickstart](Paper-Quickstart)
 - [Paper and Folia](Paper)
 - [Velocity](Velocity)
 - [JDA](JDA)

@@ -2,6 +2,8 @@
 
 `qavlen-paper` targets Paper 26.3 and is safe to use on Folia when you follow the threading notes below. Declare `paper-api` as `compileOnly`.
 
+Follow the [Paper quickstart](Paper-Quickstart) to add Qavlen to a new project, generate metadata and build the JAR. The examples below assume the Paper adapter is already available.
+
 ## Commands
 
 ```kotlin
@@ -59,7 +61,7 @@ On Folia there is no main thread; never touch an entity or block from another re
 
 ## Inventory menus
 
-Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources, and migration from 0.5.5.
+Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources, and migration from 0.5.7.
 
 ## Events
 

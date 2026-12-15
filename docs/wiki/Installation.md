@@ -1,6 +1,6 @@
 # Installation
 
-Qavlen libraries are published on JitPack under `com.github.QuadrixYT18.Qavlen`. Use a published Git tag with its leading `v`. The general examples below use `v0.5.7`. The SQLite, MongoDB and Paper updater artifacts require `v0.5.9` once available on JitPack.
+Use JDK 25. Choose the [Gradle plugin](Gradle-Plugin) to select modules with the `qavlen {}` DSL, or use the manual coordinates below for Gradle or Maven. The build plugin is version `0.5.9` on the Gradle Plugin Portal. Qavlen library artifacts use the tag `v0.5.9` on JitPack under `com.github.QuadrixYT18.Qavlen`.
 
 ## Gradle
 
@@ -13,7 +13,7 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -36,7 +36,7 @@ Add JitPack as a repository and import the BOM through dependency management:
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.5.7</version>
+      <version>v0.5.9</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -64,7 +64,7 @@ The [platform pages](Home#platforms) describe adapter-specific setup. With `qavl
 
 ## Command annotation processors
 
-The processor is a build-time dependency, not a runtime dependency. For Kotlin, apply Kotlin JVM and KSP and add `qavlen-commands-processor` to `ksp`. For Java, apply `java` and use `annotationProcessor`. The [Gradle plugin](Gradle-Plugin) can configure the matching processor when it is available from the Plugin Portal.
+The processor is a build-time dependency, not a runtime dependency. For Kotlin, apply Kotlin JVM and KSP and add `qavlen-commands-processor` to `ksp`. For Java, apply `java` and use `annotationProcessor`. The [Gradle plugin](Gradle-Plugin) can configure the matching processor using `processors { commandsKsp() }` or `processors { commandsJavac() }`.
 
 ## Gradle plugin
 

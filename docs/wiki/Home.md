@@ -4,9 +4,10 @@ Qavlen provides optional Kotlin and Java libraries for JVM applications. Platfor
 
 ## Start here
 
-1. [Getting Started](Getting-Started) sets up a small project.
-2. [Installation](Installation) explains repositories, coordinates and platform APIs.
-3. Choose a [module](#modules) or [platform integration](#platforms) for the next step.
+- [Paper quickstart](Paper-Quickstart) builds and installs a Paper plugin from scratch.
+- [Getting Started](Getting-Started) runs a standalone configuration example.
+- [Installation](Installation) explains the Gradle plugin, JitPack BOM, and Maven setup.
+- [Gradle Plugin](Gradle-Plugin) lists selectors, dependency scopes, and tasks.
 
 ## Modules
 

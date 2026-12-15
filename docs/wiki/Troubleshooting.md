@@ -2,7 +2,7 @@
 
 ## Plugin not found
 
-**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.7'] was not found`
+**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.5.9'] was not found`
 
 1. Confirm the requested plugin ID and version appear in the Plugin Portal listing. A not-yet-listed version cannot resolve from `plugins {}`.
 2. Add `gradlePluginPortal()` to `pluginManagement.repositories` in `settings.gradle.kts`.
@@ -14,15 +14,15 @@
 **Error:** `Could not find com.github.QuadrixYT18.Qavlen:qavlen-bom:<version>`
 
 - Add `maven("https://jitpack.io")` to dependency resolution in `settings.gradle.kts` when repository mode is centralized.
-- Manual coordinates use the release Git tag, including its `v` prefix. Version `v0.5.7` becomes available when the release is published; until then use `v0.5.6`.
-- The Gradle plugin maps a numeric release such as `0.5.7` to `v0.5.7`. To override its default library version, set `qavlen { version.set("0.5.7") }`; use an existing JitPack tag, branch snapshot or commit hash.
+- Use `v0.5.9` for the BOM or other direct Qavlen library dependencies. Keep `0.5.9` in `plugins {}`.
+- The Gradle plugin maps a numeric release such as `0.5.9` to `v0.5.9`. To override its default library version, set `qavlen { version.set("0.5.9") }`; use an existing JitPack tag, branch snapshot or commit hash.
 - Open the JitPack build log for the exact tag and check that all module JARs and `qavlen-bom` were published.
 
 ## Wrong Java version
 
 **Error:** `UnsupportedClassVersionError` or `Execution failed for task ...: Kotlin compilation ... JVM target`
 
-Qavlen 0.5.7 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
+Qavlen 0.5.9 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
 
 ## Missing KSP plugin
 
@@ -40,7 +40,7 @@ Select `processors { commandsKsp() }` for Kotlin or `processors { commandsJavac(
 
 **Error:** `The game-paper adapter requires platform('paper').` or a missing platform module diagnostic.
 
-Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.7.
+Select one platform with `platform("paper")`, `platform("velocity")`, `platform("minestom")`, `platform("jda")`, or `platform("standalone")`. `game()` adds the Paper or Minestom adapter only for those targets. Velocity and JDA game adapters are not included in 0.5.9.
 
 ## Platform API is missing
 
@@ -50,11 +50,13 @@ Qavlen platform artifacts do not bundle their server APIs. Add Paper or Velocity
 
 ## Shadow and relocation issues
 
+If Gradle reports `Could not create task ':shadowJar'` followed by `NamedDomainObjectProvider.configure(Action)` with Qavlen 0.5.9, follow the [Paper quickstart's standalone Shadow task](Paper-Quickstart#2-configure-the-build). If you already have a Shadow build, use the [manual BOM setup](Installation#gradle).
+
 **Symptom:** duplicate service-file warnings, Kotlin metadata warnings or `NoClassDefFoundError` after deployment.
 
 - Keep platform APIs on `compileOnly` so they are not bundled.
 - Apply Shadow and build the `shadowJar` artifact; do not deploy the thin `jar` if your plugin needs Qavlen classes bundled.
-- Relocate Qavlen and any bundled third-party libraries that can conflict with other plugins.
+- Relocate Qavlen into your own package namespace. If you use SQLite, keep the `org.sqlite` package and its native resources intact.
 - Merge Java service descriptors. Qavlen's plugin and examples use targeted duplicate strategies for `META-INF/services/**` and `.kotlin_module` resources.
 - On Paper, Kotlin can be declared in Paper's `libraries`; on Velocity, bundle and relocate Kotlin when the plugin uses it.
 
