@@ -1,6 +1,6 @@
 # GitHub auto-updater demos for Paper and Folia
 
-These independent Kotlin and Java consumer projects use the public Qavlen Gradle plugin, configure Qavlen's YAML and Paper command APIs, and package their dependencies with Shadow. Build with JDK 25 from this directory after the Qavlen 0.5.9 publications are available.
+These independent Kotlin and Java consumer projects use the public Qavlen Gradle plugin, configure Qavlen's YAML and Paper command APIs, and package their dependencies with Shadow. Build with JDK 25 from this directory.
 
 ```powershell
 ..\..\..\gradlew.bat -p . build
