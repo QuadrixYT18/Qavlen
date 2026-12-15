@@ -1,13 +1,13 @@
 # Getting Started
 
-Use this guide to run a standalone Java or Kotlin application that reads a YAML file. For a Minecraft server plugin, go directly to the [Paper quickstart](Paper-Quickstart). You need JDK 25 and a Gradle wrapper. If you have Gradle installed, generate the wrapper with `gradle wrapper --gradle-version 9.9.1`.
+Use this guide to run a standalone Java or Kotlin application that reads a YAML file. For a Minecraft server plugin, go directly to the [Paper quickstart](Paper-Quickstart.md). You need JDK 25 and a Gradle wrapper. If you have Gradle installed, generate the wrapper with `gradle wrapper --gradle-version 9.9.1`.
 
 ## 1. Configure Gradle
 
 In `settings.gradle.kts`, apply Qavlen so it configures repositories:
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.0" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.1" }
 rootProject.name = "qavlen-config-example"
 ```
 
@@ -59,4 +59,4 @@ Run `.\gradlew.bat run` on Windows or `./gradlew run` on Linux or macOS. The exa
 
 For Java, replace the Kotlin plugin declaration with `java`, use `java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }`, and point `application.mainClass` at the class with your `public static void main(String[] args)` method. Use the same `YamlConfig.load(Path.of("config.yml"))` API.
 
-See [Java usage](Java-Usage), [the runnable Kotlin consumer](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/plugin-smoke), or [manual Maven and Gradle installation](Installation).
+See [Java usage](Java-Usage.md), [the runnable Kotlin consumer](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/plugin-smoke), or [manual Maven and Gradle installation](Installation.md#manual-installation).

@@ -14,7 +14,7 @@ Qavlen compiles against Adventure but does not bring it along: `compileOnly` mea
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.1"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
     implementation("net.kyori:adventure-api:5.2.0")
     implementation("net.kyori:adventure-text-minimessage:5.2.0")
@@ -61,7 +61,7 @@ The rules for each case:
 | Placeholder without a value | stays visible as `{player}` or `<player>` |
 | `{{` and `}}` | literal braces |
 
-Values are formatted with `Locale.ROOT`, so `{coins:number}` gives `1,500` on every machine. All styles from [Language & Localization](Language-and-Localization) work, including dates, durations and `choice` plurals. Use translations when the format should follow the player's language.
+Values are formatted with `Locale.ROOT`, so `{coins:number}` gives `1,500` on every machine. All styles from [Language & Localization](Language-and-Localization.md) work, including dates, durations and `choice` plurals. Use translations when the format should follow the player's language.
 
 Placeholders can be written in braces or as MiniMessage tags; both forms work in configurations and translations:
 
@@ -94,7 +94,7 @@ messages:
 
 ## Texts without a file
 
-`MessageComponents` renders any text with the same rules. For example, it renders a `String` field of a [typed configuration](Configuration#binding-a-section-to-a-class):
+`MessageComponents` renders any text with the same rules. For example, it renders a `String` field of a [typed configuration](Configuration.md#binding-a-section-to-a-class):
 
 ```kotlin
 val motd = MessageComponents.render(config.value.motd, mapOf("online" to online))
@@ -112,7 +112,7 @@ Values that are Adventure components (`ComponentLike`), such as an item's displa
 
 ## Translations
 
-`AdventureMessages` renders [translations](Language-and-Localization) per locale. It ships with `qavlen-config`.
+`AdventureMessages` renders [translations](Language-and-Localization.md) per locale. It ships with `qavlen-config`.
 
 ```kotlin
 val messages = AdventureMessages(translations)

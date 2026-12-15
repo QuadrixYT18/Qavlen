@@ -15,7 +15,7 @@ The versions below are the versions used by the repository's build. A platform's
 | SQLite JDBC (optional module) | 3.55.0.0 |
 | MongoDB Java Sync Driver (optional module) | 5.17.0 |
 
-Platform API dependencies are chosen by the consuming project. Paper and Velocity plugin APIs normally use `compileOnly`; a standalone Minestom server or JDA bot declares its API with `implementation`. See [Installation](Installation) for repository setup.
+Platform API dependencies are chosen by the consuming project. Paper and Velocity plugin APIs normally use `compileOnly`; a standalone Minestom server or JDA bot declares its API with `implementation`. See [Installation](Installation.md) for repository setup.
 
 Kotlin is optional for Java consumers. Kotlin projects should use a Kotlin Gradle plugin compatible with their chosen Gradle version. KSP is only required when compiling annotated Kotlin commands; Java annotation processing uses `javac` and does not require KSP.
 

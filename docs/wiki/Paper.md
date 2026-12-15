@@ -2,7 +2,7 @@
 
 `qavlen-paper` targets Paper 26.3 and is safe to use on Folia when you follow the threading notes below. Declare `paper-api` as `compileOnly`.
 
-Follow the [Paper quickstart](Paper-Quickstart) to add Qavlen to a new project, generate metadata and build the JAR. The examples below assume the Paper adapter is already available.
+Follow the [Paper quickstart](Paper-Quickstart.md) to add Qavlen to a new project, generate metadata and build the JAR. The examples below assume the Paper adapter is already available.
 
 ## Commands
 
@@ -35,7 +35,7 @@ public void onEnable() {
 
 ## Configuration files
 
-Default files in `src/main/resources` are created and updated with the plugin's class loader; no `saveDefaultConfig()` is needed (see [Configuration](Configuration#bundled-default-files)):
+Default files in `src/main/resources` are created and updated with the plugin's class loader; no `saveDefaultConfig()` is needed (see [Configuration](Configuration.md#bundled-default-files)):
 
 ```kotlin
 val messages = YamlConfig.load(dataPath.resolve("messages.yml"), javaClass.classLoader)
@@ -44,7 +44,7 @@ player.sendMessage(messages.getComponent("welcome", "player" to player.name))
 
 ## Messages
 
-Use `AdventureMessages` (see [Adventure](Adventure)) for translations and `config.getComponent(path)` for texts in configurations in chat, titles and action bars. Placeholder values are inserted as text and cannot inject MiniMessage tags.
+Use `AdventureMessages` (see [Adventure](Adventure.md)) for translations and `config.getComponent(path)` for texts in configurations in chat, titles and action bars. Placeholder values are inserted as text and cannot inject MiniMessage tags.
 
 ## Scheduling and Folia
 
@@ -61,7 +61,7 @@ On Folia there is no main thread; never touch an entity or block from another re
 
 ## Inventory menus
 
-Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus) for Kotlin, Java, pagination, async sources,.
+Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus.md) for Kotlin, Java, pagination, async sources,.
 
 ## Events
 
@@ -120,7 +120,7 @@ channel.send(bytes)         // through any online player; false if nobody is onl
 channel.close()
 ```
 
-This is the backend counterpart of the [Velocity](Velocity) `PluginChannel`. Plugin messages travel through a player's connection, so a player must be online. The backend cannot distinguish messages written by the proxy from messages written by the client. Only trust them when the proxy drops client messages on the channel, as Qavlen's Velocity `PluginChannel` does, and when the server is reachable only through the proxy. On Folia the handler runs on the connection's thread; use `PaperScheduler` before touching the world.
+This is the backend counterpart of the [Velocity](Velocity.md) `PluginChannel`. Plugin messages travel through a player's connection, so a player must be online. The backend cannot distinguish messages written by the proxy from messages written by the client. Only trust them when the proxy drops client messages on the channel, as Qavlen's Velocity `PluginChannel` does, and when the server is reachable only through the proxy. On Folia the handler runs on the connection's thread; use `PaperScheduler` before touching the world.
 
 ## Persistent data
 
@@ -137,4 +137,4 @@ coins.set(itemStack, 5) // edits the item's container without copying its meta
 
 ## Packaging
 
-Shade and relocate Qavlen with the [Gradle plugin's Shadow integration](Gradle-Plugin#shadow-and-relocation). The Kotlin example loads the Kotlin standard library through `libraries` in `plugin.yml`.
+Shade and relocate Qavlen with the [Gradle plugin's Shadow integration](Gradle-Plugin.md#shadow-and-relocation). The Kotlin example loads the Kotlin standard library through `libraries` in `plugin.yml`.

@@ -1,46 +1,46 @@
-- [Home](Home)
+- [Home](Home.md)
 
 **Getting started**
 
-- [Getting Started](Getting-Started)
-- [Installation](Installation)
-- [Examples](Examples)
+- [Getting Started](Getting-Started.md)
+- [Gradle plugin installation](Installation.md#install-with-the-gradle-plugin)
+- [Examples](Examples.md)
 
 **Platforms**
 
-- [Paper quickstart](Paper-Quickstart)
-- [Paper and Folia](Paper)
-- [Velocity](Velocity)
-- [JDA](JDA)
-- [Game Framework](Game-Framework)
-- [Inventory and Menus](Inventory-and-Menus)
+- [Paper quickstart](Paper-Quickstart.md)
+- [Paper and Folia](Paper.md)
+- [Velocity](Velocity.md)
+- [JDA](JDA.md)
+- [Game Framework](Game-Framework.md)
+- [Inventory and Menus](Inventory-and-Menus.md)
 
 **Modules**
 
-- [Core](Core)
-- [Configuration](Configuration)
-- [Serialization](Serialization)
-- [Language and Localization](Language-and-Localization)
-- [Commands](Commands)
-- [Command Annotations](Annotations)
-- [Brigadier](Brigadier)
-- [Adventure](Adventure)
-- [Storage](Storage)
-- [Caching](Cache)
-- [Redis](Redis)
-- [Networking](Networking)
-- [Scheduling](Scheduler)
-- [Update Checker](Update-Checker)
+- [Core](Core.md)
+- [Configuration](Configuration.md)
+- [Serialization](Serialization.md)
+- [Language and Localization](Language-and-Localization.md)
+- [Commands](Commands.md)
+- [Command Annotations](Annotations.md)
+- [Brigadier](Brigadier.md)
+- [Adventure](Adventure.md)
+- [Storage](Storage.md)
+- [Caching](Cache.md)
+- [Redis](Redis.md)
+- [Networking](Networking.md)
+- [Scheduling](Scheduler.md)
+- [Update Checker](Update-Checker.md)
 
 **Reference**
 
-- [Gradle Plugin](Gradle-Plugin)
-- [Kotlin Usage](Kotlin-Usage)
-- [Java Usage](Java-Usage)
-- [Compatibility](Compatibility)
-- [Migration Guides](Migration-Guides)
-- [Troubleshooting](Troubleshooting)
+- [Gradle Plugin](Gradle-Plugin.md)
+- [Kotlin Usage](Kotlin-Usage.md)
+- [Java Usage](Java-Usage.md)
+- [Compatibility](Compatibility.md)
+- [Migration Guides](Migration-Guides.md)
+- [Troubleshooting](Troubleshooting.md)
 
 **Contributing**
 
-- [Contributing](Contributing)
+- [Contributing](Contributing.md)

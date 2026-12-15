@@ -1,6 +1,6 @@
 # Caching
 
-`qavlen-cache` provides `LocalCache`, an in-memory cache backed by Caffeine, behind the `Cache` interface that [Redis](Redis) implements as well.
+`qavlen-cache` provides `LocalCache`, an in-memory cache backed by Caffeine, behind the `Cache` interface that [Redis](Redis.md) implements as well.
 
 ```kotlin
 val profiles = LocalCache.builder()

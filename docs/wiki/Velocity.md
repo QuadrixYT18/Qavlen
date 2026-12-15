@@ -32,7 +32,7 @@ player.createConnectionRequest(target).connect().thenAccept { result ->
 
 ## Configuration files
 
-Velocity uses the same call with the plugin class and its data directory (see [Configuration](Configuration#bundled-default-files)):
+Velocity uses the same call with the plugin class and its data directory (see [Configuration](Configuration.md#bundled-default-files)):
 
 ```kotlin
 @Plugin(id = "example")
@@ -57,6 +57,6 @@ PluginChannel channel = new PluginChannel(server, this, MinecraftChannelIdentifi
     (connection, data) -> { /* message from connection.getServerInfo() */ });
 ```
 
-Messages on the channel are always marked as handled and never forwarded. On the backend, use the [Paper](Paper) `PluginChannel` with the same channel name. Only messages from backend servers reach the handler; messages sent by clients are dropped, because any client can send arbitrary data on any channel.
+Messages on the channel are always marked as handled and never forwarded. On the backend, use the [Paper](Paper.md) `PluginChannel` with the same channel name. Only messages from backend servers reach the handler; messages sent by clients are dropped, because any client can send arbitrary data on any channel.
 
 The Kotlin example writes `velocity-plugin.json` by hand because Velocity's annotation processor does not see Kotlin sources; Java plugins can use `annotationProcessor("com.velocitypowered:velocity-api:...")`.

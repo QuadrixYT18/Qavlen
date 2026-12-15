@@ -28,6 +28,8 @@ jobs:
       REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v5
+      - name: Check library layout
+        run: python3 scripts/check_module_layout.py
       - name: Check documentation links
         run: python3 scripts/check-doc-links.py
       - name: Test release metadata validation

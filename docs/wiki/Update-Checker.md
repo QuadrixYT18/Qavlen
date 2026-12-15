@@ -9,7 +9,7 @@ Use `UpdateChecker` for check-only behavior. Enable download or staging explicit
 ```kotlin
 repositories { mavenCentral(); maven("https://jitpack.io") }
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.0"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.1"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
 }
 ```
@@ -203,4 +203,4 @@ The workflow writes a stage manifest. By default it is `<artifactName>.qavlen-up
 java -cp "<updater-classpath>" de.quadrixyt.qavlen.updater.UpdateInstallerMain "<manifest>" "<installation-root>" "<expected-target>"
 ```
 
-Use the path separator for your OS in the Java classpath. Launch with the same Java requirement as the library. Keep the staging, backup, target, and manifest in locations writable by your deployment user. If the deployment uses immutable Docker images or a read-only filesystem, keep the workflow check-only and deploy a new image with the desired version. See the [launcher integration guide](https://github.com/QuadrixYT18/Qavlen/blob/master/updater/README.md) for POSIX shell and Windows examples, exit codes, and recovery.
+Use the path separator for your OS in the Java classpath. Launch with the same Java requirement as the library. Keep the staging, backup, target, and manifest in locations writable by your deployment user. If the deployment uses immutable Docker images or a read-only filesystem, keep the workflow check-only and deploy a new image with the desired version. See the [launcher integration guide](https://github.com/QuadrixYT18/Qavlen/blob/master/modules/updater/README.md) for POSIX shell and Windows examples, exit codes, and recovery.

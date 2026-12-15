@@ -82,6 +82,8 @@ jobs:
             --notes-file release-notes.md
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
+      - name: Check library layout
+        run: python3 scripts/check_module_layout.py
       - name: Check documentation links
         run: python3 scripts/check-doc-links.py
       - name: Test release metadata validation
@@ -366,7 +368,8 @@ jobs:
         run: |
           set -euo pipefail
           git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
-          rsync -a --delete --exclude .git docs/wiki/ wiki/
+          python3 scripts/prepare_wiki.py "$RUNNER_TEMP/qavlen-wiki"
+          rsync -a --delete --exclude .git "$RUNNER_TEMP/qavlen-wiki/" wiki/
           git -C wiki config user.name "github-actions[bot]"
           git -C wiki config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C wiki add -A

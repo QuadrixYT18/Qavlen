@@ -1,6 +1,6 @@
 # Upgrade from Qavlen 0.5.9 to 0.6.0
 
-Upgrade the Gradle plugin and all Qavlen libraries together. The plugin version is `0.6.0` and direct JitPack dependencies use `v0.6.0`. Use [Installation](Installation) for new projects.
+Upgrade the Gradle plugin and all Qavlen libraries together. The plugin version is `0.6.0` and direct JitPack dependencies use `v0.6.0`. For new projects, use [Installation](Installation.md) for the current release.
 
 ## Replace retired artifacts
 

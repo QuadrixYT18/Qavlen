@@ -460,7 +460,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         )
         val artifacts = requireNotNull(QavlenExtension::class.java.getResourceAsStream("/qavlen/library-modules.txt"))
             .bufferedReader().useLines { lines ->
-                lines.map { it.substringAfter(' ') }.associateBy { it.removePrefix("qavlen-") }
+                lines.map { it.split(' ')[1] }.associateBy { it.removePrefix("qavlen-") }
             }
         val aliases = mapOf(
             "scheduler" to "core",

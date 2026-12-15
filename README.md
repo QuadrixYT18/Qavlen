@@ -16,7 +16,7 @@ Use JDK 25 and the Gradle wrapper. Apply `io.github.quadrixyt18.qavlen` in your 
 | Use Gradle without the plugin or use Maven | [Manual JitPack installation](docs/wiki/Installation.md#manual-installation) |
 | Upgrade an existing 0.5.9 project | [Migration guide](docs/wiki/Migration-Guides.md) |
 
-The current release is [0.6.0](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.0). See the [independent consumers](examples/consumer/README.md) for local publication and verification examples.
+The current release is [0.6.1](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.1). See the [independent consumers](examples/consumer/README.md) for local publication and verification examples.
 
 ## Libraries
 
@@ -24,5 +24,9 @@ The current release is [0.6.0](https://github.com/QuadrixYT18/Qavlen/releases/ta
 - [Inventory menus](docs/wiki/Inventory-and-Menus.md) and [games](docs/wiki/Game-Framework.md)
 - [JDBC, SQLite and MongoDB](docs/wiki/Storage.md), [local cache](docs/wiki/Cache.md), and [Redis](docs/wiki/Redis.md)
 - [HTTP](docs/wiki/Networking.md), [scheduling](docs/wiki/Scheduler.md), and [update checks and staging](docs/wiki/Update-Checker.md)
+
+## Repository layout
+
+Library sources live in `modules/`. The [module manifest](gradle/library-modules.txt) maps each unchanged Gradle project path and artifact ID to its directory. See [Contributing](CONTRIBUTING.md) for development checks.
 
 Sources for the [GitHub Wiki](https://github.com/QuadrixYT18/Qavlen/wiki) live in this repository. For development, see the [contribution guide](CONTRIBUTING.md). Qavlen is licensed under the [Apache License 2.0](LICENSE).

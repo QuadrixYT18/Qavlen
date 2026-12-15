@@ -4,7 +4,7 @@ The repository contains runnable examples under `examples/`. Kotlin and Java ver
 
 ## Minimal examples
 
-The small configuration example in [Getting Started](Getting-Started) is the minimal starting point. The runnable projects below demonstrate complete integrations and include setup beyond the minimum.
+The small configuration example in [Getting Started](Getting-Started.md) is the minimal starting point. The runnable projects below demonstrate complete integrations and include setup beyond the minimum.
 
 ## Practical examples
 
@@ -24,7 +24,7 @@ The small configuration example in [Getting Started](Getting-Started) is the min
 - [Paper, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java): arena lifecycle, teams and reconnect handling.
 - [Minestom, Kotlin](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) and [Java](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java): a standalone server using the game adapter.
 
-The Paper and Minestom examples also contain a small Kotlin or Java menu integration. See [Inventory and Menus](Inventory-and-Menus) for the API guide.
+The Paper and Minestom examples also contain a small Kotlin or Java menu integration. See [Inventory and Menus](Inventory-and-Menus.md) for the API guide.
 
 The Paper and Minestom game samples combine arena lifecycle, teams and reconnect handling. The JVM Kotlin example combines commands, typed configuration and translations.
 
