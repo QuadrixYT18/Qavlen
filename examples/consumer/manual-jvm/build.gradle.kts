@@ -11,7 +11,7 @@ kotlin {
 }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.7"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.5.9"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 
