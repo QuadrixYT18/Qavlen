@@ -4,7 +4,7 @@
 
 ## Plugin not found
 
-**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.6.4'] was not found`
+**Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.6.5'] was not found`
 
 1. Confirm the requested plugin ID and version appear in the Plugin Portal listing. A not-yet-listed version cannot resolve from `plugins {}`.
 2. Add `gradlePluginPortal()` to `pluginManagement.repositories` in `settings.gradle.kts`.
@@ -16,15 +16,15 @@
 **Error:** `Could not find com.github.QuadrixYT18.Qavlen:qavlen-bom:<version>`
 
 - Apply Qavlen in `settings.gradle.kts` for automatic centralized repository setup. If automation is disabled, include JitPack in the effective dependency repositories.
-- Use `v0.6.4` for the BOM or other direct Qavlen library dependencies. Keep `0.6.4` in `plugins {}`.
-- The Gradle plugin maps a numeric release such as `0.6.4` to `v0.6.4`. To override its default library version, set `qavlen { version.set("0.6.4") }`; use an existing JitPack tag, branch snapshot or commit hash.
+- Use `v0.6.5` for the BOM or other direct Qavlen library dependencies. Keep `0.6.5` in `plugins {}`.
+- The Gradle plugin maps a numeric release such as `0.6.5` to `v0.6.5`. To override its default library version, set `qavlen { version.set("0.6.5") }`; use an existing JitPack tag, branch snapshot or commit hash.
 - Open the JitPack build log for the exact tag and check that all module JARs and `qavlen-bom` were published.
 
 ## Wrong Java version
 
 **Error:** `UnsupportedClassVersionError` or `Execution failed for task ...: Kotlin compilation ... JVM target`
 
-Qavlen 0.6.4 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
+Qavlen 0.6.5 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
 
 ## Missing command processor
 

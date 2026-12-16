@@ -10,7 +10,7 @@ Prüfe Plugin-ID und veröffentlichte Version im Gradle Plugin Portal. Ergänze 
 
 ## JitPack-Abhängigkeiten fehlen
 
-Wende Qavlen in den Settings an oder ergänze JitPack in den wirksamen Repositories. Bibliotheksversionen verwenden den Tag `v0.6.4`. Prüfe im JitPack-Buildlog, ob BOM und Module für diesen Tag erstellt wurden.
+Wende Qavlen in den Settings an oder ergänze JitPack in den wirksamen Repositories. Bibliotheksversionen verwenden den Tag `v0.6.5`. Prüfe im JitPack-Buildlog, ob BOM und Module für diesen Tag erstellt wurden.
 
 ## Falsche Java-Version
 

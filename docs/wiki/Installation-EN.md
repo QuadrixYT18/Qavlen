@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](Installation.md)
 
-Use JDK 25 and the Gradle wrapper. The repository uses Gradle 9.9.1. The examples below use `0.6.4`. For development builds, use an [isolated local publication](Examples-EN.md#independent-consumers).
+Use JDK 25 and the Gradle wrapper. The repository uses Gradle 9.9.1. The examples below use `0.6.5`. For development builds, use an [isolated local publication](Examples-EN.md#independent-consumers).
 
 ## Install with the Gradle plugin
 
@@ -12,7 +12,7 @@ Apply the plugin once in `settings.gradle.kts`:
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.6.4"
+    id("io.github.quadrixyt18.qavlen") version "0.6.5"
 }
 
 rootProject.name = "example"
@@ -42,7 +42,7 @@ and the project block selects libraries. Java projects can use Groovy Gradle DSL
 
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.4' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.5' }
 rootProject.name = 'example'
 ```
 
@@ -61,7 +61,7 @@ qavlen {
 
 ## Manual installation
 
-Qavlen libraries resolve from JitPack under `com.github.QuadrixYT18.Qavlen`. Direct library coordinates use the tag `v0.6.4`. The Gradle plugin's own version uses `0.6.4`.
+Qavlen libraries resolve from JitPack under `com.github.QuadrixYT18.Qavlen`. Direct library coordinates use the tag `v0.6.5`. The Gradle plugin's own version uses `0.6.5`.
 
 ### Gradle
 
@@ -82,7 +82,7 @@ Then select libraries in `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.5"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -103,7 +103,7 @@ Add JitPack and import the BOM through dependency management:
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.6.4</version>
+      <version>v0.6.5</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

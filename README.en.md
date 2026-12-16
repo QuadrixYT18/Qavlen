@@ -22,4 +22,4 @@ Qavlen is a modular library for **Java and Kotlin** with ready-made integrations
 | Games | `game` |
 | Platforms | `paper` (Folia), `velocity`, `minestom`, `jda` |
 
-Current release: [0.6.4](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.4) · Java 25 · License: [Apache 2.0](LICENSE) · Contributing: [CONTRIBUTING](CONTRIBUTING.md)
+Current release: [0.6.5](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.5) · Java 25 · License: [Apache 2.0](LICENSE) · Contributing: [CONTRIBUTING](CONTRIBUTING.md)

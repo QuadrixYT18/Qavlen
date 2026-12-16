@@ -6,7 +6,7 @@ Wende das Qavlen-Plugin einmal in den Settings an. Java nutzt statische Factorie
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.5" }
 ```
 
 ```kotlin

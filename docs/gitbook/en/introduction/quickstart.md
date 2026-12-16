@@ -11,7 +11,7 @@ In four steps you get a deployable Paper plugin that reads a YAML config and log
 `settings.gradle.kts`
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.5" }
 rootProject.name = "example-paper"
 ```
 

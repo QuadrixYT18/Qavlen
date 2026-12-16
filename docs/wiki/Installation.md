@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](Installation-EN.md)
 
-Verwende JDK 25 und den Gradle Wrapper. Die folgenden Beispiele nutzen die veröffentlichte Version 0.6.4. Für neue Gradle-Projekte empfiehlt sich das Qavlen-Plugin.
+Verwende JDK 25 und den Gradle Wrapper. Die folgenden Beispiele nutzen die veröffentlichte Version 0.6.5. Für neue Gradle-Projekte empfiehlt sich das Qavlen-Plugin.
 
 ## Installation mit dem Gradle-Plugin
 
@@ -10,7 +10,7 @@ Wende das Plugin einmal in den Settings an. Im Projekt genügt das Java- oder Ko
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.6.4"
+    id("io.github.quadrixyt18.qavlen") version "0.6.5"
 }
 
 rootProject.name = "example"
@@ -31,7 +31,7 @@ qavlen {
 
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.4' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.5' }
 rootProject.name = 'example'
 ```
 
@@ -50,7 +50,7 @@ qavlen {
 
 ## Manuelle Installation
 
-Für direkte Bibliotheksabhängigkeiten verwende die JitPack-Gruppe `com.github.QuadrixYT18.Qavlen` und den Tag `v0.6.4`. Der Plugin-Portal-Eintrag verwendet dagegen `0.6.4`. Importiere die BOM, damit die Module keine einzelnen Versionsnummern benötigen.
+Für direkte Bibliotheksabhängigkeiten verwende die JitPack-Gruppe `com.github.QuadrixYT18.Qavlen` und den Tag `v0.6.5`. Der Plugin-Portal-Eintrag verwendet dagegen `0.6.5`. Importiere die BOM, damit die Module keine einzelnen Versionsnummern benötigen.
 
 ### Gradle
 
@@ -69,7 +69,7 @@ dependencyResolutionManagement {
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.5"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -90,7 +90,7 @@ Füge JitPack hinzu und importiere die BOM unter `dependencyManagement`. Deklari
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.6.4</version>
+      <version>v0.6.5</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

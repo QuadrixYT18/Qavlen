@@ -6,7 +6,7 @@ Wende das Kotlin-JVM-Plugin im Projekt und Qavlen in den Settings an. Bei aktivi
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.5" }
 ```
 
 ```kotlin
