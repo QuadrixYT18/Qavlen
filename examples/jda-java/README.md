@@ -1,6 +1,10 @@
-# JDA example (Java)
+# JDA-Beispiel in Java
 
-A Java bot with a `/roll` command that has optional integer and user options.
+**Deutsch** · [English](README.en.md)
+
+Ein Java-Bot mit dem Befehl `/roll` und optionalen Zahlen- und Benutzerargumenten. Setze `DISCORD_TOKEN` vor dem Start in der Umgebung.
+
+## Ausführen
 
 ```shell
 DISCORD_TOKEN=... ./gradlew :examples:jda-java:run

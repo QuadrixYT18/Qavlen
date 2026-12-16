@@ -1,8 +1,8 @@
-# JDA
+# Discord mit JDA
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](JDA-EN.md)
 
-`qavlen-jda` turns Qavlen commands into Discord slash commands with JDA 6.
+Der JDA-Adapter überträgt Qavlen-Befehle auf Discord-Slash-Commands. Füge JDA zur Laufzeit deiner Anwendung hinzu und wähle `platform("jda")`. Der Bot-Token gehört in eine Umgebungsvariable. Qavlen entdeckt Befehle beim Build.
 
 ```kotlin
 val commands = JdaCommands(CommandDispatcher(translations))
@@ -18,40 +18,36 @@ JDA jda = JDABuilder.createLight(token).addEventListeners(commands).build().awai
 commands.syncGlobal(jda).join();
 ```
 
-## Structure
+## Struktur
 
-A root command either has options or subcommands. Subcommands may contain one further level, which becomes a Discord subcommand group. A node with subcommands cannot be executable itself, and Discord has no aliases; `register` rejects structures Discord cannot express.
+Ein Discord-Befehl enthält entweder Optionen oder Unterbefehle. Eine zusätzliche Ebene wird zur Unterbefehlsgruppe. Ein Knoten mit Unterbefehlen kann nicht selbst ausgeführt werden. Discord kennt keine Befehlsaliase, daher lehnt die Registrierung nicht darstellbare Strukturen ab.
 
-## Options
+## Optionen
 
-| Qavlen type | Discord option |
+Ganzzahlen, Dezimalzahlen, Boolean und String werden auf passende Discord-Optionen abgebildet. Enums werden zu Auswahlwerten, bei mehr als 25 Werten zu Autovervollständigung. Benutzer, Mitglieder, Rollen, Kanäle und Anhänge haben native Typen. Andere Typen verwenden Text mit Vorschlägen. Discord begrenzt Ganzzahlen auf den exakt darstellbaren Bereich bis 2^53.
+
+| Qavlen-Typ | Discord-Option |
 | --- | --- |
-| `Int`, `Long` | integer with min/max (limited to ±2^53) |
-| `Double` | number with min/max |
-| `Boolean` | boolean |
-| `String` (including greedy) | string |
-| enums | string with choices (autocomplete above 25 constants) |
-| `User`, `Member`, `Role`, `GuildChannel`, `Message.Attachment` | user, role, channel, attachment |
-| other types | string with autocomplete from `ArgumentType.suggest` |
+| `Int`, `Long` | Ganzzahl mit Grenzen bis ±2^53 |
+| `Double` | Zahl mit Grenzen |
+| `Boolean` | Wahrheitswert |
+| `String` (einschließlich Greedy) | Text |
+| Enums | Text mit Auswahl, ab mehr als 25 Werten Autovervollständigung |
+| `User`, `Member`, `Role`, `GuildChannel`, `Message.Attachment` | Benutzer, Rolle, Kanal, Anhang |
+| Andere Typen | Text mit Vorschlägen aus `ArgumentType.suggest` |
 
-## Localization
+## Übersetzung
 
-Descriptions of commands, subcommands and arguments are translation keys or literal text. The default locale's text is the description; every other locale that Discord supports is sent as a description localization. Replies use the user's Discord locale.
+Beschreibungen können Übersetzungsschlüssel sein. Discord erhält die Standardsprache sowie verfügbare, unterstützte Sprachvarianten. Antworten verwenden die Discord-Sprache des Benutzers.
 
-## Permissions
+## Berechtigungen
 
-Permission strings are names of JDA `Permission` constants, for example `@Permission("MANAGE_MESSAGES")`. A root permission also becomes the command's default member permission, so Discord hides it from members without it. Supply your own `DiscordPermissions` to map other permission strings, for example to roles.
+`@Permission("MANAGE_MESSAGES")` verwendet die Namen der JDA-Berechtigungen. Eine Berechtigung am Wurzelbefehl wird auch als Standard für Discord gesetzt. Eigene Regeln lassen sich über `DiscordPermissions` abbilden.
 
-## Responses and deadlines
+## Antworten und Fristen
 
-Executors run on virtual threads, not on JDA's event thread. Discord requires a response within three seconds: if an executor has not replied after `deferAfter` (two seconds by default), the interaction is deferred and later replies are sent as follow-ups. Replies are ephemeral unless `ephemeralReplies` is `false`; errors are always ephemeral. An executor that never replies is acknowledged silently. `context.sender(SlashCommandInteractionEvent::class.java)` gives full access to the event, for example to send embeds or modals.
+Executors laufen auf virtuellen Threads. Discord erwartet innerhalb von drei Sekunden eine Antwort. Nach standardmäßig zwei Sekunden wird eine noch offene Interaktion zurückgestellt. Spätere Antworten sind Follow-ups. Antworten sind standardmäßig nur für den Benutzer sichtbar, Fehler immer. Über den nativen Event-Handle kannst du Embeds oder Modals verwenden.
 
-## Registration and rate limits
+## Registrierung und Limits
 
-`syncGlobal` and `syncGuild` fetch the registered commands and compare them with the local definitions. An update is only sent when something changed, so restarting a bot does not consume Discord's daily command creation limit. Global commands may take a while to appear in clients; guild commands update immediately.
-
-Buttons, select menus and modals are not wrapped; use JDA's listeners for them.
-
-## Deutsch
-
-Das Modul `platform-jda` bindet Qavlen-Commands an JDA-Slash-Commands an. Wähle die JDA-Plattform im Gradle-Plugin; Qavlen ergänzt die benötigte Plattform-API. Command-Definitionen und Beschreibungen können Localization-Keys verwenden. Discord liefert pro Interaktion die Locale des Nutzers, sodass Qavlen eine passende Antwortsprache auswählen kann, obwohl die Slash-Command-Definition serverseitig registriert wird. Beachte Discords Registrierungs- und Rate-Limits und antworte innerhalb der vorgegebenen Frist; für längere Arbeit musst du die Interaktion zunächst deferieren.
+`syncGlobal` und `syncGuild` vergleichen bestehende Befehle und übertragen nur Änderungen. Globale Befehle können verzögert erscheinen. Guild-Befehle sind für die Entwicklung schneller verfügbar. Buttons und Modals bearbeitest du über JDA-Listener.

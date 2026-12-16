@@ -1,11 +1,11 @@
-# Minestom example (Java)
+# Minestom-Beispiel in Java
 
-A standalone Java Minestom server using Qavlen's game adapter and Java-facing builders and facades. It creates an arena instance, configures two teams, starts a round after the player countdown, displays a scoreboard, and allows a disconnected player 30 seconds to reconnect.
+**Deutsch** · [English](README.en.md)
 
-Run the application with:
+Der eigenständige Java-Server erstellt eine Arena mit zwei Teams, startet einen Countdown und zeigt ein Scoreboard. Nach einer Trennung bleiben 30 Sekunden für die Wiederverbindung. Der Server lauscht auf `0.0.0.0:25565`. Der Minestom-Adapter ist eine ausdrückliche Abhängigkeit.
+
+## Ausführen
 
 ```shell
 ./gradlew :examples:minestom-java:run
 ```
-
-The example listens on `0.0.0.0:25565`. The adapter is an explicit dependency; the shared game API remains independent of Minestom.

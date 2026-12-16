@@ -1,26 +1,27 @@
-[English](Home.md#qavlen) · [Deutsch](Home.md#deutsch)
+[Qavlen](Home.md) · [English](Home-EN.md)
 
-**Start**
-- [Paper quickstart](Paper-Quickstart.md)
-- [Getting started](Getting-Started.md)
+**Einstieg**
+
+- [Paper-Schnellstart](Paper-Quickstart.md)
 - [Installation](Installation.md)
-- [Gradle plugin](Gradle-Plugin.md)
+- [Gradle-Plugin](Gradle-Plugin.md)
 
-**Libraries**
-- [Core](Core.md)
-- [Configuration](Configuration.md)
-- [Commands](Commands.md)
-- [Storage](Storage.md)
-- [Networking](Networking.md)
+**Funktionen**
 
-**Platforms**
-- [Paper and Folia](Paper.md)
+- [Konfiguration](Configuration.md)
+- [Befehle](Commands.md)
+- [Datenbanken und Cache](Storage.md)
+- [Menüs](Inventory-and-Menus.md)
+
+**Plattformen**
+
+- [Paper und Folia](Paper.md)
 - [Velocity](Velocity.md)
 - [JDA](JDA.md)
-- [Game framework](Game-Framework.md)
-- [Menus](Inventory-and-Menus.md)
 
-**Guides**
-- [Examples](Examples.md)
-- [Troubleshooting](Troubleshooting.md)
-- [Migration guides](Migration-Guides.md)
+**Weitere Anleitungen**
+
+- [Spiele](Game-Framework.md)
+- [Updates](Updater.md)
+- [Beispiele](Examples.md)
+- [Fehlerbehebung](Troubleshooting.md)

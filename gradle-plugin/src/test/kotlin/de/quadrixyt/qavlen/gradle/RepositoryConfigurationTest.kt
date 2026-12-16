@@ -108,6 +108,7 @@ class RepositoryConfigurationTest {
     private fun run(task: String): String = GradleRunner.create()
         .withProjectDir(dir)
         .withPluginClasspath()
-        .withQavlenArguments(task)
+        // These tests cover dependency repositories, not Kotlin compiler integration.
+        .withQavlenArguments(task, "-Pqavlen.manageKspClasspath=false")
         .build().output
 }

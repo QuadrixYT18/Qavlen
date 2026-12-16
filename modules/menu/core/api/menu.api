@@ -14,6 +14,7 @@ public final class de/quadrixyt/qavlen/menu/JavaMenuBuilder {
 	public final fun slot (ILjava/util/function/BiFunction;Ljava/util/function/Predicate;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
 	public final fun slotAsync (ILjava/util/function/BiFunction;Ljava/util/function/Function;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
 	public final fun template (Lde/quadrixyt/qavlen/menu/JavaMenuTemplate;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
+	public final fun titleFrom (Ljava/util/function/Function;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
 }
 
 public final class de/quadrixyt/qavlen/menu/JavaMenuTemplate {
@@ -55,6 +56,7 @@ public final class de/quadrixyt/qavlen/menu/MenuBuilder {
 	public static synthetic fun slot$default (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILde/quadrixyt/qavlen/menu/MenuItemProvider;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
 	public final fun slotAsync (ILde/quadrixyt/qavlen/menu/MenuItemProvider;Lkotlin/jvm/functions/Function1;Lde/quadrixyt/qavlen/menu/MenuAction;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
 	public static synthetic fun slotAsync$default (Lde/quadrixyt/qavlen/menu/MenuBuilder;ILde/quadrixyt/qavlen/menu/MenuItemProvider;Lkotlin/jvm/functions/Function1;Lde/quadrixyt/qavlen/menu/MenuAction;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
+	public final fun titleFrom (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuBuilder;
 }
 
 public final class de/quadrixyt/qavlen/menu/MenuButton : java/lang/Enum {
@@ -291,6 +293,7 @@ public final class de/quadrixyt/qavlen/menu/MenuSpec {
 	public final fun getSize ()I
 	public final fun getSlots ()Ljava/util/Map;
 	public final fun getTitle ()Lnet/kyori/adventure/text/Component;
+	public final fun titleFor (Ljava/lang/Object;)Lnet/kyori/adventure/text/Component;
 }
 
 public final class de/quadrixyt/qavlen/menu/MenuSpecKt {

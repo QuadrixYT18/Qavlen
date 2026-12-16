@@ -1,28 +1,28 @@
-# Updater
+# Updates
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Updater-EN.md)
 
-Qavlen’s updater checks release sources and can optionally download or stage an update. The API is usable in JVM applications, but installation is platform-dependent: Paper can use its update folder; other launchers install the staged file after the application process exits. Nothing downloads or installs unless you configure that workflow.
+Der Updater prüft Releases von GitHub, Modrinth, Hangar oder einer eigenen Quelle. Downloads und Installation sind optional. Paper kann geprüfte Dateien im Update-Verzeichnis bereitstellen. Andere Plattformen benötigen für die Installation einen externen Launcher.
 
-## Check releases
+## Releases prüfen
 
-`qavlen-updater` checks for new releases on Modrinth, GitHub Releases, Hangar, or a release source supplied by the application. It runs in any JVM application. It also offers opt-in downloads, staging and the Paper integration.
-
-Use `UpdateChecker` for check-only behavior. Enable download or staging explicitly through `UpdateWorkflow`.
+`UpdateChecker` liefert Metadaten ohne Änderung der Installation. Wähle die Quelle und die installierte Version. Für regelmäßige Prüfungen und Downloads nutze `UpdateWorkflow`.
 
 ### Installation
+
+Wähle im Gradle-Plugin `updater()`. Das Modul verwendet den HTTP-Client von Qavlen. Schließe Checker und Workflow beim Herunterfahren.
 
 ```kotlin
 repositories { mavenCentral(); maven("https://jitpack.io") }
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.2"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
 }
 ```
 
-The module uses `qavlen-network` for HTTP and JSON. Its public API only uses JDK types.
+### Verwendung
 
-### Usage
+Auf Paper liefert `pluginMeta.version` die installierte Version. Erzeuge den Checker mit der passenden Factory und prüfe asynchron, wenn der Aufrufer ein Serverthread ist.
 
 ```kotlin
 val checker = UpdateChecker.modrinth("my-plugin", pluginMeta.version) {
@@ -55,51 +55,21 @@ checker.checkAsync().thenAccept(result -> {
 });
 ```
 
-The installed version is a plain string. On Paper use `pluginMeta.version`, on Velocity the version from `@Plugin`, and elsewhere your build's version.
+### Quellen
 
-### Providers
+`github` erwartet `owner/repo`, `modrinth` eine Projekt-ID oder einen Slug, `hangar` einen Projektnamen. Mit `http` kannst du einen vertrauenswürdigen HTTPS-Feed verwenden, der ein Release-Array oder ein Objekt mit `releases` liefert. Jede Version benötigt `version` und `releaseUrl`. Für Downloads kommen `downloadUrl` und `artifactName` hinzu. `provider` bindet eine eigene Quelle ein. Bei mehreren JARs wähle das passende Artefakt über ein Muster.
 
-| Provider | Factory | Project | Endpoint |
+| Anbieter | Factory | Projekt | Endpunkt |
 | --- | --- | --- | --- |
-| Modrinth | `UpdateChecker.modrinth(projectId, version)` | slug (`my-plugin`) or id | `GET https://api.modrinth.com/v2/project/{id}/version` |
+| Modrinth | `UpdateChecker.modrinth(projectId, version)` | Slug (`my-plugin`) oder ID | `GET https://api.modrinth.com/v2/project/{id}/version` |
 | GitHub Releases | `UpdateChecker.github(repository, version)` | `owner/repo` | `GET https://api.github.com/repos/{owner}/{repo}/releases` |
-| Hangar | `UpdateChecker.hangar(project, version)` | `owner/slug` or slug | `GET https://hangar.papermc.io/api/v1/projects/{project}/versions` |
-| HTTP release feed | `UpdateChecker.http(uri, version)` | Trusted HTTPS URL | Your release feed |
-| Custom code | `UpdateChecker.provider(provider, version)` | `UpdateProvider` implementation | Supplied by your application |
+| Hangar | `UpdateChecker.hangar(project, version)` | `owner/slug` oder Slug | `GET https://hangar.papermc.io/api/v1/projects/{project}/versions` |
+| HTTP-Release-Feed | `UpdateChecker.http(uri, version)` | Vertrauenswürdige HTTPS-URL | Eigener Release-Feed |
+| Eigener Code | `UpdateChecker.provider(provider, version)` | Implementierung von `UpdateProvider` | Von der Anwendung bereitgestellt |
 
-Each factory also takes `UpdateOptions` (Java) or a configuration block (Kotlin).
+### Versionsvergleich
 
-An HTTP feed responds with a JSON array, or an object containing a `releases` array. Every release has `version` and `releaseUrl`. Include `downloadUrl` and `artifactName` for installable releases, and optionally `channel`, `publishedAt`, `releaseNotes`, `sha256`, `platforms`, and `minecraftVersions`. Serve the feed and download over HTTPS.
-
-**Modrinth.**
-- **Versions:** only listed versions count. `version_type` (`release`, `beta`, `alpha`) decides the channel.
-- **Filters:** the platform and Minecraft version are sent as the `loaders` and `game_versions` filters and checked again on each version.
-- **Links:** the release page is the version page on modrinth.com; the download is the primary file.
-- **Release notes:** the version's changelog.
-
-**GitHub Releases.**
-- **Versions:** the tag (`v1.2.0`) is the version. Drafts are skipped; pre-releases count as betas.
-- **Links:** the release page is the release on github.com. Use a filename pattern to identify the intended download artifact when a release contains multiple builds.
-- **Release notes:** the release body.
-- **No Minecraft filter:** GitHub releases carry no Minecraft metadata, so `minecraftVersion` is ignored.
-- **Rate limit:** GitHub allows 60 requests per hour and address. For more, or for private repositories, pass a token: `githubToken { System.getenv("MY_PLUGIN_GITHUB_TOKEN") }`. It is read for each request and never stored, logged or included in results.
-
-**Hangar.**
-- **Versions:** only public versions count. Versions are read page by page (25 per page, at most 4 pages) until one of the configured channel appears.
-- **Channels:** they are named by the author. Names containing `alpha`, `snapshot`, `dev` or `nightly` count as alphas; names containing `beta`, `rc` or `pre`, and channels flagged unstable, count as betas; all others count as stable.
-- **Platforms:** Hangar knows `PAPER`, `VELOCITY` and `WATERFALL`. The Minecraft version is checked against the version list Hangar keeps per platform; for Velocity those are Velocity versions such as `3.4`.
-- **Project names:** with only a slug, the owner is looked up once to build links to version pages.
-
-### Version comparison
-
-`SemanticVersion` compares versions by their numbers, never as text, so `1.10.0` is newer than `1.9.0`:
-
-- **Prefix and build metadata:** a leading `v` and build metadata after `+` are ignored. Missing numbers count as `0` (`1.2` equals `1.2.0`).
-- **Pre-release markers:** `snapshot`, `dev`, `nightly` < `alpha` (`a`) < `beta` (`b`) < `pre`, `preview` < `rc`, `cr` < release. A number may follow each marker: `1.2.0-SNAPSHOT` < `1.2.0-beta.1` < `1.2.0-beta.2` < `1.2.0-rc.1` < `1.2.0`.
-- **Other labels:** platform suffixes such as `5.5.71-velocity` or `2.0.0-paper` do not change the order. `5.5.71-velocity` equals `5.5.71`.
-- **Not comparable:** versions that do not start with a number, such as `latest` or a commit hash.
-
-When the installed or the newest published version cannot be compared, the check reports `UpdateResult.Failed` with both versions in the reason, never `UpToDate`. If both texts are identical, it is up to date.
+`SemanticVersion` vergleicht numerisch, sodass 1.10.0 nach 1.9.0 kommt. Ein führendes v und Build-Metadaten werden ignoriert. Vorabversionen werden von Snapshot über Alpha, Beta und RC bis zur finalen Version sortiert. Unvergleichbare Versionen ergeben einen Fehler, sofern die Texte nicht identisch sind.
 
 ```kotlin
 SemanticVersion.compare("1.10.0", "1.9.0")   // 1
@@ -107,53 +77,44 @@ SemanticVersion.compare("1.2.0-rc.1", "1.2.0") // negative
 SemanticVersion.compare("latest", "1.0.0")   // null
 ```
 
-### Release channels and compatibility
+### Kanäle und Kompatibilität
 
-| Option | Default | Effect |
+Standardmäßig werden stabile Releases berücksichtigt. `BETA` schließt Vorabversionen ein, `ALPHA` zusätzlich Alpha und Snapshots. Mit Plattform und Minecraft-Version filterst du unterstützte Releases, sofern die Quelle diese Angaben bereitstellt. GitHub liefert keine Minecraft-Metadaten. Setze einen aussagekräftigen User-Agent und passende Zeitlimits.
+
+| Option | Standard | Wirkung |
 | --- | --- | --- |
-| `channel(UpdateChannel.STABLE)` | `STABLE` | `BETA` adds betas and release candidates, `ALPHA` adds alphas and snapshots. A version whose name marks a pre-release (`2.0.0-beta.1`) counts as one even if the provider calls it a release. |
-| `platform("paper")` | any | `paper`, `purpur`, `folia`, `spigot`, `bukkit`, `velocity`, `waterfall` or `bungeecord`. Paper also accepts versions for Spigot and Bukkit, Purpur those for Paper, Waterfall those for BungeeCord. |
-| `minecraftVersion("26.3")` | any | Only versions that list exactly this version. |
-| `cacheDuration(Duration)` | 30 minutes | How long a successful result is reused. |
-| `timeout(Duration)` | 10 seconds | Per request. |
-| `userAgent(String)` | names Qavlen and the project | Identify your plugin, as Modrinth asks: `MyPlugin/1.0 (contact@example.com)`. |
+| `channel(UpdateChannel.STABLE)` | `STABLE` | `BETA` ergänzt Betas und Release-Kandidaten, `ALPHA` zusätzlich Alphas und Snapshots. Die Versionsbezeichnung zählt auch bei abweichender Einstufung des Anbieters. |
+| `platform("paper")` | Beliebig | Unterstützt Paper, Purpur, Folia, Spigot, Bukkit, Velocity, Waterfall und BungeeCord. Paper akzeptiert auch Spigot und Bukkit, Purpur auch Paper und Waterfall auch BungeeCord. |
+| `minecraftVersion("26.3")` | Beliebig | Nur Versionen mit genau dieser Angabe. |
+| `cacheDuration(Duration)` | 30 Minuten | Dauer der Wiederverwendung erfolgreicher Ergebnisse. |
+| `timeout(Duration)` | 10 Sekunden | Pro Anfrage. |
+| `userAgent(String)` | Nennt Qavlen und das Projekt | Identifiziere dein Plugin, etwa `MyPlugin/1.0 (contact@example.com)`. |
 
-The newest version is the highest comparable version that passes the filters. If none passes, the result is `UpToDate` with `latestVersion = null`.
+### Asynchrone Prüfungen
 
-### Asynchronous checks
+`checkAsync()` blockiert den Aufrufer nicht. Rückrufe laufen auf HTTP-Threads. Wechsle vor Zugriff auf Spieler oder Welten zum zuständigen Plattform-Scheduler. Gleichzeitige Prüfungen teilen sich eine Anfrage. Fehler werden als `UpdateResult.Failed` geliefert.
 
-- **Non-blocking:** `checkAsync()` never blocks. Requests run on the HTTP client's threads, and so do callbacks; switch to the server thread before touching players or worlds. `check()` waits for the result and must not run on a server's main thread.
-- **Shared requests:** concurrent checks share one request. Cancelling a returned future stops only that caller's wait.
-- **No exceptions:** the future never completes exceptionally. Every problem is an `UpdateResult.Failed`.
-- **Closing:** call `close()` when the plugin is disabled.
+### Cache und Anfragelimits
 
-### Caching and rate limits
+Erfolgreiche Ergebnisse bleiben standardmäßig 30 Minuten im Cache. `invalidate()` leert ihn. ETags ermöglichen bedingte Anfragen. Bei einem Limit wird bis `retryAfter` nicht erneut angefragt. Temporäre Serverfehler 502, 503 und 504 werden einmal wiederholt.
 
-- **Result cache:** a successful result is reused for `cacheDuration`, so running a command often does not send requests. `invalidate()` forgets it.
-- **Revalidation:** responses with an `ETag` (GitHub, Hangar) are requested again with `If-None-Match`. An unchanged list comes back as `304 Not Modified` and is reused.
-- **Rate limits:** a `429`, or GitHub's `403` without remaining requests, becomes `Failed` with `retryAfter`, read from `Retry-After` or `X-RateLimit-Reset`. Until then the checker sends no request and returns that failure. Waits are capped at one day.
-- **Retries:** server errors `502`, `503` and `504` are retried once. Other failures are not retried and not cached.
+### Ergebnisse und Fehler
 
-### Results and errors
+`Available` enthält die neuere Version und Links, `UpToDate` den aktuellen Stand. `Failed` enthält den Grund und gegebenenfalls den Zeitpunkt für einen erneuten Versuch. Behandle Netzwerkfehler getrennt von einem aktuellen Stand.
 
-| Result | Meaning |
+| Ergebnis | Bedeutung |
 | --- | --- |
-| `Available(currentVersion, latestVersion, channel, releaseUrl, downloadUrl, releaseNotes, publishedAt)` | A newer suitable version exists. `releaseUrl` is the page for people; `downloadUrl` is the file, or `null`. |
-| `UpToDate(currentVersion, latestVersion)` | The installed version is the newest, or newer (for example a development build). |
-| `Failed(currentVersion, reason, cause, retryAfter)` | Network error, timeout, unknown project (`404`), rejected token, rate limit, unexpected response or versions that cannot be compared. |
+| `Available(currentVersion, latestVersion, channel, releaseUrl, downloadUrl, releaseNotes, publishedAt)` | Eine neuere passende Version ist verfügbar. `releaseUrl` führt zur Seite, `downloadUrl` zur Datei oder ist `null`. |
+| `UpToDate(currentVersion, latestVersion)` | Die installierte Version ist aktuell oder neuer, etwa ein Entwicklungsbuild. |
+| `Failed(currentVersion, reason, cause, retryAfter)` | Netzwerkfehler, Zeitüberschreitung, unbekanntes Projekt, abgelehntes Token, Limit, unerwartete Antwort oder unvergleichbare Versionen. |
 
-Network errors are never reported as up to date. Reasons name the provider and project but never contain headers or tokens.
+### Sicherheit
 
-### Security
+Verwende vertrauenswürdige HTTPS-Quellen und prüfe nach Möglichkeit SHA-256 oder eine Signatur. Release-Texte sind fremde Daten und sollten als Klartext angezeigt werden. Tokens gehören in die Umgebung. Antworten sind größenbegrenzt.
 
-- **Provider requests:** official providers send requests to their API hosts over HTTPS. Configure a trusted endpoint when supplying your own provider.
-- **Bounded responses:** responses larger than 8 MiB are rejected. Links in results are `https` URLs or absent.
-- **Untrusted release notes:** they are third-party text, often Markdown. Show them as plain text and never parse them as MiniMessage, HTML or commands.
-- **Check-only:** results contain metadata and links. Showing an update message leaves the installation untouched.
+### Release herunterladen und bereitstellen
 
-### Download and stage a release
-
-A check can be followed by `download()` and `stage(downloaded)`, or you can opt in to periodic checks and staging:
+`download()` lädt ein ausgewähltes Release, `stage()` legt es für den nächsten Start bereit. Aktiviere `autoDownload` und `installOnRestart` nur bewusst. Die Beispiele verwenden anwendungseigene Verzeichnisse. Prüfe bei mehreren Artefakten das Auswahlmuster. `pendingUpdate()` zeigt den bereitgestellten Stand, `verifyInstallation()` überprüft ihn nach dem Neustart.
 
 ```kotlin
 val checker = UpdateChecker.github("QuadrixYT18/LandClaim", "1.1.0") {
@@ -189,28 +150,14 @@ var updates = new UpdateWorkflow(checker, options);
 updates.start();
 ```
 
-In the examples, `dataDirectory` and `loadedJar` are application-owned paths. Close the workflow on shutdown and close a check-only checker when its owner shuts down. Use `pendingUpdate()` to inspect the staged release and `installedUpdate()` or `verifyInstallation(...)` after startup to check which release is running.
+### Paper und Folia
 
-Use a release asset selector if a repository publishes multiple JARs. Configure a trusted SHA-256 digest or a signature validator when the publisher provides one. For a detached signature, pass `UpdateArtifactValidator.detachedSignature(trustedPublicKey, signatureBytes)` to `validator(...)`. The digest recorded for a download detects modifications between staging and installation. Use a release validator to enforce your platform's plugin identity and version.
+Wähle `updater()`. `PaperUpdates.stageLocal(plugin, path)` nimmt auch eine bereits lokal vorhandene JAR-Datei an. Die Methode prüft Pluginname, Hauptklasse, höhere Version, Java- und API-Kompatibilität sowie gegebenenfalls Folia-Unterstützung. Sie sichert die installierte Datei und schreibt in den konfigurierten Paper-Update-Ordner. Der Aufruf führt Dateioperationen synchron aus. Paper ersetzt das Plugin beim nächsten regulären Start. Die Quelle der Datei muss vertrauenswürdig sein. Eine direkte manuelle Installation über `plugins/update` ist ebenfalls möglich.
 
-Load provider settings, the opt-in flags, artifact selector, and check interval from Qavlen Config or your application's existing configuration. For commands, use `check()` or `pendingUpdate()` and present their result through your own command permissions and Adventure messages. Schedule Bukkit or Folia player and world interactions on the appropriate scheduler before acting on an update callback.
+### Velocity, Minestom und JDA
 
-### Paper and Folia
-
-Select `platform("paper")` and `modules { updater() }`, or add `qavlen-updater` directly. The adapter stages the validated release under Paper's configured `settings.update-folder` and verifies the installed release when the plugin starts again.
-
-Paper 26.3 build 256 matches the staged JAR by plugin descriptor name. It copies the update over the installed artifact during server startup and uses the staged filename for the installed artifact. If `plugins/LandClaim-1.1.0.jar` and `plugins/update/LandClaim-1.2.0.jar` exist, the expected result after a regular restart is `plugins/LandClaim-1.2.0.jar`. Qavlen checks the destination for a conflicting sibling before staging. See the [Paper and Folia updater demos](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/updater).
-
-### Velocity, Minestom and JDA
-
-The workflow writes a stage manifest. By default it is `<artifactName>.qavlen-update.properties` in the staging directory. In your launcher, run the installer as a separate Java process **after the JVM running the application exits** and before starting it again. The installer classpath must contain `qavlen-updater` and its runtime dependencies.
+Der Workflow schreibt ein Manifest. Starte `UpdateInstallerMain` als eigenen Prozess, nachdem die Anwendung beendet wurde und bevor sie neu startet. Der Klassenpfad benötigt den Updater und seine Laufzeitabhängigkeiten. Verwende beschreibbare Verzeichnisse und sichere den bisherigen Stand. Bei unveränderlichen Container-Images empfiehlt sich eine reine Prüfung und ein neues Deployment. Die [Launcher-Anleitung](https://github.com/QuadrixYT18/Qavlen/blob/master/modules/updater/README.md) beschreibt Wiederherstellung und Exitcodes.
 
 ```text
 java -cp "<updater-classpath>" de.quadrixyt.qavlen.updater.UpdateInstallerMain "<manifest>" "<installation-root>" "<expected-target>"
 ```
-
-Use the path separator for your OS in the Java classpath. Launch with the same Java requirement as the library. Keep the staging, backup, target, and manifest in locations writable by your deployment user. If the deployment uses immutable Docker images or a read-only filesystem, keep the workflow check-only and deploy a new image with the desired version. See the [launcher integration guide](https://github.com/QuadrixYT18/Qavlen/blob/master/modules/updater/README.md) for POSIX shell and Windows examples, exit codes, and recovery.
-
-## Deutsch
-
-Der Updater prüft Releases von Modrinth, GitHub, Hangar oder einer eigenen Quelle. Updates werden nicht automatisch heruntergeladen oder installiert: Nutze `UpdateChecker` nur für Versionsprüfungen und aktiviere Downloads oder Staging ausdrücklich über `UpdateWorkflow`. Die API ist JVM-weit nutzbar, die Installation hängt aber von der Plattform ab. Paper kann geprüfte JARs in seinen Update-Ordner legen. Bei Velocity, Minestom oder eigenen Launchern muss ein separater Prozess die Datei nach dem Beenden der Anwendung installieren und anschließend neu starten. Bewahre Manifest, Backup und Zielverzeichnis in beschreibbaren Pfaden auf und prüfe Downloads per Digest oder Signatur, wenn der Herausgeber dies unterstützt. Für unveränderliche Docker-Images solltest du die Anwendung aktualisieren und ein neues Image deployen.

@@ -1,5 +1,6 @@
 public final class de/quadrixyt/qavlen/adventure/AdventureMessages {
 	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;)V
+	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lde/quadrixyt/qavlen/adventure/AudienceRenderer;Lde/quadrixyt/qavlen/adventure/AudienceLocaleResolver;)V
 	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;)V
 	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;Ljava/lang/String;)V
 	public synthetic fun <init> (Lde/quadrixyt/qavlen/language/Translations;Lnet/kyori/adventure/text/minimessage/MiniMessage;Ljava/lang/String;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -9,8 +10,12 @@ public final class de/quadrixyt/qavlen/adventure/AdventureMessages {
 	public final fun render (Lde/quadrixyt/qavlen/language/MessageTemplate;Ljava/util/Locale;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
 	public final fun render (Ljava/util/Locale;Ljava/lang/String;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
 	public final fun render (Ljava/util/Locale;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Lnet/kyori/adventure/text/Component;
+	public final fun render (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
+	public final fun render (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Lnet/kyori/adventure/text/Component;
 	public final fun renderLines (Ljava/util/Locale;Ljava/lang/String;Ljava/util/Map;)Ljava/util/List;
 	public final fun renderLines (Ljava/util/Locale;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Ljava/util/List;
+	public final fun renderLines (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/util/Map;)Ljava/util/List;
+	public final fun renderLines (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;[Lde/quadrixyt/qavlen/language/Placeholder;)Ljava/util/List;
 	public final fun renderText (Ljava/lang/String;Ljava/util/Locale;Ljava/util/Map;)Lnet/kyori/adventure/text/Component;
 	public final fun renderText (Ljava/lang/String;Ljava/util/Locale;[Lde/quadrixyt/qavlen/language/Placeholder;)Lnet/kyori/adventure/text/Component;
 	public final fun send (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/util/Map;)V
@@ -20,6 +25,15 @@ public final class de/quadrixyt/qavlen/adventure/AdventureMessages {
 	public final fun title (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)V
 	public final fun title (Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lnet/kyori/adventure/title/Title$Times;)V
 	public static synthetic fun title$default (Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lnet/kyori/adventure/audience/Audience;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;Lnet/kyori/adventure/title/Title$Times;ILjava/lang/Object;)V
+	public final fun withTranslations (Lde/quadrixyt/qavlen/language/Translations;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+}
+
+public abstract interface class de/quadrixyt/qavlen/adventure/AudienceLocaleResolver {
+	public abstract fun resolve (Lnet/kyori/adventure/audience/Audience;Ljava/util/Locale;)Ljava/util/Locale;
+}
+
+public abstract interface class de/quadrixyt/qavlen/adventure/AudienceRenderer {
+	public abstract fun render (Lnet/kyori/adventure/audience/Audience;Lnet/kyori/adventure/text/Component;)Lnet/kyori/adventure/text/Component;
 }
 
 public final class de/quadrixyt/qavlen/config/ConfigChange {

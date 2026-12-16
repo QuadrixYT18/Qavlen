@@ -10,17 +10,8 @@ qavlen {
         config()
         updater()
     }
+    jarFileName.set("QavlenUpdaterJava.jar")
     shadow {
         relocate("de.quadrixyt.qavlen", "example.updater.libs.qavlen")
     }
-}
-
-
-tasks.shadowJar {
-    archiveBaseName.set("QavlenUpdaterJava")
-    archiveClassifier.set("")
-}
-
-tasks.jar {
-    archiveClassifier.set("unshaded")
 }

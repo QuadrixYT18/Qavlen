@@ -1,9 +1,11 @@
-# Velocity example (Kotlin)
+# Velocity-Beispiel in Kotlin
 
-A proxy plugin with a `/hub <server>` command that uses a typed `RegisteredServer` argument, and a plugin messaging channel that only accepts messages from backend servers.
+**Deutsch** · [English](README.en.md)
+
+Das Proxy-Plugin zeigt `/hub <server>` mit einem typisierten `RegisteredServer`-Argument. Der Nachrichtenkanal akzeptiert nur Backend-Nachrichten. Die Datei `velocity-plugin.json` liegt im Beispiel, da Velocitys Java-Prozessor Kotlin-Quellen nicht verarbeitet.
+
+## Ausführen
 
 ```shell
 ./gradlew :examples:velocity-kotlin:shadowJar
 ```
-
-The plugin descriptor is written by hand in `velocity-plugin.json` because Velocity's annotation processor does not run on Kotlin sources.

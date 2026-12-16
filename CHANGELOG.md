@@ -1,7 +1,17 @@
-# Qavlen 0.6.2 - Publishing fixes
+# Qavlen 0.6.3 – Übersetzungen und Entwicklungswerkzeuge
 
-## 0.6.3-SNAPSHOT
+## 0.6.3 - 2026-12-16
 
+- Paper, Folia und Velocity erhalten automatisch lokale Run-Tasks mit geprüftem Serverdownload. `autoRun.set(false)` deaktiviert sie.
+- Shadow wird für Velocity automatisch eingerichtet. KSP wird im passenden Projekt-Classpath bereitgestellt.
+
+- Paper lädt vorhandene Sprachdateien automatisch und wählt die Spielersprache beim Rendern.
+- Optionale PlaceholderAPI-Erweiterungen funktionieren in Nachrichten, Menütiteln und Item-Texten.
+- Paper-Menüs unterstützen spielerspezifische Übersetzungsschlüssel über Kotlin-DSL und Java-Builder.
+- Der Gradle-Task `qavlenScanTranslations` ergänzt erkannte Kotlin-Schlüssel mit leeren Werten.
+- Mit `qavlen { jarFileName.set("MyPlugin.jar") }` lässt sich der Name des Shadow-JARs festlegen.
+- `PaperUpdates.stageLocal` stellt ein geprüftes lokales JAR für den nächsten Serverstart bereit.
+- README und Wiki sind auf Deutsch und Englisch verfügbar. Die Wiki-Navigation ist kompakter.
 - Select JDBC drivers with `modules { storage("postgresql") }`; `storage()` defaults to MariaDB.
 - Discover Kotlin or Java `CommandModule` implementations and register their definitions automatically.
 - Add plain-text menu titles and Kotlin button callbacks on Paper and Minestom.

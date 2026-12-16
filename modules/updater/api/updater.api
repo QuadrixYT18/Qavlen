@@ -445,6 +445,7 @@ public final class de/quadrixyt/qavlen/updater/paper/PaperUpdates {
 	public static final fun github (Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public static final fun github (Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public static synthetic fun github$default (Lorg/bukkit/plugin/Plugin;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;Ljava/util/function/Consumer;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun stageLocal (Lorg/bukkit/plugin/Plugin;Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/updater/StagedUpdate;
 	public static final fun workflow (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public final synthetic fun workflow (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public static synthetic fun workflow$default (Lde/quadrixyt/qavlen/updater/paper/PaperUpdates;Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;

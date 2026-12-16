@@ -15,9 +15,9 @@ import de.quadrixyt.qavlen.game.paper.PaperGamePlatform
 import de.quadrixyt.qavlen.game.runtime.DefaultGameInstance
 import de.quadrixyt.qavlen.game.runtime.GameArena
 import de.quadrixyt.qavlen.game.runtime.GameTeam
-import de.quadrixyt.qavlen.language.Translations
 import de.quadrixyt.qavlen.menu.paper.PaperMenus
 import de.quadrixyt.qavlen.paper.PaperCommands
+import de.quadrixyt.qavlen.paper.PaperMessages
 import de.quadrixyt.qavlen.paper.PaperScheduler
 import de.quadrixyt.qavlen.paper.PersistentKey
 import de.quadrixyt.qavlen.paper.listen
@@ -64,13 +64,8 @@ class ExamplePlugin : JavaPlugin() {
                 )
             },
         )
-        val translations = Translations.builder()
-            .defaultLocale(Locale.ENGLISH)
-            .resources(javaClass.classLoader, "lang", listOf(Locale.ENGLISH, Locale.GERMAN))
-            .directory(dataPath.resolve("lang"))
-            .build()
-        val messages = AdventureMessages(translations)
-        val commands = PaperCommands(this, CommandDispatcher(translations), messages)
+        val messages = PaperMessages.load(this, listOf(Locale.ENGLISH, Locale.GERMAN), Locale.GERMAN)
+        val commands = PaperCommands(this, CommandDispatcher(messages.translations), messages)
         val coins = PersistentKey(this, "coins", PersistentDataType.LONG)
 
         gamePlatform = PaperGamePlatform(this)

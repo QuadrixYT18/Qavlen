@@ -36,8 +36,10 @@ public class PaperCommandSource(public val stack: CommandSourceStack, private va
     }
 
     override fun sendTranslated(translations: Translations, key: String, placeholders: Map<String, Any?>) {
-        val renderer = if (translations === messages.translations) messages else AdventureMessages(translations)
-        sender.sendMessage(renderer.render(locale, key, placeholders))
+        val renderer = if (translations === messages.translations) messages else messages.withTranslations(translations)
+        val component = (sender as? Player)?.let { renderer.render(it, key, placeholders) }
+            ?: renderer.render(locale, key, placeholders)
+        sender.sendMessage(component)
     }
 
     override fun <T : Any> unwrap(type: Class<T>): T? = listOfNotNull(

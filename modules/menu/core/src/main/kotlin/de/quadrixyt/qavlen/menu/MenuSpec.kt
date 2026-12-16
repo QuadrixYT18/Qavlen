@@ -227,7 +227,11 @@ public class MenuSpec<P, I> internal constructor(
     public val refreshTicks: Long?,
     /** Cleanup callback invoked when the player's session ends. */
     public val onClose: ((P) -> Unit)?,
+    private val viewerTitle: ((P) -> Component)?,
 ) {
+    /** Resolves the title for this viewer when the native menu is opened. */
+    public fun titleFor(viewer: P): Component = viewerTitle?.invoke(viewer) ?: title
+
     /** Number of rows in this menu. */
     public val rows: Int get() = layout.rows
 
@@ -248,6 +252,7 @@ public class MenuBuilder<P, I>(private val id: String, private val title: Compon
     private var kind: MenuKind = MenuKind.CHEST
     private var refreshTicks: Long? = null
     private var onClose: ((P) -> Unit)? = null
+    private var viewerTitle: ((P) -> Component)? = null
     private var initialPageCount: Int = 1
     private var pageSource: MenuPageProvider<P, I>? = null
     private var pageSlots: List<Int> = emptyList()
@@ -351,6 +356,9 @@ public class MenuBuilder<P, I>(private val id: String, private val title: Compon
         refreshTicks = refreshTicks?.let { minOf(it, ticks) } ?: ticks
     }
 
+    /** Computes the native title for each viewer when the menu is opened. */
+    public fun titleFrom(render: (P) -> Component): MenuBuilder<P, I> = apply { viewerTitle = render }
+
     /** Sets the initial page count used by reusable page sources. */
     public fun pageCount(count: Int): MenuBuilder<P, I> = apply {
         require(count > 0) { "Page count must be positive" }
@@ -430,6 +438,7 @@ public class MenuBuilder<P, I>(private val id: String, private val title: Compon
         pageSlots,
         refreshTicks,
         onClose,
+        viewerTitle,
     )
 }
 
@@ -444,6 +453,10 @@ public fun <P, I> menu(
 /** Java-friendly builder with explicit callbacks and no Kotlin function types in its API. */
 public class JavaMenuBuilder<P, I>(id: String, title: Component, rows: Int) {
     private val delegate: MenuBuilder<P, I> = MenuBuilder(id, title, rows)
+
+    /** Computes the title for each viewer when the menu is opened. */
+    public fun titleFrom(render: java.util.function.Function<P, Component>): JavaMenuBuilder<P, I> =
+        apply { delegate.titleFrom(render::apply) }
 
     /** Applies a reusable Java-defined layout and slot template. */
     public fun template(template: JavaMenuTemplate<P, I>): JavaMenuBuilder<P, I> = apply {

@@ -43,6 +43,8 @@ tasks.processResources {
     )
     inputs.properties(platformVersions)
     filesMatching("qavlen/platform-apis.properties") { expand(platformVersions) }
+    inputs.property("kspVersion", libs.versions.ksp.get())
+    filesMatching("qavlen/build.properties") { expand("kspVersion" to libs.versions.ksp.get()) }
     val drivers = mapOf(
         "mariadb" to libs.mariadb.get().version,
         "postgresql" to libs.postgresql.get().version,
@@ -57,8 +59,9 @@ tasks.jar {
 }
 
 dependencies {
-    implementation(libs.ksp.gradle.plugin)
     implementation(libs.shadow.gradle.plugin)
+    compileOnly(localGroovy())
+    testImplementation(localGroovy())
     testImplementation(gradleTestKit())
 }
 

@@ -1,32 +1,60 @@
 # Qavlen
 
-Qavlen provides Kotlin and Java libraries for configuration, commands, menus, games, storage and updates. Use the platform integration for Paper/Folia, Velocity, Minestom or JDA, or select individual libraries for a standalone JVM application.
+**Deutsch** · [English](README.en.md)
+
+Qavlen bietet optionale Java- und Kotlin-Bibliotheken für Konfiguration, Befehle, Menüs, Spiele, Datenbanken und Updates. Für Paper/Folia, Velocity, Minestom und JDA gibt es Plattformintegrationen.
 
 [![Build](https://github.com/QuadrixYT18/Qavlen/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/QuadrixYT18/Qavlen/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-## Start with the Gradle plugin
+## Einstieg mit dem Gradle-Plugin
 
-Use JDK 25 and the Gradle wrapper. Apply `io.github.quadrixyt18.qavlen` once in settings. It configures repositories and applies the project plugin, so the project can select `platform("paper")` and `modules { config(); menu() }` without a second Qavlen plugin line. Paper API, BOM, metadata and Shadow packaging are configured automatically.
+Verwende JDK 25 und den Gradle Wrapper. Wende Qavlen einmal in den Settings an.
 
-| Goal | Guide |
+```kotlin
+// settings.gradle.kts
+plugins {
+    id("io.github.quadrixyt18.qavlen") version "0.6.3"
+}
+rootProject.name = "example-paper"
+```
+
+```kotlin
+// build.gradle.kts
+plugins { java }
+
+version = "1.0.0"
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
+
+qavlen {
+    platform("paper", "26.3")
+    modules { config(); menu() }
+    paper { mainClass.set("example.ExamplePlugin") }
+}
+```
+
+Qavlen ergänzt Repositories, BOM, Paper-API und Shadow. Die Hauptklasse wird in die generierte `plugin.yml` eingetragen. Mit `./gradlew assemble qavlenVerifyJar` baust und prüfst du das Plugin. Kopiere das Shadow-JAR nach `plugins/`.
+
+## Anleitungen
+
+| Ziel | Anleitung |
 | --- | --- |
-| Build a Paper or Folia plugin | [Paper quickstart](docs/wiki/Paper-Quickstart.md) |
-| Run a standalone configuration example | [Getting started](docs/wiki/Getting-Started.md) |
-| Configure platforms, modules, processors or Shadow | [Gradle plugin reference](docs/wiki/Gradle-Plugin.md) |
-| Use Gradle without the plugin or use Maven | [Manual JitPack installation](docs/wiki/Installation.md#manual-installation) |
-| Upgrade an existing 0.5.9 project | [Migration guide](docs/wiki/Migration-Guides.md) |
+| Paper- oder Folia-Plugin erstellen | [Paper-Schnellstart](docs/wiki/Paper-Quickstart.md) |
+| Eigenständige Anwendung starten | [Erste Schritte](docs/wiki/Getting-Started.md) |
+| Plattformen, Module und Shadow konfigurieren | [Gradle-Plugin](docs/wiki/Gradle-Plugin.md) |
+| Einzelne Module manuell einbinden | [Installation über JitPack](docs/wiki/Installation.md#manuelle-installation) |
+| Von 0.5.9 wechseln | [Migration](docs/wiki/Migration-Guides.md) |
 
-The current release is [0.6.2](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.2). See the [independent consumers](examples/consumer/README.md) for local publication and verification examples.
+Die aktuelle veröffentlichte Version ist [0.6.3](https://github.com/QuadrixYT18/Qavlen/releases/tag/v0.6.3). Entwicklungsfunktionen in diesem Checkout benötigen einen entsprechend gebauten Plugin- und Bibliotheksstand.
 
-## Libraries
+## Funktionen
 
-- [Configuration, typed settings and serialization](docs/wiki/Configuration.md), [commands and annotations](docs/wiki/Commands.md)
-- [Inventory menus](docs/wiki/Inventory-and-Menus.md) and [games](docs/wiki/Game-Framework.md)
-- [JDBC, SQLite, MongoDB and optional caching](docs/wiki/Storage.md)
-- [HTTP and JSON clients](docs/wiki/Networking.md)
+- [Konfiguration und Serialisierung](docs/wiki/Configuration.md) · [Befehle](docs/wiki/Commands.md)
+- [Inventare und Menüs](docs/wiki/Inventory-and-Menus.md) · [Spiele](docs/wiki/Game-Framework.md)
+- [JDBC, SQLite, MongoDB und Cache](docs/wiki/Storage.md)
+- [HTTP und JSON](docs/wiki/Networking.md) · [Updates](docs/wiki/Updater.md)
 
-## Repository layout
+## Repository
 
-Library sources live in `modules/`. The [module manifest](gradle/library-modules.txt) maps each unchanged Gradle project path and artifact ID to its directory. See [Contributing](CONTRIBUTING.md) for development checks.
+Die Bibliotheken liegen unter `modules/`. Die [Moduldefinition](gradle/library-modules.txt) ordnet Gradle-Projektpfade und Artefakt-IDs den Verzeichnissen zu. [Beispiele](examples/README.md) und [unabhängige Projekte](examples/consumer/README.md) zeigen die Nutzung. Die Quellen des [GitHub-Wikis](https://github.com/QuadrixYT18/Qavlen/wiki) liegen unter `docs/wiki/`.
 
-Sources for the [GitHub Wiki](https://github.com/QuadrixYT18/Qavlen/wiki) live in this repository. For development, see the [contribution guide](CONTRIBUTING.md). Qavlen is licensed under the [Apache License 2.0](LICENSE).
+Für Entwicklung und Prüfungen siehe [Mitwirken](CONTRIBUTING.md). Qavlen steht unter der [Apache-Lizenz 2.0](LICENSE).

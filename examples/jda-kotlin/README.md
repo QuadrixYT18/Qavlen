@@ -1,9 +1,11 @@
-# JDA example (Kotlin)
+# JDA-Beispiel in Kotlin
 
-A Discord bot with localized slash commands, a subcommand that requires the `MANAGE_MESSAGES` permission and a role option.
+**Deutsch** · [English](README.en.md)
+
+Ein Discord-Bot mit übersetzten Slash-Befehlen, einem Unterbefehl mit `MANAGE_MESSAGES`-Berechtigung und einer Rollenoption. Mit `DISCORD_GUILD` registriert der Bot die Befehle nur auf diesem Server. Änderungen erscheinen dort schneller. Übertragen werden nur geänderte Befehle. Halte den Bot-Token außerhalb des Quellcodes.
+
+## Ausführen
 
 ```shell
 DISCORD_TOKEN=... DISCORD_GUILD=... ./gradlew :examples:jda-kotlin:run
 ```
-
-With `DISCORD_GUILD` the commands are registered for that guild only, which updates instantly. Commands are uploaded only when they changed.

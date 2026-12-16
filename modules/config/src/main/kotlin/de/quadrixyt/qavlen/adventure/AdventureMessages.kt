@@ -22,11 +22,51 @@ import java.util.Locale
  *
  * For texts stored in a configuration, [de.quadrixyt.qavlen.config.ConfigSection.getComponent] needs no translations.
  */
-public class AdventureMessages @JvmOverloads constructor(
+public class AdventureMessages private constructor(
     public val translations: Translations,
-    private val miniMessage: MiniMessage = MiniMessage.miniMessage(),
-    private val prefixKey: String = "prefix",
+    private val miniMessage: MiniMessage,
+    private val prefixKey: String,
+    private val audienceRenderer: AudienceRenderer,
+    private val localeResolver: AudienceLocaleResolver,
 ) {
+    @JvmOverloads
+    public constructor(
+        translations: Translations,
+        miniMessage: MiniMessage = MiniMessage.miniMessage(),
+        prefixKey: String = "prefix",
+    ) : this(
+        translations,
+        miniMessage,
+        prefixKey,
+        AudienceRenderer { _, component -> component },
+        AudienceLocaleResolver { audience, fallback -> audience.get(Identity.LOCALE).orElse(fallback) },
+    )
+
+    /** Creates a renderer with platform-specific audience handling. */
+    public constructor(
+        translations: Translations,
+        audienceRenderer: AudienceRenderer,
+        localeResolver: AudienceLocaleResolver,
+    ) : this(translations, MiniMessage.miniMessage(), "prefix", audienceRenderer, localeResolver)
+
+    /** Renders a key for the viewer's locale, including any platform-specific substitutions. */
+    public fun render(audience: Audience, key: String, placeholders: Map<String, Any?>): Component =
+        audienceRenderer.render(audience, render(locale(audience), key, placeholders))
+
+    public fun render(audience: Audience, key: String, vararg placeholders: Placeholder): Component =
+        render(audience, key, placeholders.toMap())
+
+    /** Renders one component per line for the viewer. */
+    public fun renderLines(audience: Audience, key: String, placeholders: Map<String, Any?>): List<Component> =
+        renderLines(locale(audience), key, placeholders).map { audienceRenderer.render(audience, it) }
+
+    public fun renderLines(audience: Audience, key: String, vararg placeholders: Placeholder): List<Component> =
+        renderLines(audience, key, placeholders.toMap())
+
+    /** Retains the platform renderer when using another translation catalog. */
+    public fun withTranslations(translations: Translations): AdventureMessages =
+        AdventureMessages(translations, miniMessage, prefixKey, audienceRenderer, localeResolver)
+
     /** Renders [key] for [locale]. Missing or blank values are shown as `Value <key> is missing`. */
     public fun render(locale: Locale, key: String, placeholders: Map<String, Any?>): Component {
         val template = translations.template(locale, key)
@@ -67,7 +107,7 @@ public class AdventureMessages @JvmOverloads constructor(
 
     /** Sends [text] rendered with [renderText] in the audience's locale. */
     public fun sendText(audience: Audience, text: String, vararg placeholders: Placeholder) {
-        audience.sendMessage(renderText(text, locale(audience), placeholders.toMap()))
+        audience.sendMessage(audienceRenderer.render(audience, renderText(text, locale(audience), placeholders.toMap())))
     }
 
     /**
@@ -84,19 +124,19 @@ public class AdventureMessages @JvmOverloads constructor(
     public fun renderLines(locale: Locale, key: String, vararg placeholders: Placeholder): List<Component> =
         renderLines(locale, key, placeholders.toMap())
 
-    /** The locale an audience reports through [Identity.LOCALE], or the default locale. */
-    public fun locale(audience: Audience): Locale = audience.get(Identity.LOCALE).orElse(translations.defaultLocale)
+    /** Resolves the audience's locale, falling back to the catalog's default. */
+    public fun locale(audience: Audience): Locale = localeResolver.resolve(audience, translations.defaultLocale)
 
     public fun send(audience: Audience, key: String, vararg placeholders: Placeholder) {
-        audience.sendMessage(render(locale(audience), key, placeholders.toMap()))
+        audience.sendMessage(render(audience, key, placeholders.toMap()))
     }
 
     public fun send(audience: Audience, key: String, placeholders: Map<String, Any?>) {
-        audience.sendMessage(render(locale(audience), key, placeholders))
+        audience.sendMessage(render(audience, key, placeholders))
     }
 
     public fun actionBar(audience: Audience, key: String, vararg placeholders: Placeholder) {
-        audience.sendActionBar(render(locale(audience), key, placeholders.toMap()))
+        audience.sendActionBar(render(audience, key, placeholders.toMap()))
     }
 
     /** Shows a title. [subtitleKey] may be `null`; [times] defaults to the client's standard fade timings. */
@@ -108,12 +148,21 @@ public class AdventureMessages @JvmOverloads constructor(
         placeholders: Map<String, Any?> = emptyMap(),
         times: Title.Times? = null,
     ) {
-        val locale = locale(audience)
-        val subtitle = subtitleKey?.let { render(locale, it, placeholders) } ?: Component.empty()
-        audience.showTitle(Title.title(render(locale, titleKey, placeholders), subtitle, times))
+        val subtitle = subtitleKey?.let { render(audience, it, placeholders) } ?: Component.empty()
+        audience.showTitle(Title.title(render(audience, titleKey, placeholders), subtitle, times))
     }
 
     private fun Array<out Placeholder>.toMap(): Map<String, Any?> = associate { it.name to it.value }
 
     private fun missingValue(key: String): Component = Component.text("Value $key is missing")
+}
+
+/** Optional platform integration applied after a component has been rendered safely. */
+public fun interface AudienceRenderer {
+    public fun render(audience: Audience, component: Component): Component
+}
+
+/** Resolves a platform audience's locale using the catalog default when unavailable. */
+public fun interface AudienceLocaleResolver {
+    public fun resolve(audience: Audience, fallback: Locale): Locale
 }

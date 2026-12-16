@@ -1,12 +1,14 @@
-# Paper
+# Paper und Folia
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Paper-EN.md)
 
-`qavlen-paper` targets Paper 26.3 and is safe to use on Folia when you follow the threading notes below. Declare `paper-api` as `compileOnly`.
+Der Paper-Adapter verbindet Befehle, Dienste, Komponenten und Scheduler mit Paper und Folia. Wähle im Gradle-Plugin `platform("paper", "26.3")`. Für Menüs und Updates ergänze die jeweiligen Funktionen. `QavlenPaperPlugin` entdeckt Befehle und Listener und verwaltet Dienste.
 
-Follow the [Paper quickstart](Paper-Quickstart.md) to add Qavlen to a new project, generate metadata and build the JAR. The examples below assume the Paper adapter is already available.
+Mit `./gradlew runServer` baust du das Plugin und startest einen lokalen Paper-Server. Für Folia wählst du `platform("folia", "26.3")` und startest `runFolia`. Die Optionen für Verzeichnis, Java und Download stehen unter [Gradle-Plugin](Gradle-Plugin.md#lokalen-server-starten).
 
-## Commands
+## Befehle
+
+Annotierte Befehle werden beim Build erfasst und über Papers Befehls-API registriert. `QavlenPaperPlugin` übernimmt die Registrierung. Bei einer vorhandenen `JavaPlugin`-Klasse kannst du einmal `PaperCommands.discover(this)` verwenden. Übersetzte Hilfetexte und Antworten werden für den Absender aufgelöst. Die native Befehlsbeschreibung wird einmal in der Standardsprache registriert.
 
 ```kotlin
 override fun onEnable() {
@@ -31,116 +33,149 @@ public void onEnable() {
 }
 ```
 
-`PaperCommands` registers commands through Paper's lifecycle API (`LifecycleEvents.COMMANDS`) as native Brigadier trees, so clients get syntax highlighting, inline validation and suggestions. Permissions are Brigadier requirements, which hides commands from players who cannot use them. `Player` arguments use Paper's player selector (`@p` works), `World` arguments the world argument; numbers, booleans and strings map to Brigadier types with their ranges.
+## Konfigurationsdateien
 
-`@Sender player: Player` receives the executing player (respecting `/execute as`), `@Sender sender: CommandSender` any sender. Messages render as MiniMessage in the player's client locale.
-
-## Configuration files
-
-Default files in `src/main/resources` are created and updated with the plugin's class loader; no `saveDefaultConfig()` is needed (see [Configuration](Configuration.md#bundled-default-files)):
+Lege Standarddateien unter `src/main/resources` ab. Übergib den Classloader des Plugins beim Laden. Bestehende Werte bleiben erhalten, fehlende Schlüssel werden ergänzt. Die vollständigen Regeln für Validierung und Neuladen stehen unter [Konfiguration](Configuration.md).
 
 ```kotlin
 val messages = YamlConfig.load(dataPath.resolve("messages.yml"), javaClass.classLoader)
 player.sendMessage(messages.getComponent("welcome", "player" to player.name))
 ```
 
-## Messages
+## Nachrichten und Sprachen
 
-Paper localization is optional and lives in the Paper platform guide. Put files
-such as `src/main/resources/lang/en.yml` and `lang/de.yml` in your plugin. The
-Gradle plugin scans literal keys in Kotlin sources and adds missing keys with
-empty values; fill in the text for each locale. An empty value is shown in-game
-as `Value <key> is missing`, so unfinished translations are visible while you
-develop. Dynamic keys assembled at runtime must be added by hand.
+Die automatische Sprachintegration ist für den Entwicklungsstand 0.6.3-SNAPSHOT beschrieben. Lege die Sprachdateien unter `src/main/resources/lang/` ab. Beim Start erkennt `QavlenPaperPlugin` die enthaltenen Dateien, kopiert sie in den Datenordner und registriert `AdventureMessages` als Dienst. Vorhandene Übersetzungen bleiben bei Updates erhalten. Neue Schlüssel werden ergänzt. Deutsch wird als Standard gewählt, sofern vorhanden, danach Englisch oder die erste vorhandene Sprache.
+
+```yaml
+# src/main/resources/lang/de.yml
+shop:
+  command: "Öffnet den Shop"
+  title: "<gradient:#55ddff:#aa66ff><bold>Sternen-Shop</bold></gradient>"
+  balance: "<gray>Dein Guthaben: <gold>{coins}</gold> Münzen</gray>"
+```
+
+```yaml
+# src/main/resources/lang/en.yml
+shop:
+  command: "Opens the shop"
+  title: "<gradient:#55ddff:#aa66ff><bold>Star Shop</bold></gradient>"
+  balance: "<gray>Your balance: <gold>{coins}</gold> coins</gray>"
+```
+
+Injiziere den Dienst in einen automatisch entdeckten Befehl. Die Sprache wird beim Anzeigen anhand des Spielers gewählt. Das Menü kann einmal erstellt und für mehrere Spieler verwendet werden.
 
 ```kotlin
-private val messages = PaperMessages.load(
-    plugin = this,
-    locales = listOf(Locale.ENGLISH, Locale.GERMAN),
-    defaultLocale = Locale.ENGLISH,
-)
+@Command("shop", description = "shop.command")
+class ShopCommand(
+    private val messages: AdventureMessages,
+    private val menus: PaperMenus,
+) {
+    private val shop = menus.menu("shop", "shop.title", rows = 3) {
+        button(13, ItemStack.of(Material.DIAMOND)) {
+            messages.send(player, "shop.balance", mapOf("coins" to 250))
+            session.close()
+        }
+    }
 
-messages.send(player, "welcome", placeholder("player", player.name))
-player.sendMessage(PaperMessages.miniMessage("<gradient:#55ddff:#aa66ff>Shop</gradient>"))
+    @Execute
+    fun open(@Sender player: Player) {
+        menus.open(player, shop)
+    }
+}
 ```
 
 ```java
-AdventureMessages messages = PaperMessages.load(
-    this,
-    List.of(Locale.ENGLISH, Locale.GERMAN));
-messages.send(player, "welcome", Placeholder.of("player", player.getName()));
-player.sendMessage(PaperMessages.miniMessage("<gradient:#55ddff:#aa66ff>Shop</gradient>"));
+@Command(name = "shop", description = "shop.command")
+public final class ShopCommand {
+    private final AdventureMessages messages;
+    private final PaperMenus menus;
+
+    public ShopCommand(AdventureMessages messages, PaperMenus menus) {
+        this.messages = messages;
+        this.menus = menus;
+    }
+
+    @Execute
+    public void open(@Sender Player player) {
+        var shop = menus.localizedBuilder("shop", "shop.title", 3)
+            .item(13, ItemStack.of(Material.DIAMOND), click -> {
+                messages.send(click.getPlayer(), "shop.balance", Map.of("coins", 250));
+                click.getSession().close();
+            }).build();
+        menus.open(player, shop);
+    }
+}
 ```
 
-Translations use MiniMessage. Placeholder values are inserted as plain text,
-so player names cannot inject MiniMessage tags. `PaperMessages.load` copies
-bundled files into the plugin's `lang` folder and keeps server-owner edits when
-new defaults are added. Use the same `AdventureMessages` instance for command
-descriptions, chat, titles, action bars, items and menu titles. The `Translations`
-builder is also available when you need custom loading or validation; ordinary
-plugins do not need to configure it separately.
+Ergänze `shop.command` in beiden Dateien. Der Befehlsbaum von Paper hat eine gemeinsame Beschreibung, die bei der Registrierung in der Standardsprache gesetzt wird. Antworten und Befehls-Hilfe verwenden die Sprache des jeweiligen Absenders.
 
-The `Translations`
-builder is also available when you need custom loading or validation; ordinary
-plugins do not need to configure it separately.
+### Komponenten in Paper
 
-`messages.render(locale, key, placeholders)` returns a MiniMessage-rendered
-Adventure `Component`. Literal keys in these Kotlin calls are added to the
-language YAML files by `qavlenScanTranslations`. Java sources and keys assembled
-at runtime are not scanned, so add those keys to each YAML file yourself. Pass
-the rendered component to any Paper API that accepts one:
-menus and confirmation dialogs, chat/anvil prompts, book pages, sign lines,
-player-list header/footer and names, scoreboard titles/lines, titles, action
-bars, item names and lore. Qavlen does not intercept every Bukkit setter: choose
-the player's locale, render the key and pass the result to the native API.
+`messages.render(player, key)` liefert eine Adventure-Komponente. `renderLines` teilt einen mehrzeiligen Wert in einzelne Komponenten. Verwende diese für Titel, Dialoge, Bücher, Item-Namen und Lore. Tablist und Scoreboards kannst du für jeden Spieler separat rendern.
 
 ```kotlin
-val locale = messages.locale(player)
-val args = mapOf("player" to player.name)
-
-// Per-player outputs can use each viewer's locale.
+val title = messages.render(player, "shop.title")
+player.showTitle(Title.title(title, messages.render(player, "shop.balance", mapOf("coins" to 250))))
 player.sendPlayerListHeaderAndFooter(
-    messages.render(locale, "tab.header", args),
-    messages.render(locale, "tab.footer", emptyMap()),
+    messages.render(player, "tab.header"),
+    messages.render(player, "tab.footer"),
 )
-player.playerListName(messages.render(locale, "tab.name", args))
-objective.displayName(messages.render(locale, "scoreboard.title", args))
-team.prefix(messages.render(locale, "scoreboard.team", args))
-
-// Paper APIs that store Components also accept rendered translations.
-bookMeta.pages(messages.renderLines(locale, "book.rules", args))
-sign.getSide(Side.FRONT).line(0, messages.render(locale, "sign.shop", args))
+objective.displayName(messages.render(player, "scoreboard.title"))
+team.prefix(messages.render(player, "scoreboard.team"))
+bookMeta.pages(messages.renderLines(player, "book.rules"))
+sign.getSide(Side.FRONT).line(0, messages.render(player, "sign.shop"))
 sign.update()
 ```
 
-A book item or physical sign stores one shared text, so it cannot show a
-separate language to each viewer. Create a per-player book item when needed.
-For per-viewer signs, use a virtual/player-specific display; changing the real
-sign changes what everyone sees. Tablist and scoreboards are per-player, so
-render them separately for each viewer.
+```java
+Component title = messages.render(player, "shop.title");
+player.showTitle(Title.title(title, messages.render(player, "shop.balance", Map.of("coins", 250))));
+player.sendPlayerListHeaderAndFooter(
+    messages.render(player, "tab.header"), messages.render(player, "tab.footer"));
+objective.displayName(messages.render(player, "scoreboard.title"));
+team.prefix(messages.render(player, "scoreboard.team"));
+bookMeta.pages(messages.renderLines(player, "book.rules"));
+sign.getSide(Side.FRONT).line(0, messages.render(player, "sign.shop"));
+sign.update();
+```
+
+Ein echtes Schild und ein gespeichertes Buch enthalten jeweils einen gemeinsamen Text. Für unterschiedliche Buchsprachen erstelle pro Spieler ein eigenes Item. Für ein Schild mit unterschiedlicher Sprache brauchst du eine spielerspezifische Darstellung, etwa eine virtuelle Anzeige. Ein normales Schild zeigt allen den zuletzt gespeicherten Text. Verwende auf Folia den zuständigen Entity- oder Region-Scheduler für Änderungen an Serverobjekten.
+
+### PlaceholderAPI
+
+Ist PlaceholderAPI installiert und aktiviert, ersetzt Qavlen Ausdrücke wie `%player_name%` beim Rendern für einen Spieler. Das Gradle-Plugin trägt PlaceholderAPI als optionale Paper-Abhängigkeit ein. Die Bibliothek wird nicht gebündelt. Ohne das Plugin bleiben solche Ausdrücke unverändert. Erweiterungen müssen auf dem Server installiert sein. Prüfe bei Folia, ob die jeweilige Erweiterung den Aufruf auf dem Spieler-Thread unterstützt.
+
+```yaml
+profile:
+  greeting: "<green>Hallo %player_name%!</green>"
+```
+
+Eigene Werte wie `{coins}` kannst du als Map übergeben. Beide Arten werden als Text eingesetzt. Leere Übersetzungen ergeben `Value <key> is missing`. Der Gradle-Task `qavlenScanTranslations` ergänzt statische Schlüssel aus Kotlin-Dateien mit leeren Werten. Dynamisch zusammengesetzte Schlüssel und Java-Quellen musst du ergänzen.
+
+Für eigene Ladepfade oder zusätzliche Sprachen kannst du `PaperMessages.load(plugin, locales, defaultLocale)` verwenden. Registriere das Ergebnis in `configureServices`, bevor die automatische Erkennung läuft.
 
 ## Updates
 
-Paper updater staging, version checks and restart behavior are documented in the [Updater guide](Updater.md#paper-and-folia). The guide also covers manual launcher installation for other platforms.
+Mit `PaperUpdates.stageLocal(plugin, path)` kannst du ein bereits lokal vorhandenes, vertrauenswürdiges Plugin-JAR für den nächsten regulären Neustart bereitstellen. Die Methode prüft Identität, Version und Kompatibilität und legt es im konfigurierten Paper-Update-Verzeichnis ab. Der Aufruf führt synchrone Dateioperationen aus. Für externe Releases und Sicherungen siehe [Updater](Updater.md).
 
-## Scheduling and Folia
+## Scheduling und Folia
 
-`PaperScheduler(plugin)` exposes Paper's region-aware schedulers, which run on the correct thread on Paper and Folia:
+Verwende `PaperScheduler` für globale, regionale und entitätsbezogene Aufgaben. Wähle den Scheduler nach dem Besitzer der Daten. Auf Folia dürfen Spieler und Blöcke nur auf dem zuständigen Thread verändert werden.
 
-| Method | Runs on | Use for |
+| Methode | Läuft auf | Einsatz |
 | --- | --- | --- |
-| `global`, `globalLater`, `globalTimer` | global region | world-independent state |
-| `at`, `atLater`, `atTimer` | the region owning a location | blocks and chunks |
-| `entity`, `entityLater`, `entityTimer` | the region owning an entity, following it | players and entities |
-| `async`, `asyncLater`, `asyncTimer`, `supplyAsync` | a worker thread | I/O, databases, HTTP |
+| `global`, `globalLater`, `globalTimer` | Globaler Region | Weltunabhängiger Zustand |
+| `at`, `atLater`, `atTimer` | Region des Standorts | Blöcke und Chunks |
+| `entity`, `entityLater`, `entityTimer` | Region der Entität, folgt ihrer Bewegung | Spieler und Entitäten |
+| `async`, `asyncLater`, `asyncTimer`, `supplyAsync` | Worker-Thread | Dateien, Datenbanken, HTTP |
 
-On Folia there is no main thread; never touch an entity or block from another region's thread. `PaperScheduler.isFolia` tells which server is running. `ticks(Duration)` converts durations to ticks.
+## Inventarmenüs
 
-## Inventory menus
+Injiziere `PaperMenus`. Mit `menus.menu("shop", "shop.title")` wird der Titel pro Spieler übersetzt. Die [Menü-Anleitung](Inventory-and-Menus.md) erklärt Slots, Animationen, Navigation und Java-Builder.
 
-Paper and Folia use the same session-based API as Minestom. Create one `PaperMenus` instance for the plugin and close it during shutdown. The adapter schedules inventory changes on the viewer's entity scheduler, including on Folia. See [Inventory and Menus](Inventory-and-Menus.md) for Kotlin, Java, pagination, async sources,.
+## Ereignisse
 
-## Events
+Implementiere für Listener das native Bukkit-Interface `Listener` und verwende `@EventHandler`. Automatisch entdeckte Dienste, die Listener implementieren, werden beim Start registriert.
 
 ```kotlin
 val subscription = Events.listen(plugin, PlayerJoinEvent::class.java) { event ->
@@ -154,17 +189,14 @@ EventSubscription subscription = Events.listen(plugin, PlayerJoinEvent.class,
     event -> plugin.getLogger().info(event.getPlayer().getName() + " joined"));
 ```
 
-`plugin.listen<PlayerJoinEvent> { ... }` is the Kotlin shorthand. Priority and `ignoreCancelled` are optional parameters.
+## Gegenstände
 
-## Items
-
-`ItemBuilder` creates item stacks through Paper's data component API. Names and lore are rendered without Minecraft's default italics, and both can come from translations so menus show the viewer's language. A multi-line translation becomes one lore line per line.
+`ItemBuilder` unterstützt Namen, Lore und Metadaten. Für spielerspezifische Texte rendere die Schlüssel mit dem Spieler und übergib die erhaltenen Komponenten an den Builder oder die native Paper-API.
 
 ```kotlin
-val locale = messages.locale(player)
 val icon = ItemBuilder.of(Material.DIAMOND)
-    .name(messages, locale, "shop.diamond.name")
-    .lore(messages, locale, "shop.diamond.lore", placeholder("price", 250))
+    .name(messages, player, "shop.diamond.name")
+    .lore(messages, player, "shop.diamond.lore", placeholder("price", 250))
     .glint(true)
     .hide(DataComponentTypes.ENCHANTMENTS)
     .data(priceKey, 250)
@@ -176,17 +208,15 @@ val filler = ItemBuilder.of(Material.GRAY_STAINED_GLASS_PANE).hideTooltip().buil
 
 ```java
 ItemStack icon = ItemBuilder.of(Material.DIAMOND)
-    .name(messages, locale, "shop.diamond.name")
-    .lore(messages, locale, "shop.diamond.lore", Placeholder.of("price", 250))
+    .name(messages, player, "shop.diamond.name")
+    .lore(messages, player, "shop.diamond.lore", Placeholder.of("price", 250))
     .glint(true)
     .build();
 ```
 
-Further methods: `amount`, `unbreakable`, `enchant` (also above the normal maximum level), `model` (item model from a resource pack) and `customModelData`. `ItemBuilder.from(item)` starts from a copy; `build()` returns a new stack each time.
+## Plugin-Messaging
 
-In multi-line translations, close MiniMessage tags on the line that opens them, because lines are split before parsing.
-
-## Plugin messaging
+Registriere den Kanal mit der Paper-Integration. Verwende denselben Kanalnamen im Proxy und prüfe eingehende Daten. Das Format und die Berechtigungen legst du in deiner Anwendung fest.
 
 ```kotlin
 val channel = PluginChannel(plugin, "myplugin:sync") { player, data ->
@@ -197,9 +227,9 @@ channel.send(bytes)         // through any online player; false if nobody is onl
 channel.close()
 ```
 
-This is the backend counterpart of the [Velocity](Velocity.md) `PluginChannel`. Plugin messages travel through a player's connection, so a player must be online. The backend cannot distinguish messages written by the proxy from messages written by the client. Only trust them when the proxy drops client messages on the channel, as Qavlen's Velocity `PluginChannel` does, and when the server is reachable only through the proxy. On Folia the handler runs on the connection's thread; use `PaperScheduler` before touching the world.
+## Persistente Daten
 
-## Persistent data
+Verwende die Hilfen für Papers Persistent Data Container, um typisierte Werte an unterstützten Objekten abzulegen. Verwende bei Änderungen die native Bearbeitungsmethode des jeweiligen Objekts.
 
 ```kotlin
 val coins = PersistentKey(plugin, "coins", PersistentDataType.LONG)
@@ -208,16 +238,10 @@ val balance = coins.getOrDefault(player, 0)
 coins.set(itemStack, 5) // edits the item's container without copying its meta
 ```
 
-## Safe teleports
+## Sichere Teleports
 
-`SafeTeleport.teleport(entity, location, radius)` loads the target chunk asynchronously, searches the nearest location with solid ground and two passable blocks without lava, fire, cactus or portals, and teleports with `teleportAsync`. It completes with `false` when nothing safe is found. The search runs on the thread owning the chunk and only inspects chunks owned by that thread.
+Nutze die asynchrone Teleport-Integration für Ziele in ungeladenen Chunks. Verarbeite das Ergebnis auf dem zuständigen Spieler-Thread.
 
-## Packaging
+## Paketierung
 
-The Gradle plugin applies and configures Shadow for Paper automatically. The
-shaded jar includes Qavlen's runtime libraries and Kotlin standard library when
-your project uses Kotlin. Keep server APIs on `compileOnly`.
-
-## Deutsch
-
-Das Paper-Modul bündelt die Integration für Paper und Folia. Die Gradle-DSL ergänzt die Plattform-API, Metadaten und bei Bedarf Shadow; eigene Commands werden über das Command-Modul entdeckt und registriert. Konfigurationsdateien und Spielertexte lassen sich mit der Konfigurations-API beziehungsweise der optionalen Localization-Unterstützung verwalten. MiniMessage ist für Titel und Nachrichten verfügbar. Scheduling berücksichtigt Paper/Folia-Kontexte; Events, Items, Plugin-Messaging, Persistent Data und sichere Teleports sind in den Abschnitten oben beschrieben. Wähle Folia nur, wenn dein Plugin die Region-Scheduler-Regeln tatsächlich einhält. `AdventureMessages.render(locale, key, placeholders)` liefert lokalisierte MiniMessage-Components für Dialoge, Prompts, Bücher, Schilder, Tablist, Scoreboards, Titel, Actionbar, Items und Menüs. Übergib diese Components an die jeweilige Paper-API; Qavlen fängt native Bukkit-Aufrufe nicht automatisch ab. Per-Spieler-Ausgaben wie Tablist und Scoreboard werden mit der Locale des jeweiligen Spielers gerendert. Ein echter Buchgegenstand oder ein physisches Schild speichert dagegen gemeinsamen Text und kann nicht gleichzeitig für jeden Betrachter eine andere Sprache zeigen.
+Das Gradle-Plugin richtet Shadow für Paper automatisch ein. `assemble` baut das JAR, `qavlenVerifyJar` prüft Metadaten und Ressourcen. Mit `jarFileName` setzt du den vollständigen Dateinamen.

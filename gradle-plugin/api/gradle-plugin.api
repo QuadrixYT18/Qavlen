@@ -32,9 +32,11 @@ public abstract class de/quadrixyt/qavlen/gradle/QavlenDoctorTask : org/gradle/a
 }
 
 public class de/quadrixyt/qavlen/gradle/QavlenExtension {
-	public final fun getAutomaticDiscovery ()Lorg/gradle/api/provider/Property;
+	public final fun getAutoRun ()Lorg/gradle/api/provider/Property;
 	public final fun getAutoShadow ()Lorg/gradle/api/provider/Property;
+	public final fun getAutomaticDiscovery ()Lorg/gradle/api/provider/Property;
 	public final fun getDevelopmentJavaVersion ()Lorg/gradle/api/provider/Property;
+	public final fun getJarFileName ()Lorg/gradle/api/provider/Property;
 	public final fun getLibraryRepository ()Lorg/gradle/api/provider/Property;
 	public final fun getManagePlatformApi ()Lorg/gradle/api/provider/Property;
 	public final fun getManageRepositories ()Lorg/gradle/api/provider/Property;
@@ -47,6 +49,10 @@ public class de/quadrixyt/qavlen/gradle/QavlenExtension {
 	public final fun getPlatformApi ()Lorg/gradle/api/provider/Property;
 	public final fun getProjectVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getRelocations ()Lorg/gradle/api/provider/MapProperty;
+	public final fun getRunAllowUnstable ()Lorg/gradle/api/provider/Property;
+	public final fun getRunDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun getRunJvmArgs ()Lorg/gradle/api/provider/ListProperty;
+	public final fun getRunVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getSelectedDependencyScopes ()Lorg/gradle/api/provider/SetProperty;
 	public final fun getSelectedModules ()Lorg/gradle/api/provider/SetProperty;
 	public final fun getSelectedPlatform ()Lorg/gradle/api/provider/Property;

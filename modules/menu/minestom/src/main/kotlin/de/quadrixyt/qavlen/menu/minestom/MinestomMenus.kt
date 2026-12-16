@@ -221,7 +221,7 @@ private class MinestomMenuHost(
                 MenuKind.CHEST -> InventoryType.valueOf("CHEST_${spec.rows}_ROW")
                 MenuKind.HOPPER -> InventoryType.HOPPER
             }
-            native = MinestomMenus.NativeMenu(spec, Inventory(type, spec.title))
+            native = MinestomMenus.NativeMenu(spec, Inventory(type, spec.titleFor(player)))
             bySession[session] = native
             byInventory[native.inventory] = session
         }

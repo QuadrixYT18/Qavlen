@@ -16,6 +16,7 @@ import net.kyori.adventure.text.format.TextDecoration
 import org.bukkit.Color
 import org.bukkit.Material
 import org.bukkit.enchantments.Enchantment
+import org.bukkit.entity.Player
 import org.bukkit.inventory.ItemStack
 import java.util.Locale
 
@@ -27,8 +28,8 @@ import java.util.Locale
  *
  * ```kotlin
  * val icon = ItemBuilder.of(Material.DIAMOND)
- *     .name(messages, locale, "shop.diamond.name")
- *     .lore(messages, locale, "shop.diamond.lore", placeholder("price", 250))
+ *     .name(messages, player, "shop.diamond.name")
+ *     .lore(messages, player, "shop.diamond.lore", placeholder("price", 250))
  *     .glint(true)
  *     .data(priceKey, 250)
  *     .build()
@@ -49,6 +50,10 @@ public class ItemBuilder private constructor(private val item: ItemStack) {
     public fun name(messages: AdventureMessages, locale: Locale, key: String, vararg placeholders: Placeholder): ItemBuilder =
         name(messages.render(locale, key, *placeholders))
 
+    /** Sets the name in the viewer's language, including optional PlaceholderAPI expansion. */
+    public fun name(messages: AdventureMessages, viewer: Player, key: String, vararg placeholders: Placeholder): ItemBuilder =
+        name(messages.render(viewer, key, *placeholders))
+
     /** Replaces the lore. Each component is one line. */
     public fun lore(lines: List<ComponentLike>): ItemBuilder = apply {
         item.setData(DataComponentTypes.LORE, ItemLore.lore(lines.map(::upright)))
@@ -59,6 +64,10 @@ public class ItemBuilder private constructor(private val item: ItemStack) {
     /** Sets the lore from a multi-line translation; every line of the translation becomes one lore line. */
     public fun lore(messages: AdventureMessages, locale: Locale, key: String, vararg placeholders: Placeholder): ItemBuilder =
         lore(messages.renderLines(locale, key, *placeholders))
+
+    /** Sets translated lore for the viewer. */
+    public fun lore(messages: AdventureMessages, viewer: Player, key: String, vararg placeholders: Placeholder): ItemBuilder =
+        lore(messages.renderLines(viewer, key, *placeholders))
 
     /** Forces the enchantment glint on (`true`), off (`false`) or back to the default (`null`). */
     public fun glint(glint: Boolean?): ItemBuilder = apply {

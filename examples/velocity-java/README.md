@@ -1,6 +1,10 @@
-# Velocity example (Java)
+# Velocity-Beispiel in Java
 
-A Java proxy plugin. Velocity's own annotation processor generates `velocity-plugin.json` from `@Plugin`, and Qavlen's processor generates the command descriptor.
+**Deutsch** · [English](README.en.md)
+
+Ein Java-Proxy-Plugin. Velocitys Annotationsprozessor erzeugt `velocity-plugin.json` aus `@Plugin`. Qavlen erzeugt die Befehlsdeskriptoren.
+
+## Ausführen
 
 ```shell
 ./gradlew :examples:velocity-java:shadowJar

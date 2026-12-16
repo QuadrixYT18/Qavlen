@@ -1,20 +1,71 @@
 package de.quadrixyt.qavlen.updater.paper
 
+import de.quadrixyt.qavlen.updater.DownloadedUpdate
+import de.quadrixyt.qavlen.updater.StagedUpdate
 import de.quadrixyt.qavlen.updater.UpdateChecker
 import de.quadrixyt.qavlen.updater.UpdateOptions
 import de.quadrixyt.qavlen.updater.UpdateReleaseValidator
 import de.quadrixyt.qavlen.updater.UpdateStageFileName
+import de.quadrixyt.qavlen.updater.UpdateStaging
 import de.quadrixyt.qavlen.updater.UpdateState
 import de.quadrixyt.qavlen.updater.UpdateWorkflow
 import de.quadrixyt.qavlen.updater.UpdateWorkflowOptions
+import de.quadrixyt.qavlen.updater.isSafeUpdateFile
+import de.quadrixyt.qavlen.updater.updateSha256
 import io.papermc.paper.ServerBuildInfo
 import net.kyori.adventure.key.Key
 import org.bukkit.plugin.Plugin
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.Consumer
 
 /** Creates updaters that stage validated JARs for Paper or Folia's normal next-start mechanism. */
 public object PaperUpdates {
+    /**
+     * Validates a locally supplied JAR and stages it in Paper's configured update folder.
+     * Paper installs it on the next regular restart. This performs disk I/O synchronously.
+     * The caller must trust the source of the JAR.
+     */
+    @JvmStatic
+    public fun stageLocal(plugin: Plugin, jar: Path): StagedUpdate {
+        val source = jar.toAbsolutePath().normalize()
+        require(isSafeUpdateFile(source)) { "The local update must be a regular file without symbolic links" }
+        val meta = plugin.pluginMeta
+        val identity = PaperPluginIdentity(meta.name, meta.mainClass, meta.version)
+        val candidate = requireNotNull(readPluginIdentity(source)) { "The local JAR has no valid plugin descriptor" }
+        val server = plugin.server
+        val plugins = server.pluginsFolder.toPath().toAbsolutePath().normalize()
+        val installed = findInstalledPluginJar(plugins, codeSource(plugin), identity)
+        val directory = checkNotNull(paperUpdateDirectory(plugins, server.updateFolder)) {
+            "Paper updates are disabled by settings.update-folder"
+        }
+        val name = installed.fileName.toString()
+        validatePaperStageTarget(directory, installed, identity.name, name)
+        val folia = ServerBuildInfo.buildInfo().isBrandCompatible(Key.key("papermc", "folia"))
+        val state = plugin.dataPath.toAbsolutePath().normalize().resolve(".qavlen-updates")
+        val options = UpdateWorkflowOptions.builder()
+            .installDirectory(directory)
+            .installedArtifact(installed)
+            .manifestPath(state.resolve("pending.properties"))
+            .backupDirectory(state.resolve("backups"))
+            .artifactName(name)
+            .releaseValidator { file, version ->
+                validatePaperJar(file, identity, version, server.minecraftVersion, folia)
+            }
+            .build()
+        val staging = UpdateStaging(options)
+        staging.verifyInstallation(identity.version, installed)
+        val update = DownloadedUpdate(
+            candidate.version,
+            source,
+            Files.size(source),
+            updateSha256(source),
+            source.toUri(),
+            name,
+        )
+        return staging.stage(update)
+    }
+
     /** Uses the plugin metadata version as the installed version and creates a GitHub release checker. */
     @JvmStatic
     @JvmOverloads

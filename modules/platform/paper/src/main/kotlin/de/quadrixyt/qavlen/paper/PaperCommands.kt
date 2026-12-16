@@ -70,12 +70,18 @@ public class PaperCommands internal constructor(
          */
         @JvmStatic
         public fun discover(plugin: Plugin, vararg dependencies: Any): PaperCommands {
-            val commands = PaperCommands(plugin, CommandDispatcher())
+            val messages = dependencies.filterIsInstance<AdventureMessages>().firstOrNull() ?: PaperMessages.discover(plugin)
+            val commands = if (messages == null) {
+                PaperCommands(plugin, CommandDispatcher())
+            } else {
+                PaperCommands(plugin, CommandDispatcher(messages.translations), messages)
+            }
             val instances = CommandDiscovery.instances(
                 plugin.javaClass.classLoader,
                 plugin,
                 plugin.server,
                 commands.dispatcher,
+                *listOfNotNull(messages).toTypedArray(),
                 *dependencies,
             )
             instances.forEach(commands::register)

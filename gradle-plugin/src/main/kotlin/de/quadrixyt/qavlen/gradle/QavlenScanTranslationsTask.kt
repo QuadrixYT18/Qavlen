@@ -33,7 +33,11 @@ public abstract class QavlenScanTranslationsTask : DefaultTask() {
         }
         val keys = kotlinFiles.flatMap { path ->
             val text = Files.readString(path)
-            (keyCall.findAll(text).map { it.groupValues[1] } + descriptionKeyCall.findAll(text).map { it.groupValues[1] }).toList()
+            (
+                keyCall.findAll(text).map { it.groupValues[1] } +
+                    menuKeyCall.findAll(text).map { it.groupValues[1] } +
+                    descriptionKeyCall.findAll(text).map { it.groupValues[1] }
+                ).toList()
         }.toSortedSet()
         if (keys.isEmpty()) return
 
@@ -45,7 +49,7 @@ public abstract class QavlenScanTranslationsTask : DefaultTask() {
                     (it.fileName.toString().endsWith(".yml") || it.fileName.toString().endsWith(".yaml"))
             }.toList()
         }
-        val languageFiles = files.ifEmpty { listOf(directory.resolve("en.yml")) }
+        val languageFiles = files.ifEmpty { listOf(directory.resolve("de.yml")) }
         var inserted = 0
         for (file in languageFiles) {
             var content = if (Files.exists(file)) Files.readString(file) else ""
@@ -57,7 +61,10 @@ public abstract class QavlenScanTranslationsTask : DefaultTask() {
                 inserted += missing.size
             }
         }
-        if (inserted > 0) logger.lifecycle("Qavlen added $inserted empty language value(s) to ${languageFiles.size} file(s). Fill them in ${directory}.")
+        if (inserted > 0) {
+            logger.lifecycle("Qavlen added $inserted empty language value(s) to ${languageFiles.size} file(s).")
+            logger.lifecycle("Fill the new values in $directory.")
+        }
     }
 
     private fun yamlKeys(content: String): Set<String> {
@@ -130,11 +137,16 @@ public abstract class QavlenScanTranslationsTask : DefaultTask() {
     private fun leadingSpaces(line: String): Int = line.takeWhile { it == ' ' }.length
 
     private companion object {
+        private val menuKeyCall = Regex(
+            """\.\s*(?:menu|localizedBuilder)\s*\(\s*["'][^"']+["']\s*,\s*["']([A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)+)["']""",
+        )
         private val keyCall = Regex(
-            """(?:\b(?:messages|translations|i18n|localization)\s*\.\s*(?:render|send|actionBar|title|renderLines|format)\s*\(|\.\s*(?:name|lore)\s*\(\s*messages\s*,)(?:[^()]|\([^()]*\))*?["']([A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)*)["']""",
+            """(?:\b(?:messages|translations|i18n|localization)\s*\.\s*(?:render|send|actionBar|title|renderLines|format)\s*\(|""" +
+                """\.\s*(?:name|lore)\s*\(\s*messages\s*,)(?:[^()]|\([^()]*\))*?["']([A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)*)["']""",
         )
         private val descriptionKeyCall = Regex(
-            """(?:\.\s*description\s*\(|@(?:Command|Subcommand|Arg)\s*\([^)]*?\bdescription\s*=\s*)\s*["']([A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)+)["']""",
+            """(?:\.\s*description\s*\(|@(?:Command|Subcommand|Arg)\s*\([^)]*?\bdescription\s*=\s*)\s*""" +
+                """["']([A-Za-z0-9_-]+(?:[.:][A-Za-z0-9_-]+)+)["']""",
         )
         private val yamlLine = Regex("""^(\s*)(?:"([^"]+)"|'([^']+)'|([^:#][^:]*?))\s*:\s*(.*)$""")
     }

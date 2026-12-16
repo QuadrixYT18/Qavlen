@@ -1,19 +1,17 @@
-# Getting Started
+# Erste Schritte
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Getting-Started-EN.md)
 
-Use this guide to run a standalone Java or Kotlin application that reads a YAML file. For a Minecraft server plugin, go directly to the [Paper quickstart](Paper-Quickstart.md). You need JDK 25 and a Gradle wrapper. If you have Gradle installed, generate the wrapper with `gradle wrapper --gradle-version 9.9.1`.
+Dieses Beispiel liest eine YAML-Datei in einer eigenständigen Anwendung. Für Minecraft-Plugins nutze den [Paper-Schnellstart](Paper-Quickstart.md). Du benötigst JDK 25 und den Gradle Wrapper. Falls nötig, erstelle ihn mit `gradle wrapper --gradle-version 9.9.1`.
 
-## 1. Configure Gradle
+## 1. Gradle konfigurieren
 
-In `settings.gradle.kts`, apply Qavlen so it configures repositories:
+Wende Qavlen in den Settings an und wähle im Projekt `config()`. Das Sprachplugin stellt die Kompilierung bereit. Qavlen ergänzt Repositories und die BOM.
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.2" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
 rootProject.name = "qavlen-config-example"
 ```
-
-In `build.gradle.kts`, select the configuration module and set the JVM entry point:
 
 ```kotlin
 plugins {
@@ -31,9 +29,9 @@ qavlen {
 application { mainClass.set("example.MainKt") }
 ```
 
-## 2. Read a YAML value
+## 2. YAML-Wert lesen
 
-Save this as `src/main/kotlin/example/Main.kt`:
+Speichere die Kotlin-Datei unter `src/main/kotlin/example/Main.kt` und die Konfiguration als `config.yml` im Projektverzeichnis. Starte unter Windows mit `.\gradlew.bat run`, unter Linux und macOS mit `./gradlew run`. Das Beispiel gibt den Servernamen aus und verwendet bei fehlendem Wert `lobby`.
 
 ```kotlin
 package example
@@ -47,25 +45,19 @@ fun main() {
 }
 ```
 
-Add `config.yml` in the project directory:
-
 ```yaml
 server:
   name: test-server
 ```
 
-Run `.\gradlew.bat run` on Windows or `./gradlew run` on Linux or macOS. The example prints `Starting test-server` and uses `lobby` when `server.name` is missing.
+## Java-Version
 
-## Java version
-
-The settings plugin applies Qavlen to the project automatically. A Java project
-needs only its Java and application plugins in `build.gradle`; the Qavlen
-extension is already available:
+Für Java verwende das Java- und Anwendungsplugin. Speichere die Klasse unter `src/main/java/example/Main.java` und setze sie als Hauptklasse. Starte sie ebenfalls mit der Aufgabe `run`.
 
 ```groovy
 // settings.gradle
 plugins {
-    id 'io.github.quadrixyt18.qavlen' version '0.6.2'
+    id 'io.github.quadrixyt18.qavlen' version '0.6.3'
 }
 rootProject.name = 'qavlen-config-example'
 ```
@@ -85,8 +77,6 @@ qavlen {
 application { mainClass = 'example.Main' }
 ```
 
-Save as `src/main/java/example/Main.java`:
-
 ```java
 package example;
 
@@ -100,20 +90,3 @@ public final class Main {
     }
 }
 ```
-
-Run `gradlew run` on Windows or `./gradlew run` on Linux and macOS. For Kotlin, use the Kotlin Gradle DSL and the earlier `Main.kt` example.
-
-See [Java usage](Java-Usage.md), [the runnable Kotlin consumer](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/plugin-smoke), or [manual Maven and Gradle installation](Installation.md#manual-installation).
-
-## Deutsch
-
-Diese Anleitung startet eine kleine Java- oder Kotlin-Anwendung, die einen Wert
-aus YAML liest. Für ein Paper-Plugin nutze den [Paper-Schnellstart](Paper-Quickstart.md).
-Du brauchst JDK 25 und den Gradle-Wrapper. Wende Qavlen einmal in
-`settings.gradle.kts` an; das Plugin stellt die `qavlen {}`-Konfiguration im
-Projekt automatisch bereit.
-
-Wähle im Build `platform("standalone")` und `modules { config() }`. Danach liest
-`YamlConfig.load(Path.of("config.yml"))` die Datei. Fehlt `server.name`, greift
-der angegebene Standardwert. Der Java- und Kotlin-Code steht oben; für Java
-kannst du Groovy-Gradle-Syntax verwenden.

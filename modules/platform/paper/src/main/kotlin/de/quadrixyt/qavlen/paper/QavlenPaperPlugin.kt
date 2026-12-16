@@ -1,5 +1,6 @@
 package de.quadrixyt.qavlen.paper
 
+import de.quadrixyt.qavlen.adventure.AdventureMessages
 import de.quadrixyt.qavlen.commands.CommandDiscovery
 import de.quadrixyt.qavlen.commands.CommandDispatcher
 import de.quadrixyt.qavlen.core.Services
@@ -26,12 +27,16 @@ public abstract class QavlenPaperPlugin : JavaPlugin() {
         try {
             services.instance(this).instance(server)
             configureServices(services)
+            if (!services.contains(AdventureMessages::class.java)) {
+                PaperMessages.discover(this)?.let { services.instance(AdventureMessages::class.java, it) }
+            }
             services.discover(javaClass.classLoader)
             onQavlenEnable()
             commandDependencies().forEach { services.instance(it) }
-            val dispatcher = CommandDispatcher()
+            val messages = if (services.contains(AdventureMessages::class.java)) services.get(AdventureMessages::class.java) else null
+            val dispatcher = if (messages == null) CommandDispatcher() else CommandDispatcher(messages.translations)
             services.instance(dispatcher)
-            qavlenCommands = PaperCommands(this, dispatcher)
+            qavlenCommands = if (messages == null) PaperCommands(this, dispatcher) else PaperCommands(this, dispatcher, messages)
             CommandDiscovery.instancesWith(javaClass.classLoader, services).forEach(qavlenCommands::register)
             CommandDiscovery.moduleDefinitions(services).forEach(qavlenCommands::register)
             services.all().filterIsInstance<Listener>().forEach { listener ->
