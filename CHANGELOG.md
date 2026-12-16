@@ -1,5 +1,9 @@
 # Qavlen 0.6.3 – Übersetzungen und Entwicklungswerkzeuge
 
+## Unreleased
+
+- Paper: Arena-Klonen und -Reset funktionieren mit Paper 26. Bisher wurde statt der Vorlage ohne Meldung eine leere Welt geladen. Unbrauchbare Vorlagen werden jetzt als Fehler gemeldet.
+
 ## 0.6.3 - 2026-12-16
 
 - Paper, Folia und Velocity erhalten automatisch lokale Run-Tasks mit geprüftem Serverdownload. `autoRun.set(false)` deaktiviert sie.
