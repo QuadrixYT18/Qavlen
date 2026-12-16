@@ -1,8 +1,10 @@
-# Qavlen 0.6.3 – Übersetzungen und Entwicklungswerkzeuge
+# Qavlen 0.6.4 – Paper arena fix and GitBook documentation
 
-## Unreleased
+## 0.6.4 - 2026-12-16
 
-- Paper: Arena-Klonen und -Reset funktionieren mit Paper 26. Bisher wurde statt der Vorlage ohne Meldung eine leere Welt geladen. Unbrauchbare Vorlagen werden jetzt als Fehler gemeldet.
+- Fix arena cloning and reset on Paper 26. Paper loads custom worlds from `<level>/dimensions/<namespace>/<key>`, so a template copied to the world container without `level.dat` was ignored and an empty world was loaded without an error. Dimension templates are now copied to the dimension folder, legacy templates with `level.dat` are left for Paper to import, and a clone that Paper did not load from the copy now fails with an error.
+- Move the user documentation to GitBook in German and English: a setup guide with and without the Gradle plugin (Gradle Kotlin DSL, Gradle Groovy DSL and Maven), one page per module with Java and Kotlin examples, and a guide for `PaperUpdates` (automatic update staging on Paper and Folia).
+- Shorten `README.md` and `README.en.md` to a short description, the module list and a link to the documentation. The GitBook sources live in `docs/gitbook`.
 
 ## 0.6.3 - 2026-12-16
 

@@ -2,7 +2,7 @@
 
 **Deutsch** · [English](Gradle-Plugin-EN.md)
 
-Das Plugin `io.github.quadrixyt18.qavlen` wird einmal in `settings.gradle.kts` oder `settings.gradle` angewendet. Es konfiguriert die Projekt-DSL automatisch. Wähle im Build deine Plattform und die benötigten Funktionen. Die Beispiele verwenden die veröffentlichte Version 0.6.3.
+Das Plugin `io.github.quadrixyt18.qavlen` wird einmal in `settings.gradle.kts` oder `settings.gradle` angewendet. Es konfiguriert die Projekt-DSL automatisch. Wähle im Build deine Plattform und die benötigten Funktionen. Die Beispiele verwenden die veröffentlichte Version 0.6.4.
 
 ## Repository-Verwaltung
 
@@ -10,7 +10,7 @@ Das Settings-Plugin ergänzt JitPack für Qavlen, Maven Central und bei Bedarf d
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 
 // Keep your existing mode and repository definitions here.
 dependencyResolutionManagement {
@@ -152,7 +152,7 @@ qavlen {
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -189,7 +189,7 @@ qavlen {
 
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.3' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.4' }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 }

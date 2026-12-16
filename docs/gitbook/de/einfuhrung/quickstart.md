@@ -11,7 +11,7 @@ In vier Schritten hast du ein fertiges Paper-Plugin, das eine YAML-Konfiguration
 `settings.gradle.kts`
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 rootProject.name = "example-paper"
 ```
 
