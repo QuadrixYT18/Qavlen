@@ -21,11 +21,22 @@ import javax.tools.Diagnostic
 
 /** Generates command descriptors for Java sources (JSR 269). Registered as an isolating processor for Gradle. */
 public class CommandAnnotationProcessor : AbstractProcessor() {
-    override fun getSupportedAnnotationTypes(): Set<String> = setOf("$ANNOTATIONS_PACKAGE.Command")
+    private val descriptors = sortedMapOf<String, Element>()
+    private val components = sortedMapOf<String, Element>()
+
+    override fun getSupportedAnnotationTypes(): Set<String> = setOf("*")
 
     override fun getSupportedSourceVersion(): SourceVersion = SourceVersion.latestSupported()
 
     override fun process(annotations: Set<TypeElement>, environment: RoundEnvironment): Boolean {
+        if (environment.processingOver()) {
+            if (!environment.errorRaised()) {
+                writeIndex()
+                writeComponents()
+            }
+            return false
+        }
+        environment.rootElements.forEach(::collectComponents)
         val command = processingEnv.elementUtils.getTypeElement("$ANNOTATIONS_PACKAGE.Command") ?: return false
         for (element in environment.getElementsAnnotatedWith(command)) {
             if (element !is TypeElement || element.kind != ElementKind.CLASS) {
@@ -41,11 +52,69 @@ public class CommandAnnotationProcessor : AbstractProcessor() {
             val name = (if (model.packageName.isEmpty()) "" else "${model.packageName}.") + model.descriptorName
             try {
                 processingEnv.filer.createSourceFile(name, element).openWriter().use { it.write(JavaEmitter.emit(model)) }
+                descriptors[name] = element
             } catch (exception: IOException) {
                 error("Could not write $name: ${exception.message}", element)
             }
         }
-        return true
+        return false
+    }
+
+    private fun collectComponents(element: Element) {
+        if (element is TypeElement && isComponentCandidate(element) && isComponent(element)) {
+            components[processingEnv.elementUtils.getBinaryName(element).toString()] = element
+        }
+        element.enclosedElements.filterIsInstance<TypeElement>().forEach(::collectComponents)
+    }
+
+    private fun isComponentCandidate(type: TypeElement): Boolean {
+        val concrete = type.kind == ElementKind.CLASS && Modifier.ABSTRACT !in type.modifiers
+        val visible = Modifier.PRIVATE !in type.modifiers
+        val static = type.nestingKind == NestingKind.TOP_LEVEL || Modifier.STATIC in type.modifiers
+        return concrete && visible && static
+    }
+
+    private fun isComponent(type: TypeElement): Boolean {
+        val nativeListener = listOf(
+            "org.bukkit.event.Listener",
+            "net.dv8tion.jda.api.hooks.EventListener",
+            "de.quadrixyt.qavlen.commands.CommandModule",
+        )
+            .mapNotNull(processingEnv.elementUtils::getTypeElement)
+            .any { processingEnv.typeUtils.isAssignable(type.asType(), it.asType()) }
+        val service = type.annotationMirrors.any { it.annotationType.toString() == "de.quadrixyt.qavlen.core.Service" }
+        val subscriber = ElementFilter.methodsIn(type.enclosedElements).any { method ->
+            method.annotationMirrors.any { it.annotationType.toString() == "com.velocitypowered.api.event.Subscribe" }
+        }
+        return nativeListener || service || subscriber
+    }
+
+    private fun writeComponents() {
+        if (components.isEmpty()) return
+        try {
+            processingEnv.filer.createResource(
+                javax.tools.StandardLocation.CLASS_OUTPUT,
+                "",
+                "META-INF/qavlen/components",
+                *components.values.toTypedArray(),
+            ).openWriter().use { writer -> components.keys.forEach { writer.appendLine(it) } }
+        } catch (exception: IOException) {
+            error("Could not write component index: ${exception.message}", components.values.first())
+        }
+    }
+
+    private fun writeIndex() {
+        if (descriptors.isEmpty()) return
+        try {
+            processingEnv.filer.createResource(
+                javax.tools.StandardLocation.CLASS_OUTPUT,
+                "",
+                "META-INF/services/$COMMANDS_PACKAGE.CommandDescriptor",
+                *descriptors.values.toTypedArray(),
+            ).openWriter().use { writer -> descriptors.keys.forEach { writer.appendLine(it) } }
+        } catch (exception: IOException) {
+            error("Could not write command discovery index: ${exception.message}", descriptors.values.first())
+        }
     }
 
     private fun model(type: TypeElement): CommandModel {

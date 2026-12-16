@@ -1,7 +1,6 @@
 plugins {
     java
     application
-    id("io.github.quadrixyt18.qavlen")
 }
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }

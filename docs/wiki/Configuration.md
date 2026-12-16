@@ -1,5 +1,32 @@
 # Configuration
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
+Configuration is the entry point for file handling, typed settings, JSON
+serialization and the shared translation primitives. These features come from
+`qavlen-config`; there is no separate serialization or language dependency.
+
+## JSON codec
+
+`JsonCodec` handles application data and works with Kotlin data classes, Java
+records and Java beans. It supports Java time types and reports decoding paths
+in `SerializationException`.
+
+```kotlin
+val codec = JsonCodec.default
+val json = codec.encode(profile)
+val decoded = codec.decode(json, Profile::class.java)
+```
+
+```java
+JsonCodec codec = JsonCodec.getDefault();
+String json = codec.encode(new Profile("Alex", 250));
+Profile decoded = codec.decode(json, Profile.class);
+```
+
+Use `codec.toBuilder()` or `JsonCodec.builder()` to configure pretty output,
+naming and custom Jackson modules.
+
 ## Choosing an API
 
 Choose the path-based API for individual values, or bind an entire file to a Kotlin data class, Java record or bean. Both are included in `qavlen-config`. Use the typed API for TOML, validation and external value sources.
@@ -22,6 +49,18 @@ val config = ConfigFile.load(
 val port = config.getInt("database.port", 3306)
 config.set("database.port", 3307)
 config.save()
+```
+
+Java uses `ConfigOptions.builder()` for the same defaults and validation setup:
+
+```java
+ConfigOptions options = ConfigOptions.builder()
+    .defaults(Map.of("database", Map.of("host", "localhost", "port", 3306)))
+    .validator(ConfigValidator.range("database.port", 1, 65535))
+    .build();
+ConfigFile config = ConfigFile.load(Path.of("config.yml"), options);
+config.set("database.port", 3307);
+config.save();
 ```
 
 ```java
@@ -72,7 +111,7 @@ Paths are dot-separated. Typed getters (`getString`, `getInt`, `getLong`, `getDo
 
 ## Messages and components
 
-Values can be rendered as MiniMessage components with injection-safe placeholders. Adventure must be on the classpath; see [Adventure & MiniMessage](Adventure.md) for the dependency and the exact rules.
+Values can be rendered as MiniMessage components with injection-safe placeholders. Adventure must be on the classpath; Paper, Folia and Velocity already provide it. See the platform guides for localized server messages.
 
 ```kotlin
 player.sendMessage(config.getComponent("messages.welcome", "player" to player.name))  // ConfigException when missing
@@ -170,6 +209,20 @@ val schema = ConfigSchema.builder()
 val config = YamlConfig.load(path, ConfigOptions { schema(schema) })
 ```
 
+Java uses the same validated schema builder:
+
+```java
+ConfigSchema schema = ConfigSchema.builder()
+    .required("database.host", ConfigType.STRING)
+    .optional("database.port", ConfigType.INTEGER)
+    .range("database.port", 1, 65535)
+    .optional("mode", ConfigType.STRING)
+    .oneOf("mode", "fast", "safe")
+    .rejectUnknownKeys()
+    .build();
+YamlConfig config = YamlConfig.load(path, ConfigOptions.builder().schema(schema).build());
+```
+
 ```text
 Configuration validation failed:
   database.host: is required
@@ -185,6 +238,14 @@ Keys inside declared sections and lists are always accepted, and the migration v
 val subscription = config.addListener { change ->
     if (change.affects("database")) reconnect()
 }
+```
+
+The listener is a Java functional interface too:
+
+```java
+AutoCloseable subscription = config.addListener(change -> {
+    if (change.affects("database")) reconnect();
+});
 ```
 
 Listeners are called after `set` and `remove` (also through section views) with the changed path, and after a successful `reload()` with every path whose value differs. A failed reload changes nothing and calls no listener. Listeners run outside the configuration's lock, may read and write the configuration, and a failing listener is logged without affecting the others. `subscription.close()` removes the listener.
@@ -208,11 +269,57 @@ ConfigOptions {
 }
 ```
 
+Java uses `ConfigOptions.Builder.migration` with the same version-by-version
+upgrade function:
+
+```java
+ConfigOptions options = ConfigOptions.builder()
+    .version(3)
+    .migration(1, section -> {
+        section.set("database.host", section.getString("db-host"));
+        section.remove("db-host");
+    })
+    .migration(2, section -> section.set("database.pool-size", 4))
+    .build();
+```
+
 The version is stored under `config-version` (configurable); a file without it is version 1. Migrations run in order on a copy. Before the migrated file is written, the original is copied to `config.yml.v<old>-<timestamp>.bak` (disable with `backups(false)`); existing backups are never replaced. A migrated file is saved even with `writeDefaults(false)`, so migrations run only once. Files with a newer version than the code supports are rejected.
 
 ## Streams
 
 `YamlConfig.read(InputStream)`, `YamlConfig.parse(String)` and the JSON equivalents create documents without a backing file. Use `saveTo(path)` or `writeTo(writer)` to write them.
+
+## Translation primitives
+
+Platform integrations use the translation builder from `qavlen-config` and
+choose a locale from the audience. Paper loads editable files through
+`PaperMessages`; JDA uses Discord's locale for replies and slash-command
+descriptions. This shared API can also be used directly:
+
+```kotlin
+val translations = Translations.builder()
+    .defaultLocale(Locale.ENGLISH)
+    .resources(javaClass.classLoader, "lang", listOf(Locale.ENGLISH, Locale.GERMAN))
+    .directory(dataFolder.resolve("lang"))
+    .build()
+val text = translations.format(player.locale(), "shop.bought", placeholder("item", "Diamond"))
+```
+
+```java
+Translations translations = Translations.builder()
+    .defaultLocale(Locale.ENGLISH)
+    .messages(Locale.ENGLISH, Map.of("shop.title", "Shop"))
+    .messages(Locale.GERMAN, Map.of("shop.title", "Laden"))
+    .build();
+String title = translations.format(Locale.GERMAN, "shop.title", Map.of());
+```
+
+Files may be YAML, JSON or `.properties`. Locale fallback tries the exact tag,
+the language, then the default locale. Missing keys remain visible as their key.
+Use `validate()` to find missing or inconsistent translations and `reload()` to
+replace all translations atomically after editing files. MiniMessage rendering,
+placeholder safety and platform-specific locale selection are handled by each
+platform guide.
 
 
 ---
@@ -382,4 +489,46 @@ Configs.open<PluginConfig>(path) {
 }
 ```
 
+Java can configure typed migrations and external overrides with the options
+builder:
+
+```java
+TypedConfigOptions<PluginConfig> options = TypedConfigOptions.<PluginConfig>builder()
+    .version(2)
+    .migration(1, section -> {
+        section.set("database.host", section.get("db-host"));
+        section.remove("db-host");
+    })
+    .environment("MYPLUGIN")
+    .systemProperties("myplugin")
+    .build();
+TypedConfig<PluginConfig> config = Configs.open(path, PluginConfig.class, options);
+```
+
 Migrations run on the raw tree before decoding, are saved independently of `writeDefaults`, and the previous file is copied to `config.yml.v1-<timestamp>.bak` first.
+
+## Deutsch
+
+`qavlen-config` bündelt Datei-Konfiguration, typisierte Einstellungen, JSON-
+Serialisierung und die gemeinsamen Übersetzungsfunktionen. Es gibt dafür kein
+separates Serialisierungs- oder Language-Artefakt.
+
+Für einzelne Werte nutzt du `YamlConfig` oder `JsonConfig` und Schlüsselpfade
+wie `database.port`. Fehlende Standards ergänzen die Datei, vorhandene Werte
+bleiben erhalten. Das Laden, Neuladen und Speichern validiert zunächst eine
+Kopie; bei fehlerhaften Daten bleibt die bisherige Konfiguration bestehen.
+Ressourcen aus `src/main/resources` können als kommentierte Standarddatei
+kopiert und aktualisiert werden.
+
+Mit der typisierten API bindest du eine Datei an eine Kotlin-Data-Class, einen
+Java-Record oder ein Java-Bean. Annotationen und Validatoren prüfen Werte,
+Versionen steuern Migrationen und externe Umgebungsvariablen können Secrets
+überschreiben, ohne sie in die Konfigurationsdatei zu schreiben. `JsonCodec`
+serialisiert zusätzlich Anwendungsdaten und unterstützt Kotlin-Klassen,
+Records, `UUID` und Java-Time-Typen.
+
+Komponenten mit `getComponent` benötigen Adventure auf dem Classpath. Paper,
+Folia und Velocity liefern Adventure bereits mit. MiniMessage-Dateien gelten
+als vertrauenswürdige Serverkonfiguration; Placeholder-Werte werden als Text
+eingefügt und können keine Tags einschleusen. Localization für Spieler,
+Commands und Menüs ist in den jeweiligen Plattformkapiteln beschrieben.

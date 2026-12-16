@@ -1,5 +1,7 @@
 # JDA
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 `qavlen-jda` turns Qavlen commands into Discord slash commands with JDA 6.
 
 ```kotlin
@@ -49,3 +51,7 @@ Executors run on virtual threads, not on JDA's event thread. Discord requires a 
 `syncGlobal` and `syncGuild` fetch the registered commands and compare them with the local definitions. An update is only sent when something changed, so restarting a bot does not consume Discord's daily command creation limit. Global commands may take a while to appear in clients; guild commands update immediately.
 
 Buttons, select menus and modals are not wrapped; use JDA's listeners for them.
+
+## Deutsch
+
+Das Modul `platform-jda` bindet Qavlen-Commands an JDA-Slash-Commands an. Wähle die JDA-Plattform im Gradle-Plugin; Qavlen ergänzt die benötigte Plattform-API. Command-Definitionen und Beschreibungen können Localization-Keys verwenden. Discord liefert pro Interaktion die Locale des Nutzers, sodass Qavlen eine passende Antwortsprache auswählen kann, obwohl die Slash-Command-Definition serverseitig registriert wird. Beachte Discords Registrierungs- und Rate-Limits und antworte innerhalb der vorgegebenen Frist; für längere Arbeit musst du die Interaktion zunächst deferieren.

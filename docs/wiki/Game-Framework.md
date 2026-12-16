@@ -1,5 +1,7 @@
 # Game Framework
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 The optional Game Framework gives Paper and Minestom games the same match model. `qavlen-game-api` has no Minecraft dependency. `qavlen-game-paper` and `qavlen-game-minestom` provide the platform operations. A simple match needs only a definition, a platform adapter and an arena.
 
 ## Install
@@ -53,6 +55,21 @@ val platform = PaperGamePlatform(this)
 val match = platform.createGame(definition)
 ```
 
+Java uses the same adapters and can observe the shared lifecycle through the
+Java facade. This example shows the Paper setup; use `MinestomGamePlatform`
+for Minestom:
+
+```java
+var platform = new PaperGamePlatform(this);
+var match = platform.createGame(definition);
+var events = match.listen(event -> {
+    if (event instanceof GameEvent.StateChanged changed
+            && changed.getCurrent() == GameState.STARTING) {
+        match.begin();
+    }
+});
+```
+
 Minestom server:
 
 ```kotlin
@@ -78,6 +95,19 @@ val arenaDefinition = ArenaDefinition(
 val arena = platform.arenas.prepare(arenaDefinition).join()
 ```
 
+Java builds the same model with `ArenaDefinitionBuilder` and uses the returned
+`CompletableFuture` to prepare it:
+
+```java
+var arenaDefinition = new ArenaDefinitionBuilder("capture-map", "capture-world")
+    .waitingSpawn(new GameLocation("capture-world", 0.5, 65, 0.5))
+    .playerSpawn(new GameLocation("capture-world", -4.5, 65, 0.5))
+    .playerSpawn(new GameLocation("capture-world", 4.5, 65, 0.5))
+    .spectatorSpawn(new GameLocation("capture-world", 0.5, 70, 0.5))
+    .build();
+var arena = platform.getArenas().prepare(arenaDefinition).join();
+```
+
 Paper prepares a world; Minestom prepares an instance. Register an appropriate clean template if the arena must be reset between rounds. On Folia, worlds must be loaded before startup and dynamic world creation or removal is unavailable. See the [Paper and Folia limits](#platform-differences).
 
 ### 4. Add players
@@ -86,9 +116,26 @@ Call `match.join(GamePlayerId(playerId))` after the platform reports a player jo
 
 The Java facade `GameInstanceJava.join(match, playerId)` accepts a regular string. The full Paper and Minestom Java examples show platform event registration and teleporting players to the selected spawn.
 
+For example, after a Paper player join event, add the UUID and teleport only
+when the match accepts them:
+
+```java
+String playerId = player.getUniqueId().toString();
+if (GameInstanceJava.join(match, playerId)) {
+    GamePlayerDirectoryJava.teleport(platform.getPlayers(), playerId, arena.spawnFor(0));
+}
+```
+
 ### 5. Start the countdown
 
 With `autoStart = true`, the match starts a countdown when `minPlayers` is reached. To manage it manually, use `match.startCountdown { remaining -> ... }` after enough players have joined. The returned `AutoCloseable` cancels that countdown. A player leaving below the minimum also cancels an automatic countdown.
+
+When `autoStart` is disabled, Java can start the countdown explicitly. The facade accepts a `Consumer<Duration>`:
+
+```java
+AutoCloseable countdown = GameInstanceJava.startCountdown(match,
+    remaining -> getLogger().info("Starting in " + remaining.toSeconds()));
+```
 
 ### 6. Start the round
 
@@ -115,7 +162,17 @@ val team = match.assignTeamBalanced(playerId)
 match.addScore(playerId, 1)
 ```
 
-Team capacity, locks, player score, elimination and respawn are part of the shared match model. Platform scoreboards and team presentation are separate services on `GamePlatform`.
+Team capacity, locks, player score, elimination and respawn are part of the shared match model. Platform scoreboards and team presentation are separate services on `GamePlatform`. `GamePresentation` currently accepts plain `String` values for titles, action bars, boss bars, tablist and scoreboards. Resolve each key with `Translations.format(playerLocale, key, placeholders)` before calling it to show per-player language. These methods wrap the string as literal text; MiniMessage tags and rich Components are not supported through this shared game presentation API. Use the native Paper/Minestom component APIs when the output needs formatting. For example, build the title and each `GameScoreboardLine.text` separately using the locale of that player before calling `presentation.scoreboard(...)`.
+
+Java can create teams and update score without constructing Kotlin inline ID
+types:
+
+```java
+GameInstanceJava.addTeam(match, "red", "Red", 8);
+GameInstanceJava.addTeam(match, "blue", "Blue", 8);
+String teamId = GameInstanceJava.assignTeamBalanced(match, playerId);
+GameInstanceJava.addScore(match, playerId, 1);
+```
 
 ### 8. Choose a winner
 
@@ -168,3 +225,7 @@ Kotlin model properties stay typed with `GameId`, `TeamId` and `GamePlayerId`. J
 ## Limits
 
 The shared API handles one in-process game instance. It does not provide matchmaking, a multi-server coordinator, a module loader, an economy, a persistence backend or automatic spectator policy. Statistics and rewards need an application-owned `GameProgressionProvider`.
+
+## Deutsch
+
+Das Game-Framework stellt eine plattformneutrale Match- und Arena-API bereit. Die gemeinsame `GamePresentation` akzeptiert für Titel, Actionbar, Bossbar, Tablist und Scoreboard derzeit einfache `String`-Werte. Übersetze sie vor dem Aufruf je Spieler mit `Translations.format(locale, key, placeholders)`. Die Ausgabe wird als Klartext behandelt; MiniMessage-Tags und formatierte Components unterstützt diese gemeinsame API nicht. Erzeuge Titel und jede `GameScoreboardLine.text` für den jeweiligen Spieler mit dessen Locale, bevor du `presentation.scoreboard(...)` aufrufst. Für formatierten Rich Text musst du derzeit die nativen Paper- oder Minestom-Component-APIs verwenden. Wähle im Gradle-Plugin `game()` sowie den passenden Adapter `gamePaper()` oder `gameMinestom()`. Der Ablauf ist: Spielregeln definieren, Arena bereitstellen, Spieler hinzufügen, Countdown starten, Runde ausführen und beim Ende aufräumen. Teams, Punkte, Siegerermittlung und Reset sind Teil des Beispiels. Die Adapter unterscheiden sich bei Spieler- und Weltzugriff; gemeinsame Spiellogik bleibt in der API. Das Framework verwaltet keine Serverinstanzen und ersetzt keine persistente Datenbank.

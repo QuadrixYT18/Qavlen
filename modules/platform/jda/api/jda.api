@@ -56,3 +56,13 @@ public final class de/quadrixyt/qavlen/jda/JdaCommands : net/dv8tion/jda/api/hoo
 	public final fun syncGuild (Lnet/dv8tion/jda/api/entities/Guild;)Ljava/util/concurrent/CompletableFuture;
 }
 
+public final class de/quadrixyt/qavlen/jda/JdaInstallation : java/lang/AutoCloseable {
+	public fun close ()V
+	public final fun getCommands ()Lde/quadrixyt/qavlen/jda/JdaCommands;
+}
+
+public final class de/quadrixyt/qavlen/jda/JdaIntegration {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/jda/JdaIntegration;
+	public static final fun install (Lnet/dv8tion/jda/api/JDA;Ljava/lang/ClassLoader;Lde/quadrixyt/qavlen/core/Services;)Lde/quadrixyt/qavlen/jda/JdaInstallation;
+}
+

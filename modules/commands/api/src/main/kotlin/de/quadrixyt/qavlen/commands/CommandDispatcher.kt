@@ -225,9 +225,9 @@ public class CommandDispatcher @JvmOverloads constructor(
         val descriptions = commands.flatMap(::descriptionKeys).filter { translations.contains(translations.defaultLocale, it) }
         val builtIn = CommandMessages.bundled.keys(Locale.ENGLISH)
         return translations.locales.sortedBy(Locale::toLanguageTag).flatMap { locale ->
-            val missingDescriptions = descriptions.distinct().filterNot { translations.isTranslated(locale, it) }
+            val missingDescriptions = descriptions.distinct().filterNot { hasTranslationValue(translations, locale, it) }
             val missingBuiltIn = builtIn.filterNot {
-                translations.isTranslated(locale, it) ||
+                hasTranslationValue(translations, locale, it) ||
                     CommandMessages.bundled.isTranslated(locale, it)
             }
             (missingDescriptions + missingBuiltIn).map { TranslationIssue(locale, it, "used by commands but not translated") }
@@ -241,8 +241,12 @@ public class CommandDispatcher @JvmOverloads constructor(
     public fun describe(description: String, locale: Locale): String {
         if (description.isEmpty()) return description
         val translations = messages.source(locale, description)
-        return if (translations.contains(locale, description)) translations.format(locale, description) else description
+        if (!translations.contains(locale, description)) return description
+        return translations.format(locale, description).ifBlank { "Value $description is missing" }
     }
+
+    private fun hasTranslationValue(translations: Translations, locale: Locale, key: String): Boolean =
+        translations.isTranslated(locale, key) && translations.format(locale, key).isNotBlank()
 
     private fun cooldownActive(source: CommandSource, key: String): CommandResult {
         val remaining = cooldowns.remaining(key)

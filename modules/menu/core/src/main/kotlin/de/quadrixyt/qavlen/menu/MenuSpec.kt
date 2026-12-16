@@ -284,6 +284,13 @@ public class MenuBuilder<P, I>(private val id: String, private val title: Compon
         slotAsync(index, definition.item, definition.enabled, definition.action)
     }
 
+    /** Adds a fixed item with a click handler using Kotlin receiver syntax. */
+    public fun button(index: Int, item: I, onClick: MenuClickContext<P, I>.() -> Unit = {}): MenuBuilder<P, I> =
+        slot(index) {
+            this.item(item)
+            this.onClick { context -> onClick.invoke(context) }
+        }
+
     /** Installs a reusable component while keeping all state inside each viewer's session. */
     public fun component(component: MenuComponent<P, I>): MenuBuilder<P, I> = apply { component.install(this) }
 

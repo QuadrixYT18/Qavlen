@@ -27,9 +27,11 @@ public class AdventureMessages @JvmOverloads constructor(
     private val miniMessage: MiniMessage = MiniMessage.miniMessage(),
     private val prefixKey: String = "prefix",
 ) {
-    /** Renders [key] for [locale]. A missing key renders as the key itself. */
+    /** Renders [key] for [locale]. Missing or blank values are shown as `Value <key> is missing`. */
     public fun render(locale: Locale, key: String, placeholders: Map<String, Any?>): Component {
-        val template = translations.template(locale, key) ?: return Component.text(key)
+        val template = translations.template(locale, key)
+            ?.takeUnless { it.source.isBlank() }
+            ?: return missingValue(key)
         return render(template, locale, placeholders)
     }
 
@@ -73,7 +75,9 @@ public class AdventureMessages @JvmOverloads constructor(
      * Lines are split before MiniMessage parsing, so tags must be closed on the line that opens them.
      */
     public fun renderLines(locale: Locale, key: String, placeholders: Map<String, Any?>): List<Component> {
-        val template = translations.template(locale, key) ?: return listOf(Component.text(key))
+        val template = translations.template(locale, key)
+            ?.takeUnless { it.source.isBlank() }
+            ?: return listOf(missingValue(key))
         return template.source.split('\n').map { line -> render(MessageTemplate.parse(line), locale, placeholders) }
     }
 
@@ -110,4 +114,6 @@ public class AdventureMessages @JvmOverloads constructor(
     }
 
     private fun Array<out Placeholder>.toMap(): Map<String, Any?> = associate { it.name to it.value }
+
+    private fun missingValue(key: String): Component = Component.text("Value $key is missing")
 }

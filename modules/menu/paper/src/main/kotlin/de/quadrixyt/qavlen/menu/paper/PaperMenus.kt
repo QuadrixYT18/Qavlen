@@ -62,6 +62,14 @@ public class PaperMenus internal constructor(
     public constructor(plugin: Plugin) : this(plugin, ::createPaperMenuView)
 
     public companion object {
+        /** Creates a chest menu with a plain text title. */
+        public fun menu(
+            id: String,
+            title: String,
+            rows: Int = 3,
+            configure: MenuBuilder<Player, ItemStack>.() -> Unit,
+        ): MenuSpec<Player, ItemStack> = buildMenu(id, Component.text(title), rows, configure)
+
         /** Creates a Paper menu definition without exposing platform type parameters in Kotlin call sites. */
         public fun menu(
             id: String,

@@ -1,12 +1,14 @@
 # Installation
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 Use JDK 25 and the Gradle wrapper. The repository uses Gradle 9.9.1. The examples below use `0.6.2`. For development builds, use an [isolated local publication](Examples.md#independent-consumers).
 
 ## Install with the Gradle plugin
 
 This is the recommended setup for new Gradle projects. Use the manual instructions below only when you cannot use the plugin.
 
-In `settings.gradle.kts`, apply the plugin at settings level:
+Apply the plugin once in `settings.gradle.kts`:
 
 ```kotlin
 plugins {
@@ -16,12 +18,13 @@ plugins {
 rootProject.name = "example"
 ```
 
-In `build.gradle.kts`, apply it again to select the libraries your project uses:
+In `build.gradle.kts`, apply your language plugin and select the Qavlen features.
+The settings plugin automatically applies Qavlen's project plugin, so there is
+no second Qavlen plugin line:
 
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen")
 }
 
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
@@ -32,7 +35,29 @@ qavlen {
 }
 ```
 
-Gradle obtains the Qavlen plugin from the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.quadrixyt18.qavlen). The plugin configures dependency repositories and imports the BOM, so `config()` needs no individual library version. Add your platform API where required. The [Gradle plugin reference](Gradle-Plugin.md#repository-management) describes central settings, repository precedence, custom mirrors and disabling automation.
+Gradle obtains the Qavlen plugin from the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.quadrixyt18.qavlen). It configures dependency repositories, imports the BOM and manages Paper/Velocity `compileOnly` APIs, so `config()` needs no individual library version. Minestom and JDA remain application runtime dependencies. The [Gradle plugin reference](Gradle-Plugin.md#repository-management) describes repository policies and optional overrides.
+
+The same applies to Java or Kotlin projects: settings handles repository setup,
+and the project block selects libraries. Java projects can use Groovy Gradle DSL:
+
+```groovy
+// settings.gradle
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.2' }
+rootProject.name = 'example'
+```
+
+```groovy
+// build.gradle
+plugins {
+    id 'java'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+qavlen {
+    platform 'standalone'
+    modules { config() }
+}
+```
 
 ## Manual installation
 
@@ -92,7 +117,7 @@ Add JitPack and import the BOM through dependency management:
 </dependencies>
 ```
 
-## Platform APIs
+## Platform APIs for manual builds
 
 | Project | Declare separately |
 | --- | --- |
@@ -102,4 +127,18 @@ Add JitPack and import the BOM through dependency management:
 | JDA | JDA as `implementation` |
 | Standalone JVM | No platform API needed |
 
-With Maven, use `provided` where a server supplies its API. Use [Shadow](Paper-Quickstart.md#2-configure-the-build) to bundle the runtime libraries inside a Paper or Velocity plugin. See [Annotations](Annotations.md) for Kotlin KSP and Java annotation processing.
+With Maven, use `provided` where a server supplies its API. Use the Gradle plugin's [Paper packaging](Paper-Quickstart.md#2-configure-the-build) for shaded plugin JARs. See [Commands](Commands.md) for annotated command setup.
+
+## Deutsch
+
+Verwende JDK 25 und den Gradle-Wrapper. Für neue Gradle-Projekte ist das
+Gradle-Plugin der empfohlene Weg: Wende es einmal in `settings.gradle.kts` an.
+Es richtet Maven-Repositories ein und stellt das Qavlen-Projekt-Plugin in den
+Build-Dateien bereit. Dort brauchst du nur noch Java oder Kotlin und die
+Qavlen-Funktionen auswählen; eine zweite Qavlen-Plugin-Zeile ist nicht nötig.
+
+Bei zentralen Repositories muss das Plugin in den Settings angewendet werden,
+damit es die Repository-Regeln berücksichtigt. Es ergänzt bestehende Einträge
+und überschreibt sie nicht. Wenn du das Plugin nicht verwenden kannst, findest
+du oben manuelle Installationen über JitPack und Maven. Dabei werden BOM,
+Artefakte und optionale Plattform-Dependencies direkt deklariert.

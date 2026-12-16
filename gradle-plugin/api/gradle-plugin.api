@@ -32,8 +32,11 @@ public abstract class de/quadrixyt/qavlen/gradle/QavlenDoctorTask : org/gradle/a
 }
 
 public class de/quadrixyt/qavlen/gradle/QavlenExtension {
+	public final fun getAutomaticDiscovery ()Lorg/gradle/api/provider/Property;
+	public final fun getAutoShadow ()Lorg/gradle/api/provider/Property;
 	public final fun getDevelopmentJavaVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getLibraryRepository ()Lorg/gradle/api/provider/Property;
+	public final fun getManagePlatformApi ()Lorg/gradle/api/provider/Property;
 	public final fun getManageRepositories ()Lorg/gradle/api/provider/Property;
 	public final fun getMinestomArguments ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getMinestomMainClass ()Lorg/gradle/api/provider/Property;
@@ -41,6 +44,7 @@ public class de/quadrixyt/qavlen/gradle/QavlenExtension {
 	public final fun getPaperServerArguments ()Lorg/gradle/api/provider/ListProperty;
 	public final fun getPaperServerDirectory ()Lorg/gradle/api/file/DirectoryProperty;
 	public final fun getPaperServerJar ()Lorg/gradle/api/file/RegularFileProperty;
+	public final fun getPlatformApi ()Lorg/gradle/api/provider/Property;
 	public final fun getProjectVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getRelocations ()Lorg/gradle/api/provider/MapProperty;
 	public final fun getSelectedDependencyScopes ()Lorg/gradle/api/provider/SetProperty;
@@ -56,6 +60,7 @@ public class de/quadrixyt/qavlen/gradle/QavlenExtension {
 	public final fun paper (Lkotlin/jvm/functions/Function1;)V
 	public final fun paper (Lorg/gradle/api/Action;)V
 	public final fun platform (Ljava/lang/String;)V
+	public final fun platform (Ljava/lang/String;Ljava/lang/String;)V
 	public final fun processors (Lkotlin/jvm/functions/Function1;)V
 	public final fun processors (Lorg/gradle/api/Action;)V
 	public final fun shadow (Lkotlin/jvm/functions/Function1;)V
@@ -149,6 +154,7 @@ public final class de/quadrixyt/qavlen/gradle/QavlenModules {
 	public final fun serialization ()V
 	public final fun standalone ()V
 	public final fun storage ()V
+	public final fun storage (Ljava/lang/String;)V
 	public final fun storageMongodb ()V
 	public final fun storageSqlite ()V
 	public final fun testCompileOnly (Ljava/lang/String;)V
@@ -201,6 +207,13 @@ public class de/quadrixyt/qavlen/gradle/QavlenRepositorySettings {
 	public fun <init> (Lorg/gradle/api/model/ObjectFactory;)V
 	public final fun getEnabled ()Lorg/gradle/api/provider/Property;
 	public final fun getLibraryRepository ()Lorg/gradle/api/provider/Property;
+}
+
+public abstract class de/quadrixyt/qavlen/gradle/QavlenScanTranslationsTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getKotlinSourceDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getLanguageDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public final fun scan ()V
 }
 
 public final class de/quadrixyt/qavlen/gradle/QavlenShadow {

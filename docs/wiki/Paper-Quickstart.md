@@ -1,5 +1,7 @@
 # Build your first Paper plugin with Qavlen
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 This example uses Java 25, Paper 26.3 build 256, and Qavlen 0.6.2. It builds a deployable plugin that loads a YAML config and writes a message to the server log. Use your existing Gradle wrapper or create one with `gradle wrapper --gradle-version 9.9.1` if Gradle is installed.
 
 ## 1. Apply Qavlen in settings
@@ -13,13 +15,14 @@ rootProject.name = "example-paper"
 
 ## 2. Configure the build
 
-Create `build.gradle.kts`. `platform("paper")` adds Qavlen's Paper adapter. `config()` adds the YAML/JSON library. The plugin also imports the Qavlen BOM, which keeps both dependencies on the same release.
+Create `build.gradle.kts`. The settings plugin already applies Qavlen to the
+project. `platform("paper", "26.3")` selects the Paper adapter, adds the Paper
+API as `compileOnly`, enables `plugin.yml` generation and configures Shadow packaging.
+`config()` adds YAML/JSON support, and Qavlen imports its BOM automatically.
 
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen")
-    id("com.gradleup.shadow") version "9.6.1"
 }
 
 group = "example"
@@ -29,25 +32,19 @@ java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
-dependencies {
-    compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable")
-}
-
 qavlen {
-    platform("paper")
+    platform("paper", "26.3")
     modules { config() }
 
     paper {
         name.set("ExamplePaper")
         mainClass.set("example.ExamplePlugin")
-        apiVersion.set("26.3")
         generateMetadata.set(true)
     }
-    shadow { relocate("de.quadrixyt.qavlen", "example.internal.qavlen") }
 }
 ```
 
-`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.6.2` is also the default Qavlen library version, which maps to JitPack's `v0.6.2`. Keep the Paper API on `compileOnly` because the server supplies it. Shadow packages the runtime dependencies into your plugin JAR.
+`version = "1.0.0"` is your server plugin's version. The Gradle plugin's `0.6.2` is also the default Qavlen library version, which maps to JitPack's `v0.6.2`. Shadow relocates Qavlen into a project-specific package and packages runtime dependencies into the plugin JAR. Turn off automatic Shadow setup with `qavlen { autoShadow.set(false) }` if your build owns packaging.
 
 The `paper` block generates `plugin.yml`. If your project already has a descriptor in `src/main/resources`, keep that file and omit the generator block. Once your plugin uses Folia-safe scheduling and APIs, select `platform("folia")` to use the Paper adapter and default generated metadata to `folia-supported: true`.
 
@@ -90,10 +87,10 @@ class ExamplePlugin : JavaPlugin() {
 
 ## 4. Build and install
 
-Run this from the project directory on Windows:
+Build the shaded plugin jar from the project directory on Windows:
 
 ```powershell
-.\gradlew.bat qavlenCheck qavlenDependencies shadowJar qavlenVerifyJar
+.\gradlew.bat qavlenCheck qavlenDependencies assemble qavlenVerifyJar
 ```
 
 On Linux or macOS, use `./gradlew` with the same tasks. Copy `build/libs/example-paper-1.0.0-all.jar` into your Paper server's `plugins/` folder and start the server. Look for `Server name: lobby` in the log. Put `server:` with an indented `name: my-server` into `plugins/ExamplePaper/config.yml` to change it for the next start.
@@ -105,9 +102,13 @@ You install your own shaded JAR on the server. The Qavlen Gradle plugin runs dur
 | Goal | Add inside `modules { ... }` | Next step |
 | --- | --- | --- |
 | Inventory GUI | `menu()` | [Menu examples](Inventory-and-Menus.md) |
-| Annotated commands | `commands()` | [Use `processors { commandsJavac() }` for Java or `commandsKsp()` with KSP for Kotlin](Annotations.md) |
+| Annotated commands | `commands()` | [Define commands in Java or Kotlin](Commands.md) |
 | Embedded SQLite | `storageSqlite()` | [Connection and packaging](Storage.md) |
 | MongoDB | `storageMongodb()` | [Client and connection settings](Storage.md) |
-| Check for or stage plugin updates | `updater()` | [Configure the runtime updater](Update-Checker.md#paper-and-folia) |
+| Check for or stage plugin updates | `updater()` | [Configure the runtime updater](Updater.md#paper-and-folia) |
 
 [Gradle plugin reference](Gradle-Plugin.md) · [Troubleshooting](Troubleshooting.md)
+
+## Deutsch
+
+Der Schnellstart erstellt ein vollständiges Paper-Plugin. Trage das Qavlen-Plugin einmal in `settings.gradle.kts` ein; es konfiguriert Repositories und wendet sich auf das Projekt an. Im Build-Skript brauchst du nur `java` oder `kotlin("jvm")`, danach wählst du `platform("paper", "26.3")` und die verwendeten Module. Paper-API, `plugin.yml`, Shadow, Relocation und das Einbinden des Prozessoren werden automatisch konfiguriert. Schreibe die Hauptklasse, baue mit `assemble` und kopiere das erzeugte `-all.jar` in den Plugin-Ordner. Kotlin und Java sind oben als vollständige Beispiele enthalten.

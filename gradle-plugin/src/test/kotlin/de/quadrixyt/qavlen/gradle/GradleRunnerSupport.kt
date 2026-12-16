@@ -8,6 +8,8 @@ import java.util.UUID
 internal fun GradleRunner.withQavlenArguments(vararg arguments: String): GradleRunner =
     withArguments(
         *arguments,
+        "-Pqavlen.managePlatformApi=false",
+        "--max-workers=2",
         "--project-cache-dir",
         File(System.getProperty("qavlen.test.cache"), UUID.randomUUID().toString()).absolutePath,
     )

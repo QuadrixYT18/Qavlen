@@ -56,15 +56,31 @@ public final class de/quadrixyt/qavlen/paper/PaperCommandSource : de/quadrixyt/q
 }
 
 public final class de/quadrixyt/qavlen/paper/PaperCommands {
+	public static final field Companion Lde/quadrixyt/qavlen/paper/PaperCommands$Companion;
 	public fun <init> (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/commands/CommandDispatcher;)V
 	public fun <init> (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/commands/CommandDispatcher;Lde/quadrixyt/qavlen/adventure/AdventureMessages;)V
 	public synthetic fun <init> (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/commands/CommandDispatcher;Lde/quadrixyt/qavlen/adventure/AdventureMessages;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public static final fun discover (Lorg/bukkit/plugin/Plugin;[Ljava/lang/Object;)Lde/quadrixyt/qavlen/paper/PaperCommands;
 	public final fun getDispatcher ()Lde/quadrixyt/qavlen/commands/CommandDispatcher;
 	public final fun getMessages ()Lde/quadrixyt/qavlen/adventure/AdventureMessages;
 	public final fun node (Lde/quadrixyt/qavlen/commands/CommandDefinition;)Lcom/mojang/brigadier/tree/LiteralCommandNode;
 	public final fun register (Lde/quadrixyt/qavlen/commands/CommandDefinition;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
 	public final fun register (Ljava/lang/Object;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
 	public final fun source (Lio/papermc/paper/command/brigadier/CommandSourceStack;)Lde/quadrixyt/qavlen/paper/PaperCommandSource;
+}
+
+public final class de/quadrixyt/qavlen/paper/PaperCommands$Companion {
+	public final fun discover (Lorg/bukkit/plugin/Plugin;[Ljava/lang/Object;)Lde/quadrixyt/qavlen/paper/PaperCommands;
+}
+
+public final class de/quadrixyt/qavlen/paper/PaperMessages {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/paper/PaperMessages;
+	public static final fun load (Lorg/bukkit/plugin/Plugin;Ljava/util/List;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public static final fun load (Lorg/bukkit/plugin/Plugin;Ljava/util/List;Ljava/util/Locale;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public static final fun load (Lorg/bukkit/plugin/Plugin;Ljava/util/List;Ljava/util/Locale;Ljava/lang/String;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public static final fun load (Lorg/bukkit/plugin/Plugin;Ljava/util/List;Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public static synthetic fun load$default (Lorg/bukkit/plugin/Plugin;Ljava/util/List;Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public static final fun miniMessage (Ljava/lang/String;)Lnet/kyori/adventure/text/Component;
 }
 
 public final class de/quadrixyt/qavlen/paper/PaperScheduler {
@@ -129,6 +145,18 @@ public final class de/quadrixyt/qavlen/paper/PluginChannel : java/lang/AutoClose
 	public final fun getChannel ()Ljava/lang/String;
 	public final fun send (Lorg/bukkit/entity/Player;[B)V
 	public final fun send ([B)Z
+}
+
+public abstract class de/quadrixyt/qavlen/paper/QavlenPaperPlugin : org/bukkit/plugin/java/JavaPlugin {
+	public fun <init> ()V
+	protected fun commandDependencies ()[Ljava/lang/Object;
+	protected fun configureServices (Lde/quadrixyt/qavlen/core/Services;)V
+	protected final fun getQavlenCommands ()Lde/quadrixyt/qavlen/paper/PaperCommands;
+	protected final fun getServices ()Lde/quadrixyt/qavlen/core/Services;
+	public final fun onDisable ()V
+	public final fun onEnable ()V
+	protected fun onQavlenDisable ()V
+	protected fun onQavlenEnable ()V
 }
 
 public final class de/quadrixyt/qavlen/paper/SafeTeleport {

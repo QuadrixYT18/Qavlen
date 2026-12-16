@@ -1,10 +1,129 @@
 # Commands
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 `qavlen-commands` defines commands once and runs them on every platform. The platform adapters translate the same `CommandDefinition` into Brigadier trees ([Paper](Paper.md), [Velocity](Velocity.md)) or slash commands ([JDA](JDA.md)); the `CommandDispatcher` parses plain text for console applications and tests.
+
+## Annotated commands
+
+The build-time processor validates annotated commands and generates a small
+descriptor that calls your methods directly. It does not scan the classpath or
+use reflection to invoke methods at runtime. On Paper, Velocity and JDA, the
+platform selection enables processing automatically: Kotlin uses managed KSP
+and Java uses javac. Standalone projects select `processors { commands() }`.
+
+```kotlin
+@Command("ping")
+class PingCommand {
+    @Execute
+    fun ping(context: CommandContext) = context.reply("Pong!")
+}
+```
+
+```java
+@Command(name = "ping")
+public final class PingCommand {
+    @Execute
+    public void ping(CommandContext context) {
+        context.reply("Pong!");
+    }
+}
+```
+
+| Annotation | Target | Meaning |
+| --- | --- | --- |
+| `@Command(name, aliases, description)` | class | Root command. |
+| `@Execute` | method | Runs when the command is used without a subcommand. |
+| `@Subcommand(path, aliases, description)` | method | Adds a subcommand; `admin reset` creates nested nodes. |
+| `@Permission(value)` | class or method | Requires a permission; class permissions also apply to subcommands. |
+| `@Require(Condition::class)` | class or method | Requires a custom command condition. |
+| `@Cooldown(seconds)` | method | Adds a cooldown per command source. |
+| `@Arg(name, description)` | parameter | Sets the argument name or description. |
+| `@Optional` | parameter | Marks an optional argument; Java uses a wrapper type, not a primitive. |
+| `@Greedy` | parameter | Makes the final `String` argument consume the remaining input. |
+| `@Range(min, max)` | parameter | Restricts a numeric argument. |
+| `@Length(min, max)` | parameter | Restricts a string argument's length. |
+| `@Sender` | parameter | Injects a typed command sender. |
+
+`CommandContext` and `CommandSource` parameters are injected; other parameters
+become command arguments. Argument names default to the parameter name in
+kebab-case (`playerName` becomes `player-name`). Descriptions may be literal
+text or translation keys.
+
+The processor reports invalid declarations during compilation, including
+duplicate names, unsupported parameter types, optional arguments before
+required ones, invalid greedy arguments, and incompatible annotation
+combinations. Generated descriptors invoke methods directly, without runtime
+reflection.
+
+More specifically, the build rejects malformed names and aliases, duplicate
+subcommand paths, non-public/static/suspend/extension executors, generic or
+collection arguments, invalid `@Range`/`@Length` use, and optional Java
+primitives. Put class-wide permissions and conditions on the command class if
+the command also has subcommands.
+
+Paper and Velocity register commands through their native Brigadier APIs. The
+bridge is included in the commands API; applications using those adapters do
+not need to add or configure a separate Brigadier module. See the platform
+chapters for native command behavior.
+
+Native Brigadier trees preserve suggestions, argument ranges and permission
+visibility. All platform execution still passes through `CommandDispatcher`,
+so translated errors, cooldowns and permission checks work the same as for
+commands dispatched from plain text. A separate Brigadier adapter is only
+needed when integrating Qavlen with a custom Brigadier platform.
+
+## Automatic discovery
+
+Selecting Paper, Velocity or JDA enables the processor automatically. See
+[Services and automatic discovery](Services-and-Discovery.md) for native listeners,
+constructor injection, Kotlin/KSP setup and platform installation.
+
+On Paper, extend `QavlenPaperPlugin` and declare commands with `@Command`.
+
+```kotlin
+class ExamplePlugin : QavlenPaperPlugin()
+
+@Command("hello", aliases = ["hi"])
+class HelloCommand {
+    @Execute
+    fun hello(source: CommandSource) {
+        source.sendMessage("Hello!")
+    }
+}
+```
+
+```kotlin
+qavlen {
+    platform("paper", "26.3")
+    paper { mainClass.set("de.example.ExamplePlugin") }
+}
+```
+
+For an existing `JavaPlugin`, call `PaperCommands.discover(this)` once in
+`onEnable`. Explicit registration remains available for dynamic commands.
+
+Java uses the same annotations and the javac processor. Select Java processing
+with `processors { commandsJavac() }` for standalone builds; selecting
+`commands()` on a Java project chooses javac automatically.
+
+```java
+@Command(name = "hello", aliases = {"hi"})
+public final class HelloCommand {
+    @Execute
+    public void hello(CommandSource source) {
+        source.sendMessage("Hello!");
+    }
+}
+```
+
+For Paper, `CommandSource` can be replaced with `CommandSender`. The processor
+generates the command descriptor during compilation; the Paper integration
+discovers and registers it at startup.
 
 ## Defining commands
 
-Annotations are the most convenient way, see [Annotations](Annotations.md). The same structure can be built in code:
+Annotations are the most convenient way to declare a fixed command. The same structure can be built dynamically in code:
 
 ```kotlin
 val coins = command("coins") { root ->
@@ -23,6 +142,8 @@ val coins = command("coins") { root ->
 }
 dispatcher.register(coins)
 ```
+
+Descriptions use the same language files as messages. The Gradle scan picks up literal keys in `.description("coins.description")` and in `@Command`, `@Subcommand` and `@Arg` annotations. `dispatcher.help(source)` resolves the description for that sender's locale. JDA can publish the available locale variants in its slash-command metadata. Paper's native command tree has one description at registration time, so it uses the configured default locale. An empty translation is shown as `Value coins.description is missing` where the platform supports a visible description.
 
 ```java
 CommandDefinition coins = CommandDefinition.builder("coins")
@@ -103,3 +224,59 @@ Built-in messages use the `qavlen` namespace (`qavlen:command.no-permission`, `q
 ## Sources
 
 `CommandSource` describes who executes a command: `name`, `id`, `locale`, `hasPermission`, `sendMessage`, and the native `handle`. `context.sender(Player::class.java)` converts the source and fails with a translated message when it has another type, for example when the console runs a player-only command.
+
+
+## Kotlin receiver DSL
+
+For automatic registration, implement `CommandModule`. Qavlen discovers the class,
+injects its constructor dependencies and registers its definitions on Paper, Velocity
+or JDA. No `register(...)` call in the plugin main class is required.
+
+```kotlin
+class CoinsCommands(private val coins: CoinsService) : CommandModule {
+    override fun register(commands: CommandRegistry) {
+        commands.command("coins") {
+            aliases("money")
+            sub("balance") {
+                onExecute { reply("Dein Kontostand: ${coins.balance(source.name)}") }
+            }
+        }
+    }
+}
+```
+
+Import `CommandModule`, `CommandRegistry`, `sub` and `onExecute` from
+`de.quadrixyt.qavlen.commands`. Mark `CoinsService` with `@Service` to inject it.
+The command processor must be enabled for the application, as it is by default
+when selecting a supported platform.
+
+For definitions created dynamically after startup, use the same receiver DSL.
+
+```kotlin
+val coins = commandDsl("coins") {
+    aliases("money")
+    sub("balance") {
+        onExecute { reply("Your balance") }
+    }
+}
+dispatcher.register(coins)
+```
+
+Register dynamic definitions with the platform command adapter. A top-level `val`
+is not discovered automatically. Use a `CommandModule` for startup registration.
+
+## Deutsch
+
+Mit `qavlen-commands` definierst du Commands einmal und verwendest sie auf den
+unterstützten Plattformen. Paper und Velocity registrieren sie als native
+Brigadier-Commands; JDA erstellt Slash-Commands. Feste Commands können mit
+Annotationen beschrieben werden, dynamische Commands mit dem Builder. Der
+Prozessor prüft Annotationen beim Kompilieren und erzeugt direkten Aufrufcode
+ohne Reflection zur Laufzeit.
+
+Bei Paper, Velocity und JDA aktiviert die Plattformauswahl die automatische
+Erkennung. Java nutzt javac; bei Kotlin lädt Qavlen KSP automatisch. Bukkit-
+Listener verwenden weiterhin `org.bukkit.event.Listener` und
+`@EventHandler`. Die Kotlin-Receiver-DSL ist eine zusätzliche Kotlin-Option;
+Java verwendet die Builder- und Callback-API. Codebeispiele für beide Sprachen
+stehen in den Abschnitten oben.

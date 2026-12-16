@@ -36,6 +36,20 @@ gradlePlugin {
 
 tasks.processResources {
     from(rootProject.file("gradle/library-modules.txt")) { into("qavlen") }
+    val platformVersions = mapOf(
+        "paper" to libs.versions.paper.get(),
+        "velocity" to libs.versions.velocity.get(),
+        "jda" to libs.versions.jda.get(),
+    )
+    inputs.properties(platformVersions)
+    filesMatching("qavlen/platform-apis.properties") { expand(platformVersions) }
+    val drivers = mapOf(
+        "mariadb" to libs.mariadb.get().version,
+        "postgresql" to libs.postgresql.get().version,
+        "h2" to libs.h2.get().version,
+    )
+    inputs.properties(drivers)
+    filesMatching("qavlen/jdbc-drivers.properties") { expand(drivers) }
 }
 
 tasks.jar {
@@ -43,6 +57,8 @@ tasks.jar {
 }
 
 dependencies {
+    implementation(libs.ksp.gradle.plugin)
+    implementation(libs.shadow.gradle.plugin)
     testImplementation(gradleTestKit())
 }
 

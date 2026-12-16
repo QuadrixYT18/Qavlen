@@ -41,7 +41,64 @@ internal class CommandSymbolProcessor(
         enableContextParameters = true
     }
 
+    private val descriptors = sortedSetOf<String>()
+    private val components = sortedSetOf<String>()
+    private val sourceFiles = linkedSetOf<com.google.devtools.ksp.symbol.KSFile>()
+
+    override fun finish() {
+        val dependencies = Dependencies(true, *sourceFiles.toTypedArray())
+        if (descriptors.isNotEmpty()) {
+            codeGenerator.createNewFileByPath(
+                dependencies,
+                "META-INF/services/$COMMANDS_PACKAGE.CommandDescriptor",
+                "",
+            ).writer().use { writer -> descriptors.forEach { writer.appendLine(it) } }
+        }
+        if (components.isNotEmpty()) {
+            codeGenerator.createNewFileByPath(
+                dependencies,
+                "META-INF/qavlen/components",
+                "",
+            ).writer().use { writer -> components.forEach { writer.appendLine(it) } }
+        }
+    }
+
+    private fun collectComponents(type: KSClassDeclaration) {
+        val supported = type.classKind in setOf(ClassKind.CLASS, ClassKind.OBJECT)
+        val visible = Modifier.ABSTRACT !in type.modifiers && !type.isPrivate()
+        if (supported && visible && Modifier.INNER !in type.modifiers) {
+            val service = type.annotations.any {
+                it.annotationType.resolve().declaration.qualifiedName?.asString() == "de.quadrixyt.qavlen.core.Service"
+            }
+            val listener = type.getAllSuperTypes().any {
+                it.declaration.qualifiedName?.asString() in setOf(
+                    "org.bukkit.event.Listener",
+                    "net.dv8tion.jda.api.hooks.EventListener",
+                    "de.quadrixyt.qavlen.commands.CommandModule",
+                )
+            }
+            val subscriber = type.getAllFunctions().any { method ->
+                method.annotations.any {
+                    it.annotationType.resolve().declaration.qualifiedName?.asString() == "com.velocitypowered.api.event.Subscribe"
+                }
+            }
+            if (service || listener || subscriber) {
+                val nested = generateSequence(type as com.google.devtools.ksp.symbol.KSDeclaration?) {
+                    it.parentDeclaration
+                }.filterIsInstance<KSClassDeclaration>().toList().asReversed()
+                val pkg = type.packageName.asString()
+                components.add((if (pkg.isEmpty()) "" else "$pkg.") + nested.joinToString("$") { it.simpleName.asString() })
+                type.containingFile?.let(sourceFiles::add)
+            }
+        }
+        type.declarations.filterIsInstance<KSClassDeclaration>().forEach(::collectComponents)
+    }
+
     override fun process(resolver: Resolver): List<KSAnnotated> {
+        resolver.getAllFiles().forEach { file ->
+            sourceFiles.add(file)
+            file.declarations.filterIsInstance<KSClassDeclaration>().forEach(::collectComponents)
+        }
         val symbols = resolver.getSymbolsWithAnnotation("$ANNOTATIONS_PACKAGE.Command").toList()
         val deferred = symbols.filterNot { it.validate(apiFeatures = apiFeatures) }
         for (symbol in symbols - deferred.toSet()) {
@@ -56,6 +113,8 @@ internal class CommandSymbolProcessor(
                 continue
             }
             val file = symbol.containingFile
+            if (file != null) sourceFiles.add(file)
+            descriptors.add((if (model.packageName.isEmpty()) "" else "${model.packageName}.") + model.descriptorName)
             val dependencies = if (file == null) Dependencies(false) else Dependencies(false, file)
             codeGenerator.createNewFile(dependencies, model.packageName, model.descriptorName, "java").writer().use {
                 it.write(JavaEmitter.emit(model))

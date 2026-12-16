@@ -1,46 +1,26 @@
-- [Home](Home.md)
+[English](Home.md#qavlen) · [Deutsch](Home.md#deutsch)
 
-**Getting started**
+**Start**
+- [Paper quickstart](Paper-Quickstart.md)
+- [Getting started](Getting-Started.md)
+- [Installation](Installation.md)
+- [Gradle plugin](Gradle-Plugin.md)
 
-- [Getting Started](Getting-Started.md)
-- [Gradle plugin installation](Installation.md#install-with-the-gradle-plugin)
-- [Examples](Examples.md)
+**Libraries**
+- [Core](Core.md)
+- [Configuration](Configuration.md)
+- [Commands](Commands.md)
+- [Storage](Storage.md)
+- [Networking](Networking.md)
 
 **Platforms**
-
-- [Paper quickstart](Paper-Quickstart.md)
 - [Paper and Folia](Paper.md)
 - [Velocity](Velocity.md)
 - [JDA](JDA.md)
-- [Game Framework](Game-Framework.md)
-- [Inventory and Menus](Inventory-and-Menus.md)
+- [Game framework](Game-Framework.md)
+- [Menus](Inventory-and-Menus.md)
 
-**Modules**
-
-- [Core](Core.md)
-- [Configuration](Configuration.md)
-- [Serialization](Serialization.md)
-- [Language and Localization](Language-and-Localization.md)
-- [Commands](Commands.md)
-- [Command Annotations](Annotations.md)
-- [Brigadier](Brigadier.md)
-- [Adventure](Adventure.md)
-- [Storage](Storage.md)
-- [Caching](Cache.md)
-- [Redis](Redis.md)
-- [Networking](Networking.md)
-- [Scheduling](Scheduler.md)
-- [Update Checker](Update-Checker.md)
-
-**Reference**
-
-- [Gradle Plugin](Gradle-Plugin.md)
-- [Kotlin Usage](Kotlin-Usage.md)
-- [Java Usage](Java-Usage.md)
-- [Compatibility](Compatibility.md)
-- [Migration Guides](Migration-Guides.md)
+**Guides**
+- [Examples](Examples.md)
 - [Troubleshooting](Troubleshooting.md)
-
-**Contributing**
-
-- [Contributing](Contributing.md)
+- [Migration guides](Migration-Guides.md)

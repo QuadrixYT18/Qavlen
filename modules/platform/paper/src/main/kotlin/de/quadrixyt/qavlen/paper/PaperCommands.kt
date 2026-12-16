@@ -8,6 +8,7 @@ import de.quadrixyt.qavlen.brigadier.BrigadierTree
 import de.quadrixyt.qavlen.commands.ArgumentType
 import de.quadrixyt.qavlen.commands.CommandArgument
 import de.quadrixyt.qavlen.commands.CommandDefinition
+import de.quadrixyt.qavlen.commands.CommandDiscovery
 import de.quadrixyt.qavlen.commands.CommandDispatcher
 import de.quadrixyt.qavlen.commands.CommandException
 import de.quadrixyt.qavlen.commands.CommandSource
@@ -60,6 +61,27 @@ public class PaperCommands internal constructor(
 
     /** Registers an instance of an `@Command` class. */
     public fun register(annotated: Any): CommandDefinition = dispatcher.register(annotated).also(commands::add)
+
+    public companion object {
+        /**
+         * Registers commands indexed by the command processor. The plugin and server
+         * are available as constructor dependencies, followed by any supplied services.
+         * Call once from the plugin's onEnable.
+         */
+        @JvmStatic
+        public fun discover(plugin: Plugin, vararg dependencies: Any): PaperCommands {
+            val commands = PaperCommands(plugin, CommandDispatcher())
+            val instances = CommandDiscovery.instances(
+                plugin.javaClass.classLoader,
+                plugin,
+                plugin.server,
+                commands.dispatcher,
+                *dependencies,
+            )
+            instances.forEach(commands::register)
+            return commands
+        }
+    }
 
     /** Wraps a Paper command source for use with the dispatcher. */
     public fun source(stack: CommandSourceStack): PaperCommandSource = PaperCommandSource(stack, messages)

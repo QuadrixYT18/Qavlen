@@ -1,5 +1,20 @@
 # Qavlen 0.6.2 - Publishing fixes
 
+## 0.6.3-SNAPSHOT
+
+- Select JDBC drivers with `modules { storage("postgresql") }`; `storage()` defaults to MariaDB.
+- Discover Kotlin or Java `CommandModule` implementations and register their definitions automatically.
+- Add plain-text menu titles and Kotlin button callbacks on Paper and Minestom.
+- Manage `PaperMenus` automatically through the optional menu adapter's service integration.
+- Add native Paper, Velocity and JDA APIs to `compileOnly` automatically using the dependency catalog versions.
+- Allow overriding or disabling platform API management in the Gradle DSL.
+- Apply explicit Paper service bindings before discovery and close services if startup fails.
+- Discover commands, services and native listeners through generated indexes for Paper, Velocity and JDA.
+- Add typed constructor injection, service lifecycle management and optional Kotlin receiver DSLs.
+- Enable discovery by default when selecting a supported platform.
+- Configure command processing when selecting commands in Gradle; Kotlin requires the KSP Gradle plugin.
+- Allow selecting the Paper API version with the platform and enable metadata generation.
+
 ## 0.6.2 - 2026-12-15
 
 - Make the module layout check compatible with the Python version used by JitPack.

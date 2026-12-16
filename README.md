@@ -6,7 +6,7 @@ Qavlen provides Kotlin and Java libraries for configuration, commands, menus, ga
 
 ## Start with the Gradle plugin
 
-Use JDK 25 and the Gradle wrapper. Apply `io.github.quadrixyt18.qavlen` in your settings for repository setup and in your project to select features. For example, a Paper project can select `platform("paper")` and `modules { config(); menu() }`. The plugin imports the BOM and adds the libraries for that selection.
+Use JDK 25 and the Gradle wrapper. Apply `io.github.quadrixyt18.qavlen` once in settings. It configures repositories and applies the project plugin, so the project can select `platform("paper")` and `modules { config(); menu() }` without a second Qavlen plugin line. Paper API, BOM, metadata and Shadow packaging are configured automatically.
 
 | Goal | Guide |
 | --- | --- |
@@ -20,10 +20,10 @@ The current release is [0.6.2](https://github.com/QuadrixYT18/Qavlen/releases/ta
 
 ## Libraries
 
-- [Configuration and typed serialization](docs/wiki/Configuration.md), [translations](docs/wiki/Language-and-Localization.md), and [commands](docs/wiki/Commands.md)
+- [Configuration, typed settings and serialization](docs/wiki/Configuration.md), [commands and annotations](docs/wiki/Commands.md)
 - [Inventory menus](docs/wiki/Inventory-and-Menus.md) and [games](docs/wiki/Game-Framework.md)
-- [JDBC, SQLite and MongoDB](docs/wiki/Storage.md), [local cache](docs/wiki/Cache.md), and [Redis](docs/wiki/Redis.md)
-- [HTTP](docs/wiki/Networking.md), [scheduling](docs/wiki/Scheduler.md), and [update checks and staging](docs/wiki/Update-Checker.md)
+- [JDBC, SQLite, MongoDB and optional caching](docs/wiki/Storage.md)
+- [HTTP and JSON clients](docs/wiki/Networking.md)
 
 ## Repository layout
 
