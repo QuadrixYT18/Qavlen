@@ -8,7 +8,7 @@ Qavlen ist eine modulare Bibliothek für **Java und Kotlin** mit fertigen Integr
 
 ## 📖 Dokumentation
 
-**[Zur Dokumentation auf GitBook →](https://qavlen-docs.gitbook.io/qavlen-docs/deutsch)** (Deutsch und English, mit Anleitungen für `build.gradle.kts`, `build.gradle` und `pom.xml`)
+**[Zur Dokumentation auf GitBook →](https://qavlen.gitbook.io/qavlen-docs/deutsch)** (Deutsch und English, mit Anleitungen für `build.gradle.kts`, `build.gradle` und `pom.xml`)
 
 ## Module
 
