@@ -10,7 +10,7 @@ icon: house
 **Build Minecraft plugins, servers and Discord bots from small, optional building blocks.** Qavlen gives Java and Kotlin projects configuration, commands, menus, games, databases, caching, HTTP clients and update checks. You pick only what you need.
 
 {% hint style="info" %}
-Current release **0.6.4** · Java **25** · Gradle **9.9.1** · Apache License 2.0
+Current release **0.6.5** · Java **25** · Gradle **9.9.1** · Apache License 2.0
 {% endhint %}
 
 ## Start here

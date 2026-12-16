@@ -44,7 +44,7 @@ player.sendMessage(messages.getComponent("welcome", "player" to player.name))
 
 ## Nachrichten und Sprachen
 
-Die automatische Sprachintegration ist für den Entwicklungsstand 0.6.4-SNAPSHOT beschrieben. Lege die Sprachdateien unter `src/main/resources/lang/` ab. Beim Start erkennt `QavlenPaperPlugin` die enthaltenen Dateien, kopiert sie in den Datenordner und registriert `AdventureMessages` als Dienst. Vorhandene Übersetzungen bleiben bei Updates erhalten. Neue Schlüssel werden ergänzt. Deutsch wird als Standard gewählt, sofern vorhanden, danach Englisch oder die erste vorhandene Sprache.
+Die automatische Sprachintegration ist für den Entwicklungsstand 0.6.5-SNAPSHOT beschrieben. Lege die Sprachdateien unter `src/main/resources/lang/` ab. Beim Start erkennt `QavlenPaperPlugin` die enthaltenen Dateien, kopiert sie in den Datenordner und registriert `AdventureMessages` als Dienst. Vorhandene Übersetzungen bleiben bei Updates erhalten. Neue Schlüssel werden ergänzt. Deutsch wird als Standard gewählt, sofern vorhanden, danach Englisch oder die erste vorhandene Sprache.
 
 ```yaml
 # src/main/resources/lang/de.yml

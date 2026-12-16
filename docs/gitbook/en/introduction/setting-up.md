@@ -16,7 +16,7 @@ This page shows how to add Qavlen to your own project. There are **two ways**. P
 | `plugin.yml` and Shadow jar      | Generated for you                             | You provide and build them           |
 | Best for                         | New projects (**recommended**)                | Existing builds, Maven, full control |
 
-Current version: **0.6.4** · You need **JDK 25**.
+Current version: **0.6.5** · You need **JDK 25**.
 
 ## Option A: with the Gradle plugin
 
@@ -28,7 +28,7 @@ Apply the plugin **once** in the settings file. It adds the repositories, import
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.6.4"
+    id("io.github.quadrixyt18.qavlen") version "0.6.5"
 }
 
 rootProject.name = "my-project"
@@ -57,7 +57,7 @@ qavlen {
 `settings.gradle`
 
 ```groovy
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.4' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.5' }
 rootProject.name = 'my-project'
 ```
 
@@ -134,7 +134,7 @@ For Kotlin, replace `java` with `kotlin("jvm") version "2.4.21"` (Groovy: `id 'o
 
 ## Option B: without the Gradle plugin
 
-You import the **BOM** and declare the modules as normal dependencies. All Qavlen artifacts come from **JitPack** under the group `com.github.QuadrixYT18.Qavlen`. The BOM carries the version (`v0.6.4`, the JitPack tag), so the modules themselves need no version.
+You import the **BOM** and declare the modules as normal dependencies. All Qavlen artifacts come from **JitPack** under the group `com.github.QuadrixYT18.Qavlen`. The BOM carries the version (`v0.6.5`, the JitPack tag), so the modules themselves need no version.
 
 {% tabs %}
 {% tab title="build.gradle.kts" %}
@@ -162,7 +162,7 @@ plugins {
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
 
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.5"))
 
     // [PLATFORM] and [MODULE]: artifact names without a version
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-paper")
@@ -173,7 +173,7 @@ dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable")
 
     // Command annotations (Java). Never as implementation.
-    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.4")
+    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.5")
 }
 ```
 {% endtab %}
@@ -204,7 +204,7 @@ plugins {
 java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
 
 dependencies {
-    implementation platform('com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4')
+    implementation platform('com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.5')
 
     // [PLATFORM] and [MODULE]: artifact names without a version
     implementation 'com.github.QuadrixYT18.Qavlen:qavlen-paper'
@@ -215,7 +215,7 @@ dependencies {
     compileOnly 'io.papermc.paper:paper-api:26.3.build.256-stable'
 
     // Command annotations (Java). Never as implementation.
-    annotationProcessor 'com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.4'
+    annotationProcessor 'com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.5'
 }
 ```
 {% endtab %}
@@ -243,7 +243,7 @@ dependencies {
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.6.4</version>
+      <version>v0.6.5</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -285,7 +285,7 @@ dependencies {
           <path>
             <groupId>com.github.QuadrixYT18.Qavlen</groupId>
             <artifactId>qavlen-commands-processor</artifactId>
-            <version>v0.6.4</version>
+            <version>v0.6.5</version>
           </path>
         </annotationProcessorPaths>
       </configuration>
@@ -305,7 +305,7 @@ dependencies {
 | Database drivers            | Add the JDBC driver (for example MariaDB or PostgreSQL) yourself.                                                                                                                 |
 | `plugin.yml`                | Write it in `src/main/resources`.                                                                                                                                                 |
 | Packaging                   | Bundle Qavlen into your jar (Shadow for Gradle, Maven Shade for Maven), relocate it and deploy that jar.                                                                          |
-| Command processing (Kotlin) | The processor runs with KSP, which is set up with Gradle (`ksp("...qavlen-commands-processor:v0.6.4")`). With Maven, [register commands in code](../modules/commands.md) instead. |
+| Command processing (Kotlin) | The processor runs with KSP, which is set up with Gradle (`ksp("...qavlen-commands-processor:v0.6.5")`). With Maven, [register commands in code](../modules/commands.md) instead. |
 
 ### Platform APIs
 
@@ -365,4 +365,4 @@ Next: [Quickstart: Paper plugin](quickstart.md) for a complete walkthrough, or t
 | `Unresolved reference: org.bukkit...`   | Add `paper-api` as `compileOnly` / `provided`                                   |
 | Command bindings missing                | The processor is not set up (Option B) or automatic discovery is off (Option A) |
 | `NoClassDefFoundError` after deployment | Deploy the shaded `-all.jar`, not the thin jar                                  |
-| Dependency `qavlen-...` not found       | JitPack repository missing, or the BOM tag has no `v` in front (`v0.6.4`)       |
+| Dependency `qavlen-...` not found       | JitPack repository missing, or the BOM tag has no `v` in front (`v0.6.5`)       |

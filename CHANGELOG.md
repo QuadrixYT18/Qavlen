@@ -1,4 +1,9 @@
-# Qavlen 0.6.4 – Paper arena fix and GitBook documentation
+# Qavlen 0.6.5 – JitPack build fix
+
+## 0.6.5 - 2026-12-16
+
+- Fix the JitPack build. The module layout check could not run on JitPack's old Python and aborted the build of `v0.6.4` with a `SyntaxError`, so no 0.6.4 modules were published on JitPack. `jitpack.yml` no longer runs the check (CI and the release workflow still do), and the script is compatible with old Python versions again.
+- Version 0.6.4 exists only as a Git tag and GitHub release. Use 0.6.5, which contains the same changes (Paper arena cloning fix and the GitBook documentation).
 
 ## 0.6.4 - 2026-12-16
 
