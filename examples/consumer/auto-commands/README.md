@@ -1,13 +1,11 @@
-# Automatic Paper commands
+# Automatische Paper-Befehle
 
-Build both examples with JDK 25 from the repository root:
+**Deutsch** · [English](README.en.md)
+
+Baue beide Beispiele mit JDK 25 aus dem Repository-Verzeichnis. Für eine lokale Veröffentlichung übergib `qavlenVerificationVersion` und `qavlenVerificationRepository` mit einem absoluten Maven-Pfad. Die Projekte prüfen Befehlsindex und Plugin-Metadaten im JAR. Für die Bereitstellung verwende Shadow.
+
+## Ausführen
 
 ```sh
 ./gradlew -p examples/consumer/auto-commands verifyDiscovery
 ```
-
-The project defaults to the development Qavlen version. For local publication,
-pass `-PqavlenVerificationVersion` and `-PqavlenVerificationRepository` with the
-version and absolute Maven repository path. Each example checks the generated
-command index and plugin metadata in its JAR. The plain JAR is for verification;
-use Shadow to package Qavlen dependencies for deployment.

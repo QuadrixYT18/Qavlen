@@ -1,22 +1,12 @@
-# Kotlin Usage
+# Kotlin verwenden
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Kotlin-Usage-EN.md)
 
-Start with the [Gradle plugin setup](Installation.md#install-with-the-gradle-plugin). Use Kotlin DSL builders, reified helpers and `use` for resources you own. Call `close()` for resources managed by your application or server plugin lifecycle.
-
-- Builders accept `java.util.function` types, which Kotlin lambdas convert to automatically: `command("coins") { it.permission("coins.use") }`.
-- Reified helpers avoid class literals: `context.argument<Int>("amount")`, `context.sender<Player>()`, `codec.decode<List<Item>>(json)`.
-- `placeholder("name", value)` creates a translation placeholder.
-- `ConfigOptions { defaults(...); version(2) }` builds configuration options.
-- Nullable parameters mark optional command arguments together with `@Optional`.
-
-Apply Kotlin in your project and Qavlen once in settings. Qavlen applies its
-managed KSP plugin automatically when the selected platform needs annotated
-command processing. Do not add a separate KSP plugin declaration:
+Wende das Kotlin-JVM-Plugin im Projekt und Qavlen in den Settings an. Bei aktivierter Befehlsverarbeitung richtet Qavlen KSP automatisch ein. Die Kotlin-DSL bietet Receiver, reifizierte Helfer und `use` für Ressourcen. `placeholder` erzeugt Platzhalter, `ConfigOptions { ... }` konfiguriert Dateien. Optionale Befehlsargumente sind nullable und tragen `@Optional`. Suspend-Funktionen sind keine direkten Befehlsmethoden. Starte benötigte Coroutines aus dem Executor.
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.2" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
 ```
 
 ```kotlin
@@ -28,8 +18,22 @@ plugins {
 qavlen { platform("paper") }
 ```
 
-Suspend functions are not supported as command methods. Start coroutines from the executor if you need them.
+## Befehle mit Kotlin
 
-## Deutsch
+Lege die Klasse unter `src/main/kotlin` ab. Beim Build erzeugt der Prozessor die Befehlsbeschreibung. Die Paper-Integration registriert sie beim Start. Der Alias `hello` verwendet dieselbe Ausführung wie `greet`.
 
-Für Kotlin genügt das Kotlin-JVM-Plugin plus Qavlen in den Settings. Qavlen lädt KSP automatisch, sobald die gewählten Commands den Kotlin-Prozessor benötigen; KSP muss weder in `plugins` noch in `settings.gradle.kts` separat deklariert werden. Verwende Data Classes und die Kotlin-DSLs für Konfiguration, Menüs und Commands. Plattform- und optionale Module kommen nur dazu, wenn dein Projekt sie nutzt. Die Beispiele oben zeigen vollständige Gradle-Konfigurationen und Kotlin-Aufrufe.
+```kotlin
+@Command("greet", aliases = ["hello"])
+class GreetCommand {
+    @Subcommand("user")
+    fun user(context: CommandContext, name: String, @Optional count: Int?) {
+        context.replyTranslated("greet.friendly", placeholder("name", name))
+    }
+}
+```
+
+Importiere `Command`, `Subcommand` und `Optional` aus `de.quadrixyt.qavlen.commands.annotations`, `CommandContext` aus `de.quadrixyt.qavlen.commands` und `placeholder` aus `de.quadrixyt.qavlen.language`. Hinterlege `greet.friendly` in deinen Sprachdateien. `/greet user Alex` lässt `count` leer. Die Sprache der Antwort wird für den Absender gewählt.
+
+## Ressourcen und Java
+
+Verwende `use` für selbst geöffnete Ressourcen und schließe langfristige Dienste beim Herunterfahren. Die [Java-Anleitung](Java-Usage.md) zeigt die entsprechenden Builder und Callback-Schnittstellen. Für Menüs stehen sowohl Kotlin-DSL als auch Java-Builder zur Verfügung.

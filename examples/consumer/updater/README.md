@@ -1,20 +1,27 @@
-# GitHub auto-updater demos for Paper and Folia
+# GitHub-Updates für Paper und Folia
 
-These independent Kotlin and Java consumer projects use the public Qavlen Gradle plugin, configure Qavlen's YAML and Paper command APIs, and package their dependencies with Shadow. Build with JDK 25 from this directory.
+**Deutsch** · [English](README.en.md)
+
+Die eigenständigen Java- und Kotlin-Projekte verwenden das Qavlen-Gradle-Plugin, YAML, Paper-Befehle und Shadow. Baue sie mit JDK 25 aus diesem Verzeichnis.
 
 ```powershell
 ..\..\..\gradlew.bat -p . build
 ```
 
-1. Install either `paper-kotlin/build/libs/QavlenUpdaterKotlin-1.0.0.jar` or `paper-java/build/libs/QavlenUpdaterJava-1.0.0.jar` in the server's plugin directory. Use the JAR without the `-unshaded` suffix.
-2. Start the server once to create the demo's `config.yml`. Set `github.repository` to the GitHub repository that publishes this demo. For a private repository, supply a read-only token through the server process's `QAVLEN_GITHUB_TOKEN` environment variable.
-3. Build the first update with `..\..\..\gradlew.bat -p . -PdemoVersion=1.1.0 build`. Attach the shaded JAR for the same language to a GitHub Release tagged `v1.1.0`. Keep the plugin descriptor's name and entry point fixed, and keep the descriptor version aligned with the release tag. The default asset pattern only selects JARs prefixed with the demo's own plugin name. Set `github.asset-pattern` to a stricter regex when a release publishes multiple matching assets.
-4. Set `auto-download: true` and `install-on-restart: true` to opt in to both steps. Restart once to apply configuration, then watch `/qupdatestatus` from the server console or an account with `qavlen.updater.demo.status`. `READY_TO_INSTALL` means the update is staged for the next regular startup. During that startup, the adapter verifies the running version and original JAR digest and logs a successful installation.
+## Ersten Stand installieren
 
-Paper 26.3 build 256 looks for an update by the descriptor's plugin name. It copies that JAR over the old file, renames the installed file to the staging file's name, and then removes the staged file. For example, `plugins/update/QavlenUpdaterKotlin-1.1.0.jar` becomes `plugins/QavlenUpdaterKotlin-1.1.0.jar`. The update directory is resolved from the configured plugin directory and `settings.update-folder` in `bukkit.yml`. A blank setting disables native staging. Qavlen rejects collisions with an installed sibling and rejects a second update JAR for the same plugin.
+1. Kopiere `paper-kotlin/build/libs/QavlenUpdaterKotlin-1.0.0.jar` oder `paper-java/build/libs/QavlenUpdaterJava-1.0.0.jar` nach `plugins/`. Verwende das JAR ohne `-unshaded`.
+2. Starte den Server einmal und setze `github.repository` in der erzeugten Konfiguration. Für private Repositories kann der Serverprozess `QAVLEN_GITHUB_TOKEN` mit einem Lesetoken erhalten.
+3. Baue den nächsten Stand mit `..\..\..\gradlew.bat -p . -PdemoVersion=1.1.0 build`. Hänge das Shadow-JAR derselben Sprache an ein GitHub-Release mit Tag `v1.1.0`. Pluginname und Hauptklasse müssen gleich bleiben. Die Version der Metadaten muss zum Tag passen. Bei mehreren passenden Dateien grenze `github.asset-pattern` ein.
+4. Setze `auto-download: true` und `install-on-restart: true` bewusst in der Konfiguration. Nach dem Neustart zeigt `/qupdatestatus` mit der Berechtigung `qavlen.updater.demo.status` den Stand. `READY_TO_INSTALL` bedeutet, dass Paper das JAR beim nächsten regulären Start übernehmen kann.
 
-The demo keeps up to three prior JAR backups in its plugin data directory by default. To restore one, stop the server, disable `install-on-restart`, remove the failed JAR and any staged JAR for that plugin, and copy the verified backup into the plugin directory. If present, archive `.qavlen-updates/pending.properties` from the plugin's data directory before starting the server so it won't report the abandoned update. With a read-only plugin or update directory, leave installation disabled and update the container image or deployment on the host.
+## Update-Ordner und Wiederherstellung
 
-- [Paper update documentation](https://docs.papermc.io/paper/updating/)
-- [Paper 26.3 build 256 source for applying the update](https://github.com/PaperMC/Paper/blob/1eda666f33904ba17fd5c14973a3ea62eca10b0c/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java)
-- [Paper 26.3 build 256 source for resolving the update directory](https://github.com/PaperMC/Paper/blob/1eda666f33904ba17fd5c14973a3ea62eca10b0c/paper-server/src/main/java/io/papermc/paper/plugin/PluginInitializerManager.java)
+Paper findet das Update über den Namen im Plugin-Deskriptor. Der Name der bereitgestellten Datei wird zum Namen des installierten JARs. Der Ordner wird aus `settings.update-folder` in `bukkit.yml` ermittelt. Ein leerer Wert deaktiviert diese Funktion. Qavlen prüft Kollisionen und sichert standardmäßig bis zu drei frühere JARs im Datenordner.
+
+Stoppe bei einem fehlgeschlagenen Start den Server, deaktiviere die Installation, entferne das fehlerhafte JAR und den bereitgestellten Kandidaten. Kopiere die geprüfte Sicherung zurück. Archiviere bei Bedarf `.qavlen-updates/pending.properties` im Plugin-Datenordner. Bei schreibgeschützten Verzeichnissen aktualisiere das Deployment auf dem Host.
+
+Für ein lokales JAR ohne Upload kann dein Plugin `PaperUpdates.stageLocal(plugin, path)` aufrufen. Die Datei muss aus einer vertrauenswürdigen Quelle stammen. Der Aufruf prüft und kopiert sie synchron in den Update-Ordner.
+
+- [Paper-Update-Dokumentation](https://docs.papermc.io/paper/updating/)
+- [Paper-Quellcode zur Installation](https://github.com/PaperMC/Paper/blob/1eda666f33904ba17fd5c14973a3ea62eca10b0c/paper-server/src/main/java/io/papermc/paper/plugin/provider/source/FileProviderSource.java)

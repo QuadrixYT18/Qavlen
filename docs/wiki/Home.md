@@ -1,65 +1,33 @@
 # Qavlen
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Home-EN.md)
 
-Optional Kotlin and Java libraries for JVM applications. Add only the features you need; platform adapters keep server and bot APIs out of standalone projects.
+Qavlen ist eine modulare Bibliothek für Java und Kotlin. Das Gradle-Plugin richtet die benötigten Abhängigkeiten und die Plattformintegration ein.
 
-## Start here
+## Einstieg
 
-- [Paper quickstart](Paper-Quickstart.md) — build a Paper plugin from scratch.
-- [Getting started](Getting-Started.md) — run a small standalone application.
-- [Installation](Installation.md) — recommended Gradle plugin setup, plus manual JitPack and Maven options.
-- [Gradle plugin](Gradle-Plugin.md) — configure platforms, modules, dependencies and generated metadata.
+| Dein Ziel | Anleitung |
+| --- | --- |
+| Ein Paper- oder Folia-Plugin bauen | [Paper-Schnellstart](Paper-Quickstart.md) |
+| Eine eigenständige Anwendung starten | [Erste Schritte](Getting-Started.md) |
+| Gradle einrichten | [Installation](Installation.md) · [Gradle-Plugin](Gradle-Plugin.md) |
 
-## Libraries
+## Funktionen
 
-- [Core](Core.md) — shared JVM utilities.
-- [Configuration](Configuration.md) — YAML, JSON, typed settings and serialization.
-- [Commands](Commands.md) — command APIs, annotations, processors and platform registration.
-- [Storage](Storage.md) — SQL, SQLite and MongoDB. Optional local and Redis caches are covered with storage.
-- [Networking](Networking.md) — HTTP and JSON clients.
+- [Grundfunktionen](Core.md) · [Konfiguration und Serialisierung](Configuration.md)
+- [Befehle](Commands.md) · [Dienste und Erkennung](Services-and-Discovery.md)
+- [Datenbanken und Cache](Storage.md) · [HTTP und Netzwerk](Networking.md)
+- [Inventare und Menüs](Inventory-and-Menus.md) · [Spiele](Game-Framework.md)
+- [Updates](Updater.md)
 
-## Platforms and integrations
+## Plattformen
 
-- [Paper and Folia](Paper.md) — commands, localization, MiniMessage, menus and platform scheduling. [Updater guide](Updater.md).
-- [Velocity](Velocity.md) — proxy commands, localization, scheduling and messaging. [Updater guide](Updater.md).
-- [JDA](JDA.md) — Discord slash commands and Discord locale support.
-- [Game framework](Game-Framework.md) — shared game model with Paper and Minestom adapters.
-- [Menus](Inventory-and-Menus.md) — Paper/Folia and Minestom inventories, sessions and Kotlin DSL.
+- [Paper und Folia](Paper.md)
+- [Velocity](Velocity.md)
+- [Discord mit JDA](JDA.md)
 
-## Reference
+## Nachschlagen
 
-[Examples](Examples.md) · [Services and discovery](Services-and-Discovery.md) · [Java usage](Java-Usage.md) · [Kotlin usage](Kotlin-Usage.md) · [Compatibility](Compatibility.md) · [Troubleshooting](Troubleshooting.md) · [Migration guides](Migration-Guides.md) · [Contributing](Contributing.md)
+[Beispiele](Examples.md) · [Java](Java-Usage.md) · [Kotlin](Kotlin-Usage.md) · [Kompatibilität](Compatibility.md) · [Fehlerbehebung](Troubleshooting.md) · [Migration](Migration-Guides.md)
 
-The repository's `docs/wiki/` directory is the source for this GitHub Wiki. The [wiki workflow](https://github.com/QuadrixYT18/Qavlen/blob/master/.github/workflows/wiki.yml) syncs it after changes land on `master`.
-
-## Deutsch
-
-Qavlen bietet optionale Kotlin- und Java-Bibliotheken für JVM-Anwendungen. Installiere nur die Funktionen, die du verwendest. Plattformadapter halten Server- und Bot-APIs aus eigenständigen Anwendungen heraus.
-
-### Einstieg
-
-- [Paper-Schnellstart](Paper-Quickstart.md) — ein Paper-Plugin von Grund auf bauen.
-- [Erste Schritte](Getting-Started.md) — eine kleine eigenständige Anwendung starten.
-- [Installation](Installation.md) — empfohlene Einrichtung mit dem Gradle-Plugin sowie JitPack und Maven als Alternativen.
-- [Gradle-Plugin](Gradle-Plugin.md) — Plattformen, Module, Dependencies und Plugin-Metadaten konfigurieren.
-
-### Bibliotheken
-
-- [Core](Core.md) — gemeinsame JVM-Hilfsfunktionen.
-- [Konfiguration](Configuration.md) — YAML, JSON, typisierte Einstellungen und Serialisierung.
-- [Commands](Commands.md) — Command-API, Annotationen, Prozessoren und Plattformregistrierung.
-- [Storage](Storage.md) — SQL, SQLite und MongoDB. Optionale lokale und Redis-Caches sind dort eingeordnet.
-- [Networking](Networking.md) — HTTP- und JSON-Clients.
-
-### Plattformen und Integrationen
-
-- [Paper und Folia](Paper.md) — Commands, Localization, MiniMessage, Menüs und Plattform-Scheduling. [Updater-Leitfaden](Updater.md).
-- [Velocity](Velocity.md) — Proxy-Commands, Localization, Scheduling und Messaging. [Updater-Leitfaden](Updater.md).
-- [JDA](JDA.md) — Discord-Slash-Commands und Discord-Sprachen.
-- [Game-Framework](Game-Framework.md) — gemeinsames Spielmodell mit Paper- und Minestom-Adaptern.
-- [Menüs](Inventory-and-Menus.md) — Paper/Folia- und Minestom-Inventare, Sessions und Kotlin-DSL.
-
-### Nachschlagen
-
-[Beispiele](Examples.md) · [Services und automatische Erkennung](Services-and-Discovery.md) · [Java-Nutzung](Java-Usage.md) · [Kotlin-Nutzung](Kotlin-Usage.md) · [Kompatibilität](Compatibility.md) · [Fehlerbehebung](Troubleshooting.md) · [Migrationsanleitungen](Migration-Guides.md) · [Mitwirken](Contributing.md)
+Die Quellen dieses Wikis liegen unter `docs/wiki` im Repository.

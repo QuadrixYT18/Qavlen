@@ -1,12 +1,12 @@
-# Game Framework
+# Spiel-Framework
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Game-Framework-EN.md)
 
-The optional Game Framework gives Paper and Minestom games the same match model. `qavlen-game-api` has no Minecraft dependency. `qavlen-game-paper` and `qavlen-game-minestom` provide the platform operations. A simple match needs only a definition, a platform adapter and an arena.
+Das optionale Spiel-Framework beschreibt Partien unabhängig von Minecraft. Paper und Minestom stellen die jeweiligen Adapter. Wähle im Gradle-Plugin `game()` zusammen mit der Plattform. Für eigene Integrationen kannst du nur die gemeinsame API auswählen.
 
-## Install
+## Installation
 
-With the Gradle plugin:
+Paper erhält seine API als `compileOnly`, Minestom benötigt seine Laufzeit als `implementation`. Bei manueller Installation brauchst du die gemeinsame Spiel-API und genau den passenden Adapter in derselben Version.
 
 ```kotlin
 qavlen {
@@ -15,13 +15,13 @@ qavlen {
 }
 ```
 
-Paper also needs its API as `compileOnly`. Minestom needs `net.minestom:minestom` as `implementation`; the Qavlen plugin does not add it. For manual installation, add `qavlen-game-api` and one adapter using the same version from a JitPack tag that contains these modules. Confirm that tag exists before resolving the dependencies. See [Installation](Installation.md).
+## Eine Partie Schritt für Schritt
 
-## A match, step by step
+Die folgenden Schritte bauen eine Partie mit Arena und Teams auf. Halte den Adapter während der Laufzeit geöffnet und schließe ihn beim Herunterfahren.
 
-### 1. Define the game
+### 1. Spiel definieren
 
-Kotlin can use the typed model directly:
+`GameDefinition` legt Kennung, Spielergrenzen und Countdown fest. Java verwendet `GameDefinitionBuilder`. Standardmäßig startet der Countdown automatisch, sobald genügend Spieler beigetreten sind. Mit `autoStart = false` steuerst du ihn selbst.
 
 ```kotlin
 val definition = GameDefinition(
@@ -33,8 +33,6 @@ val definition = GameDefinition(
 )
 ```
 
-Java uses `GameDefinitionBuilder` so it does not have to construct a Kotlin value class:
-
 ```java
 GameDefinition definition = new GameDefinitionBuilder("capture")
     .name("Capture the Flag")
@@ -44,20 +42,14 @@ GameDefinition definition = new GameDefinitionBuilder("capture")
     .build();
 ```
 
-`autoStart` defaults to `true`. Once enough players join, the configured countdown starts automatically. Set `autoStart = false` if your mode controls when the countdown starts.
+### 2. Plattform und Spiel erstellen
 
-### 2. Create the platform and game
-
-Paper plugin:
+Erstelle `PaperGamePlatform` mit deinem Plugin oder `MinestomGamePlatform` für den Server. Erzeuge daraus die Partie. Schließe Plattform und Partie am Ende ihrer Lebensdauer.
 
 ```kotlin
 val platform = PaperGamePlatform(this)
 val match = platform.createGame(definition)
 ```
-
-Java uses the same adapters and can observe the shared lifecycle through the
-Java facade. This example shows the Paper setup; use `MinestomGamePlatform`
-for Minestom:
 
 ```java
 var platform = new PaperGamePlatform(this);
@@ -70,16 +62,14 @@ var events = match.listen(event -> {
 });
 ```
 
-Minestom server:
-
 ```kotlin
 val platform = MinestomGamePlatform()
 val match = platform.createGame(definition)
 ```
 
-Keep the platform for the plugin or server lifetime, then close it during shutdown.
+### 3. Arena vorbereiten
 
-### 3. Prepare an arena
+Eine Arena beschreibt Welt oder Instanz und die Spawnpunkte. Für einen vollständigen Reset brauchst du eine saubere Vorlage. Paper kopiert eine Offline-Welt, Minestom eine registrierte Vorlage. Auf Folia müssen Welten vor dem Start geladen sein.
 
 ```kotlin
 val arenaDefinition = ArenaDefinition(
@@ -95,9 +85,6 @@ val arenaDefinition = ArenaDefinition(
 val arena = platform.arenas.prepare(arenaDefinition).join()
 ```
 
-Java builds the same model with `ArenaDefinitionBuilder` and uses the returned
-`CompletableFuture` to prepare it:
-
 ```java
 var arenaDefinition = new ArenaDefinitionBuilder("capture-map", "capture-world")
     .waitingSpawn(new GameLocation("capture-world", 0.5, 65, 0.5))
@@ -108,16 +95,9 @@ var arenaDefinition = new ArenaDefinitionBuilder("capture-map", "capture-world")
 var arena = platform.getArenas().prepare(arenaDefinition).join();
 ```
 
-Paper prepares a world; Minestom prepares an instance. Register an appropriate clean template if the arena must be reset between rounds. On Folia, worlds must be loaded before startup and dynamic world creation or removal is unavailable. See the [Paper and Folia limits](#platform-differences).
+### 4. Spieler hinzufügen
 
-### 4. Add players
-
-Call `match.join(GamePlayerId(playerId))` after the platform reports a player joining. Use the player's UUID string as the ID on Minecraft platforms. The join returns `false` if the game is full, not waiting, already contains that player, or an event listener cancels the join.
-
-The Java facade `GameInstanceJava.join(match, playerId)` accepts a regular string. The full Paper and Minestom Java examples show platform event registration and teleporting players to the selected spawn.
-
-For example, after a Paper player join event, add the UUID and teleport only
-when the match accepts them:
+Verwende die UUID als `GamePlayerId` und rufe `join` nach dem Plattformereignis auf. Ein abgelehnter Beitritt liefert false, etwa bei voller Partie oder abgebrochenem Ereignis. Teleportiere erst nach erfolgreichem Beitritt. Java kann Zeichenketten über `GameInstanceJava.join` übergeben.
 
 ```java
 String playerId = player.getUniqueId().toString();
@@ -126,20 +106,18 @@ if (GameInstanceJava.join(match, playerId)) {
 }
 ```
 
-### 5. Start the countdown
+### 5. Countdown starten
 
-With `autoStart = true`, the match starts a countdown when `minPlayers` is reached. To manage it manually, use `match.startCountdown { remaining -> ... }` after enough players have joined. The returned `AutoCloseable` cancels that countdown. A player leaving below the minimum also cancels an automatic countdown.
-
-When `autoStart` is disabled, Java can start the countdown explicitly. The facade accepts a `Consumer<Duration>`:
+Mit automatischem Start beginnt der Countdown ab der Mindestzahl. Bei manuellem Start liefert `startCountdown` einen schließbaren Abbruch-Handle. Sinkt die Spielerzahl unter das Minimum, wird ein automatischer Countdown abgebrochen.
 
 ```java
 AutoCloseable countdown = GameInstanceJava.startCountdown(match,
     remaining -> getLogger().info("Starting in " + remaining.toSeconds()));
 ```
 
-### 6. Start the round
+### 6. Runde beginnen
 
-When the countdown expires, the state changes from `WAITING` to `STARTING`. Listen for that state and call `match.begin()` after the mode has finished preparing its round:
+Nach dem Countdown wechselt die Partie von `WAITING` zu `STARTING`. Bereite die Runde vor und rufe dann `begin()` auf. Erst damit beginnt `RUNNING`.
 
 ```kotlin
 match.listen { event ->
@@ -149,11 +127,9 @@ match.listen { event ->
 }
 ```
 
-`begin()` changes `STARTING` to `RUNNING`. It returns `false` if the match is in another state.
+### 7. Teams und Punkte
 
-### 7. Teams and points
-
-Create teams before play starts and assign players with `assignTeam` or `assignTeamBalanced`:
+Erstelle Teams vor Rundenbeginn. Mit `assignTeam` oder `assignTeamBalanced` verteilst du Spieler. Punkte, Ausscheiden und Wiederbelebung gehören zum Spielmodell. Für Scoreboard, Tablist und Titel verwende die Präsentation des Adapters oder die nativen Komponenten der Plattform.
 
 ```kotlin
 match.addTeam(GameTeam(TeamId("red"), "Red", maxPlayers = 8))
@@ -162,11 +138,6 @@ val team = match.assignTeamBalanced(playerId)
 match.addScore(playerId, 1)
 ```
 
-Team capacity, locks, player score, elimination and respawn are part of the shared match model. Platform scoreboards and team presentation are separate services on `GamePlatform`. `GamePresentation` currently accepts plain `String` values for titles, action bars, boss bars, tablist and scoreboards. Resolve each key with `Translations.format(playerLocale, key, placeholders)` before calling it to show per-player language. These methods wrap the string as literal text; MiniMessage tags and rich Components are not supported through this shared game presentation API. Use the native Paper/Minestom component APIs when the output needs formatting. For example, build the title and each `GameScoreboardLine.text` separately using the locale of that player before calling `presentation.scoreboard(...)`.
-
-Java can create teams and update score without constructing Kotlin inline ID
-types:
-
 ```java
 GameInstanceJava.addTeam(match, "red", "Red", 8);
 GameInstanceJava.addTeam(match, "blue", "Blue", 8);
@@ -174,58 +145,47 @@ String teamId = GameInstanceJava.assignTeamBalanced(match, playerId);
 GameInstanceJava.addScore(match, playerId, 1);
 ```
 
-### 8. Choose a winner
+### 8. Sieger auswählen
 
-Use `finishForTeam(teamId)` or `finishForPlayer(playerId)` to record a winner and close the match. These methods run the cancellable end event before saving the result. `draw(reason)` records a draw. A custom `GameResult` can be passed to `end()` and `finish(result)` when the mode needs explicit winner validation.
+`finishForTeam` und `finishForPlayer` prüfen das abbrechbare Endereignis und speichern das Ergebnis. `draw(reason)` beendet die Runde unentschieden. Für eigene Ergebnisse stehen `end()` und `finish(result)` bereit.
 
-### 9. Finish and clean up
+### 9. Beenden und aufräumen
 
-A completed match reaches `CLOSED`. Close the match or platform during shutdown. Use a listener to clear temporary mode state or distribute rewards through your own service.
+Eine abgeschlossene Partie erreicht `CLOSED`. Räume temporäre Zustände in einem Listener auf. Belohnungen und dauerhafte Statistiken verwaltet deine Anwendung.
 
-### 10. Reset the arena
+### 10. Arena zurücksetzen
 
-After the match closes, `match.reset()` returns its logical state to `WAITING`. `arena.reset()` restores the world or instance from its registered template. These are separate operations. Without a clean template, arena reset cannot restore changed blocks or map state. Paper copies an offline world directory; Minestom copies a registered template instance.
+`match.reset()` setzt den logischen Zustand zurück. `arena.reset()` stellt die Welt aus der Vorlage wieder her. Ohne Vorlage lassen sich geänderte Blöcke nicht rekonstruieren.
 
-## Complete examples
+## Vollständige Beispiele
 
-Start with the complete runnable code for your platform and language:
+Die Paper- und Minestom-Projekte im Repository zeigen Lebenszyklus, Beitritt, Teams und Wiederverbindung in Java und Kotlin. Die Links führen zu den ausführbaren Beispielen.
 
-| Platform | Kotlin | Java |
+| Plattform | Kotlin | Java |
 | --- | --- | --- |
-| Paper | [Paper Kotlin example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-kotlin) | [Paper Java example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/paper-java) |
-| Minestom | [Minestom Kotlin example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) | [Minestom Java example](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java) |
+| Paper | [Paper Kotlin Beispiel](https://github.com/QuadrixYT18/Qavlen/tree/master/Beispiels/paper-kotlin) | [Paper Java Beispiel](https://github.com/QuadrixYT18/Qavlen/tree/master/Beispiels/paper-java) |
+| Minestom | [Minestom Kotlin Beispiel](https://github.com/QuadrixYT18/Qavlen/tree/master/Beispiels/minestom-kotlin) | [Minestom Java Beispiel](https://github.com/QuadrixYT18/Qavlen/tree/master/Beispiels/minestom-java) |
 
-These examples include platform lifecycle wiring, team setup, arena preparation, player joins, reconnect handling and presentation. The examples compile in CI. Extensive live Minecraft server runtime tests were not performed for this release.
+## Unterschiede der Plattformen
 
-## Platform differences
+Paper verwendet Welt- und Entity-Scheduler, Minestom seinen Server-Scheduler. Auf Folia gehören Zugriffe auf die zuständigen Regionen oder Entitäten. Die Adapter machen beliebigen eigenen Code nicht automatisch threadsicher.
 
-| Concern | Paper | Minestom |
+| Bereich | Paper | Minestom |
 | --- | --- | --- |
 | Adapter | `PaperGamePlatform(plugin)` | `MinestomGamePlatform()` |
-| Player and world work | Paper global, region and entity schedulers | Minestom server scheduler |
-| Arena | Named Paper world | Minestom instance |
-| Template reset | Copies an offline world directory; not available as dynamic loading/unloading on Folia | Clones a registered template instance |
-| Server API | Provided by Paper; declare as `compileOnly` | Add Minestom as `implementation` |
+| Spieler- und Weltoperationen | Globale, regionale und Entity-Scheduler | Minestom-Server-Scheduler |
+| Arena | Benannte Paper-Welt | Minestom-Instanz |
+| Zurücksetzen aus Vorlage | Kopiert ein Offline-Weltverzeichnis. Dynamisches Laden und Entladen ist auf Folia nicht verfügbar | Klont eine registrierte Vorlageninstanz |
+| Server-API | Von Paper bereitgestellt, als `compileOnly` deklarieren | Minestom als `implementation` hinzufügen |
 
-Use the platform's scheduler for entity and world changes. On Folia, synchronous calls must run on the owning entity or region thread. The adapter does not make unrelated plugin code Folia-safe.
+## Erweiterte Funktionen
 
-## Advanced features
+`disconnect` behält die Mitgliedschaft für eine mögliche Wiederverbindung, `reconnect` stellt sie wieder her. Deine Spielregel legt die Frist fest. `GameMapVoting` erfasst eine Stimme pro Spieler. Ressourcenpakete können mit Statusmeldungen angeboten werden. Für dauerhafte Statistiken und Belohnungen implementierst du bei Bedarf `GameProgressionProvider`.
 
-- **Reconnect:** `disconnect(playerId)` retains match membership; `reconnect(playerId)` restores it. Your mode chooses the grace period and schedules `leave` after expiry.
-- **Spectators:** use the configured spectator spawn and platform player APIs to set spectator mode, visibility and presentation. Game logic does not automatically add late joiners as spectators.
-- **Map voting:** `GameMapVoting` stores one map vote per player and returns the winning map ID. Your mode decides when voting opens and allocates the selected arena.
-- **Resource packs:** `GameResourcePack` describes an HTTP(S) pack, hash and prompt. Platform status callbacks report the client's response; the mode chooses whether refusal blocks play.
-- **Scheduling:** use the game scheduler for countdowns and platform scheduler for server operations. Paper/Folia and Minestom have different thread ownership rules.
-- **Rewards and statistics:** `GameProgressionProvider` is an optional integration boundary. Qavlen does not include an economy, database, reward policy or persistent statistics implementation.
+## Java-API
 
-## Java API
+Die Java-Fassaden wie `GameInstanceJava`, `GameResultJava` und `GamePresentationJava` verwenden normale Zeichenketten für IDs. Erstelle Definitionen mit `GameDefinitionBuilder` und `ArenaDefinitionBuilder`.
 
-Kotlin model properties stay typed with `GameId`, `TeamId` and `GamePlayerId`. Java-facing helpers such as `GameInstanceJava`, `GameResultJava`, `GameEventJava`, `GameRegistryJava`, `GameArenaJava`, `GamePlayerDirectoryJava` and `GamePresentationJava` accept ordinary string IDs where value-class mangling would otherwise make a method awkward to call. Use `GameDefinitionBuilder` and `ArenaDefinitionBuilder` when creating definitions from Java.
+## Grenzen
 
-## Limits
-
-The shared API handles one in-process game instance. It does not provide matchmaking, a multi-server coordinator, a module loader, an economy, a persistence backend or automatic spectator policy. Statistics and rewards need an application-owned `GameProgressionProvider`.
-
-## Deutsch
-
-Das Game-Framework stellt eine plattformneutrale Match- und Arena-API bereit. Die gemeinsame `GamePresentation` akzeptiert für Titel, Actionbar, Bossbar, Tablist und Scoreboard derzeit einfache `String`-Werte. Übersetze sie vor dem Aufruf je Spieler mit `Translations.format(locale, key, placeholders)`. Die Ausgabe wird als Klartext behandelt; MiniMessage-Tags und formatierte Components unterstützt diese gemeinsame API nicht. Erzeuge Titel und jede `GameScoreboardLine.text` für den jeweiligen Spieler mit dessen Locale, bevor du `presentation.scoreboard(...)` aufrufst. Für formatierten Rich Text musst du derzeit die nativen Paper- oder Minestom-Component-APIs verwenden. Wähle im Gradle-Plugin `game()` sowie den passenden Adapter `gamePaper()` oder `gameMinestom()`. Der Ablauf ist: Spielregeln definieren, Arena bereitstellen, Spieler hinzufügen, Countdown starten, Runde ausführen und beim Ende aufräumen. Teams, Punkte, Siegerermittlung und Reset sind Teil des Beispiels. Die Adapter unterscheiden sich bei Spieler- und Weltzugriff; gemeinsame Spiellogik bleibt in der API. Das Framework verwaltet keine Serverinstanzen und ersetzt keine persistente Datenbank.
+Die API verwaltet eine Partie im laufenden Prozess. Matchmaking, serverübergreifende Koordination, Wirtschaft und dauerhafte Speicherung liegen in deiner Anwendung. Auch Zuschauer und deren Sichtbarkeit konfigurierst du über die Plattform.

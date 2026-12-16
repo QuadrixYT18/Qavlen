@@ -1,17 +1,19 @@
-# Independent consumer projects
+# Unabhängige Projekte
 
-These builds exercise the same dependencies as an application outside the Qavlen repository. They require JDK 25 and default to the 0.6.1 release coordinates.
+**Deutsch** · [English](README.en.md)
 
-| Project | What it checks |
+Diese Gradle-Builds prüfen Qavlen wie in einer externen Anwendung. Sie benötigen JDK 25 und verwenden standardmäßig die veröffentlichten Koordinaten von 0.6.1.
+
+| Projekt | Prüfung |
 | --- | --- |
-| `manual-jvm` | Direct Gradle integration with the JitPack BOM |
-| `plugin-smoke` | Gradle plugin, automatic project repositories, and a runnable Kotlin configuration example |
-| [menus](menus/README.md) | Kotlin and Java on Paper/Folia and Minestom with strict central repositories |
-| [updater](updater/README.md) | Kotlin and Java Paper plugins with prefer-settings repository mode and Shadow |
+| `manual-jvm` | Manuelle Einbindung mit der JitPack-BOM |
+| `plugin-smoke` | Gradle-Plugin, automatische Repositories und Kotlin-Konfiguration |
+| [menus](menus/README.md) | Java und Kotlin auf Paper/Folia und Minestom mit zentralen Repositories |
+| [updater](updater/README.md) | Paper-Plugins mit Shadow und `PREFER_SETTINGS` |
 
-## Verify a local publication
+## Lokale Veröffentlichung prüfen
 
-From the repository root on Windows:
+Führe unter Windows im Repository-Verzeichnis aus.
 
 ```powershell
 $repo = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString())
@@ -20,4 +22,4 @@ $repo = Join-Path ([System.IO.Path]::GetTempPath()) ([Guid]::NewGuid().ToString(
 .\gradlew.bat -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "-PqavlenVerificationRepository=$repo" "-PqavlenVerificationVersion=0.6.1"
 ```
 
-Use the equivalent `./gradlew` commands on macOS and Linux, or run `bash scripts/check-consumers.sh` from the repository root to verify all four builds and the BOM. The override supplies both the Gradle plugin publication and the Qavlen libraries. Public consumer checks use the Plugin Portal and JitPack after release.
+Für einen aktuellen Entwicklungsstand verwende dessen tatsächliche Veröffentlichungsversion. Unter Linux und macOS nutze `./gradlew`. Das Skript `scripts/check-consumers.sh` prüft die unabhängigen Builds und die BOM.

@@ -10,6 +10,34 @@ import java.nio.file.Path
 
 class QavlenPluginTest {
     @Test
+    fun `managed run tasks follow platform and can be disabled`() {
+        for ((platform, taskName) in mapOf("paper" to "runServer", "folia" to "runFolia", "velocity" to "runVelocity")) {
+            val project = projectDir.resolve(platform).toFile().apply { mkdirs() }
+            project.resolve("settings.gradle.kts").writeText("rootProject.name = \"run-test\"")
+            val selection = if (platform == "velocity") """platform("velocity")""" else """platform("$platform", "26.3")"""
+            project.resolve("build.gradle.kts").writeText(
+                """
+                plugins { java; id("io.github.quadrixyt18.qavlen") }
+                qavlen {
+                    $selection
+                    check(autoRun.get())
+                    autoRun.set(false)
+                    runVersion.set("test-version")
+                }
+                gradle.projectsEvaluated {
+                    check(!tasks.named("$taskName").get().enabled)
+                    check(!tasks.named("qavlenDownloadServer").get().enabled)
+                    println("RUN_TASK_DISABLED")
+                }
+                """.trimIndent(),
+            )
+            val result = GradleRunner.create().withProjectDir(project).withPluginClasspath()
+                .withQavlenArguments("help").build()
+            assertTrue(result.output.contains("RUN_TASK_DISABLED"), result.output)
+        }
+    }
+
+    @Test
     fun `platform adds native API to compileOnly`() {
         File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"native-api\"")
         File(projectDir.toFile(), "build.gradle.kts").writeText(
@@ -527,6 +555,7 @@ class QavlenPluginTest {
                 version.set("$qavlenVersion")
                 platform("paper")
                 modules { core() }
+                jarFileName.set("CustomPaper.jar")
                 paper {
                     mainClass.set("sample.Plugin")
                     apiVersion.set("26.3")
@@ -557,8 +586,29 @@ class QavlenPluginTest {
         assertTrue(metadata.contains("softdepend:\n  - \"PlaceholderAPI\""), metadata)
         assertTrue(metadata.contains("libraries:\n  - \"org.example:library:1.2.3\""), metadata)
         assertTrue(metadata.contains("load: STARTUP"), metadata)
-        val jar = File(projectDir.toFile(), "build/libs/paper-plugin-1.2.3.jar")
+        val jar = File(projectDir.toFile(), "build/libs/CustomPaper.jar")
         assertTrue(jar.isFile, "Expected generated jar at ${jar.absolutePath}")
+    }
+
+    @Test
+    fun `translation scan adds missing keys and preserves existing values`() {
+        writeSettings("translation-scan")
+        File(projectDir.toFile(), "build.gradle.kts").writeText(
+            """plugins { id("java"); id("io.github.quadrixyt18.qavlen") }""",
+        )
+        val sources = File(projectDir.toFile(), "src/main/kotlin").apply { mkdirs() }
+        sources.resolve("Shop.kt").writeText(
+            """fun example() { messages.send(player, "shop.balance"); menus.menu("shop", "shop.title") {} }""",
+        )
+        val language = File(projectDir.toFile(), "src/main/resources/lang").apply { mkdirs() }.resolve("de.yml")
+        language.writeText("shop:\n  balance: Guthaben\n")
+
+        GradleRunner.create().withProjectDir(projectDir.toFile()).withPluginClasspath()
+            .withQavlenArguments("qavlenScanTranslations").build()
+
+        val content = language.readText()
+        assertTrue(content.contains("balance: Guthaben"), content)
+        assertTrue(content.contains("title: \"\""), content)
     }
 
     @Test

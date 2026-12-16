@@ -9,6 +9,7 @@ import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.initialization.Settings
+import org.gradle.api.plugins.UnknownPluginException
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
@@ -184,6 +185,7 @@ public class QavlenPlugin : Plugin<Any> {
         project.pluginManager.withPlugin("com.gradleup.shadow") {
             val shadowJar = project.tasks.named("shadowJar", Jar::class.java)
             shadowJar.configure { task ->
+                if (extension.jarFileName.isPresent) task.archiveFileName.set(extension.jarFileName)
                 task.eachFile(
                     Action<FileCopyDetails> { details ->
                         if (
@@ -215,28 +217,30 @@ public class QavlenPlugin : Plugin<Any> {
                     method.name == "append" && method.parameterTypes.contentEquals(arrayOf(String::class.java))
                 } ?: error("The applied Shadow plugin does not support append().")
                 append.invoke(task, "META-INF/qavlen/components")
-                extension.relocations.get().forEach { (source, target) ->
-                    val methods = task.javaClass.methods.filter { method ->
-                        method.name == "relocate" &&
-                            method.parameterTypes
-                                .take(2)
-                                .all { it == String::class.java }
-                    }
-                    val simpleRelocation = methods.firstOrNull { it.parameterTypes.size == 2 }
-                    if (simpleRelocation != null) {
-                        simpleRelocation.invoke(task, source, target)
-                    } else {
-                        val actionRelocation = methods.firstOrNull { method ->
-                            method.parameterTypes.size == 3 &&
-                                method.parameterTypes[2].isAssignableFrom(Action::class.java)
-                        } ?: error("Applied Shadow plugin does not expose a compatible relocate method.")
-                        actionRelocation.invoke(task, source, target, Action<Any> {})
-                    }
-                }
+                configureRelocations(task, extension)
             }
             project.tasks.named("qavlenVerifyJar", QavlenVerifyJarTask::class.java).configure { verify ->
                 verify.jarFile.set(shadowJar.flatMap { it.archiveFile })
                 verify.dependsOn(shadowJar)
+            }
+        }
+    }
+
+    private fun configureRelocations(task: Jar, extension: QavlenExtension) {
+        extension.relocations.get().forEach { (source, target) ->
+            val methods = task.javaClass.methods.filter { method ->
+                method.name == "relocate" &&
+                    method.parameterTypes.take(2).all { it == String::class.java }
+            }
+            val simpleRelocation = methods.firstOrNull { it.parameterTypes.size == 2 }
+            if (simpleRelocation != null) {
+                simpleRelocation.invoke(task, source, target)
+            } else {
+                val actionRelocation = methods.firstOrNull { method ->
+                    method.parameterTypes.size == 3 &&
+                        method.parameterTypes[2].isAssignableFrom(Action::class.java)
+                } ?: error("Applied Shadow plugin does not expose a compatible relocate method.")
+                actionRelocation.invoke(task, source, target, Action<Any> {})
             }
         }
     }
@@ -301,6 +305,9 @@ public open class QavlenExtension internal constructor(private val project: Proj
     public val autoShadow: Property<Boolean> = project.objects.property(Boolean::class.java)
         .convention(project.providers.gradleProperty("qavlen.autoShadow").map(String::toBooleanStrict).orElse(true))
 
+    /** Optional complete file name for the Shadow JAR, including the .jar extension. */
+    public val jarFileName: Property<String> = project.objects.property(String::class.java)
+
     /** Compiler configurations selected for command annotation processing. */
     public val selectedProcessors: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
     internal val kspPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
@@ -311,6 +318,21 @@ public open class QavlenExtension internal constructor(private val project: Proj
 
     /** Java version used only by Qavlen's local server launch tasks. */
     public val developmentJavaVersion: Property<Int> = project.objects.property(Int::class.java).convention(25)
+
+    /** Enables the managed Paper or Velocity run task. */
+    public val autoRun: Property<Boolean> = project.objects.property(Boolean::class.java).convention(true)
+
+    /** Overrides the server or proxy version downloaded by the managed run task. */
+    public val runVersion: Property<String> = project.objects.property(String::class.java)
+
+    /** Allows prerelease server builds when no stable build is available. */
+    public val runAllowUnstable: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
+
+    /** Working directory for the managed server or proxy. */
+    public val runDirectory: DirectoryProperty = project.objects.directoryProperty()
+
+    /** JVM arguments for the managed server or proxy process. */
+    public val runJvmArgs: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
 
     /** Package relocations to apply to the Shadow `shadowJar` task when Shadow is applied. */
     public val relocations: MapProperty<String, String> = project.objects.mapProperty(
@@ -400,11 +422,14 @@ public open class QavlenExtension internal constructor(private val project: Proj
                 if (managePlatformApi.get()) project.dependencies.addProvider("compileOnly", platformApi)
             }
         }
-        if (previous == null && platform == "paper" && autoShadow.get()) {
+        if (previous == null && platform in setOf("paper", "velocity") && autoShadow.get()) {
             project.pluginManager.apply("com.gradleup.shadow")
             project.tasks.matching { it.name == "assemble" }.configureEach { assemble ->
                 assemble.dependsOn(project.tasks.named("shadowJar"))
             }
+        }
+        if (previous == null && platform in setOf("paper", "velocity")) {
+            configureRunTasks(project, this, if (name.equals("folia", ignoreCase = true)) "folia" else platform)
         }
         if (automaticDiscovery.get() && platform in setOf("paper", "velocity", "jda")) addDefaultProcessor()
         // A platform may be selected after modules { game() } in either DSL.
@@ -484,7 +509,14 @@ public open class QavlenExtension internal constructor(private val project: Proj
     internal fun addDefaultProcessor() {
         val kotlin = project.pluginManager.hasPlugin("org.jetbrains.kotlin.jvm")
         if (kotlin && !project.pluginManager.hasPlugin("com.google.devtools.ksp")) {
-            project.pluginManager.apply("com.google.devtools.ksp")
+            try {
+                project.pluginManager.apply("com.google.devtools.ksp")
+            } catch (missing: UnknownPluginException) {
+                throw IllegalStateException(
+                    "Apply Qavlen in settings to manage KSP automatically, or apply the KSP plugin to this project.",
+                    missing,
+                )
+            }
         }
         addProcessor(if (kotlin) "ksp" else "annotationProcessor")
     }
@@ -581,7 +613,8 @@ public open class QavlenPaperConfiguration internal constructor(project: Project
     public val dependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
 
     /** Optional plugin dependencies. */
-    public val softDependencies: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
+    public val softDependencies: ListProperty<String> = project.objects.listProperty(String::class.java)
+        .convention(listOf("PlaceholderAPI"))
 
     /** Plugins that should load after this plugin. */
     public val loadBefore: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())

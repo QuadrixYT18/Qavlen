@@ -11,7 +11,6 @@ import de.quadrixyt.qavlen.commands.annotations.Subcommand
 import de.quadrixyt.qavlen.language.placeholder
 import de.quadrixyt.qavlen.menu.MenuItemProvider
 import de.quadrixyt.qavlen.menu.MenuPages
-import de.quadrixyt.qavlen.menu.menu
 import de.quadrixyt.qavlen.menu.paper.PaperMenus
 import de.quadrixyt.qavlen.paper.ItemBuilder
 import de.quadrixyt.qavlen.paper.PaperScheduler
@@ -50,9 +49,11 @@ class CoinsCommand(
 class PlayersCommand(private val messages: AdventureMessages, private val menus: PaperMenus) {
     @Execute
     fun open(@Sender player: Player) {
-        val locale = messages.locale(player)
         val pages = MenuPages(player.server.onlinePlayers.toList(), 45).sort(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
-        val spec = menu<Player, org.bukkit.inventory.ItemStack>("online-players", messages.render(locale, "players.title"), 6) {
+        val spec = de.quadrixyt.qavlen.menu.menu<Player, org.bukkit.inventory.ItemStack>(
+            "online-players", Component.empty(), 6,
+        ) {
+            titleFrom { viewer -> messages.render(viewer, "players.title") }
             repeat(45) { index ->
                 this.slot(
                     index,
@@ -61,8 +62,8 @@ class PlayersCommand(private val messages: AdventureMessages, private val menus:
                         CompletableFuture.completedFuture(online?.let {
                             ItemBuilder.of(Material.PLAYER_HEAD)
                                 .profile(it.playerProfile)
-                                .name(messages, locale, "players.entry", placeholder("player", it.name))
-                                .lore(messages, locale, "players.lore", placeholder("world", it.world.name))
+                                .name(messages, player, "players.entry", placeholder("player", it.name))
+                                .lore(messages, player, "players.lore", placeholder("world", it.world.name))
                                 .build()
                         })
                     },
@@ -70,11 +71,11 @@ class PlayersCommand(private val messages: AdventureMessages, private val menus:
                         pages.page(click.session.state.page).getOrNull(click.slot)?.let { click.player.sendMessage(Component.text(it.name)) }
                 }
             }
-            item(45, ItemBuilder.of(Material.ARROW).name(messages, locale, "players.previous").build()) { click ->
+            item(45, ItemBuilder.of(Material.ARROW).name(messages, player, "players.previous").build()) { click ->
                 click.session.page(click.session.state.page - 1, pages.pageCount)
                 menus.runtime.refresh(click.player)
             }
-            item(53, ItemBuilder.of(Material.ARROW).name(messages, locale, "players.next").build()) { click ->
+            item(53, ItemBuilder.of(Material.ARROW).name(messages, player, "players.next").build()) { click ->
                 click.session.page(click.session.state.page + 1, pages.pageCount)
                 menus.runtime.refresh(click.player)
             }

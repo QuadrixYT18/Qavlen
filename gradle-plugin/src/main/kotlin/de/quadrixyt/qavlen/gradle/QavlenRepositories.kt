@@ -11,6 +11,7 @@ import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.provider.ProviderFactory
 import java.net.URI
+import java.util.Properties
 import javax.inject.Inject
 
 private const val SETTINGS_REPOSITORY_MODE = "de.quadrixyt.qavlen.SETTINGS_REPOSITORY_MODE"
@@ -41,17 +42,40 @@ internal fun configureQavlenSettings(settings: Settings) {
         val mode = resolution.repositoriesMode.get()
         val enabled = options.enabled.get()
         val url = options.libraryRepository.get()
+        val manageKspClasspath = settings.providers.gradleProperty("qavlen.manageKspClasspath")
+            .map(String::toBooleanStrict).orNull
         if (enabled) resolution.repositories.addQavlenRepositories(URI.create(url), includePaper = true)
         settings.gradle.lifecycle.beforeProject { project ->
             project.extensions.extraProperties[SETTINGS_REPOSITORY_MODE] = mode
             project.extensions.extraProperties["$SETTINGS_REPOSITORY_MODE.enabled"] = enabled
             project.extensions.extraProperties["$SETTINGS_REPOSITORY_MODE.url"] = url
+            // Keep KSP in the project classloader alongside the project's Kotlin plugin.
+            // Applying KSP from the settings classloader cannot see Kotlin's Gradle classes.
+            val manageKsp = manageKspClasspath ?: hasKotlinSources(project)
+            if (manageKsp) {
+                configureKspClasspath(project, enabled)
+            }
             // The settings plugin already has the project plugin on its classpath.
             // Applying it here lets a consumer use one Qavlen plugin declaration
             // in settings and configure the qavlen extension in project scripts.
             project.pluginManager.apply("io.github.quadrixyt18.qavlen")
         }
     }
+}
+
+private fun hasKotlinSources(project: Project): Boolean =
+    project.file("src").listFiles()?.any { it.isDirectory && it.resolve("kotlin").isDirectory } == true
+
+private val managedKspVersion: String by lazy {
+    val properties = Properties()
+    requireNotNull(QavlenPlugin::class.java.getResourceAsStream("/qavlen/build.properties")).use(properties::load)
+    requireNotNull(properties.getProperty("kspVersion"))
+}
+
+private fun configureKspClasspath(project: Project, manageRepositories: Boolean) {
+    val script = project.buildscript
+    if (manageRepositories) script.repositories.gradlePluginPortal()
+    script.dependencies.add("classpath", "com.google.devtools.ksp:symbol-processing-gradle-plugin:$managedKspVersion")
 }
 
 internal fun configureQavlenProjectRepositories(project: Project, extension: QavlenExtension) {

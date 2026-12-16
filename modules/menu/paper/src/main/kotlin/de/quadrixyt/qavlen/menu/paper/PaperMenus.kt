@@ -45,6 +45,7 @@ public class PaperMenus internal constructor(
     private val plugin: Plugin,
     viewFactory: (Player, MenuSpec<Player, ItemStack>) -> InventoryView,
     private val anvilViewFactory: (Player, Component) -> InventoryView = ::createPaperAnvilView,
+    private val renderTitle: ((Player, String, Map<String, Any?>) -> Component)? = null,
     private val anvilItemFactory: (String) -> ItemStack = ::createAnvilInputItem,
 ) : MenuTextInput<Player>, AutoCloseable, Listener {
     /** Capabilities implemented by this Paper/Folia adapter. */
@@ -60,6 +61,35 @@ public class PaperMenus internal constructor(
     )
 
     public constructor(plugin: Plugin) : this(plugin, ::createPaperMenuView)
+
+    internal constructor(plugin: Plugin, renderTitle: (Player, String, Map<String, Any?>) -> Component) :
+        this(plugin, ::createPaperMenuView, renderTitle = renderTitle)
+
+    /** Creates a menu whose title is translated for the player opening it. */
+    public fun menu(
+        id: String,
+        titleKey: String,
+        rows: Int = 3,
+        placeholders: Map<String, Any?> = emptyMap(),
+        configure: MenuBuilder<Player, ItemStack>.() -> Unit,
+    ): MenuSpec<Player, ItemStack> =
+        MenuBuilder<Player, ItemStack>(id, Component.empty(), rows)
+            .titleFrom { player -> localizedTitle(player, titleKey, placeholders) }
+            .apply(configure).build()
+
+    /** Java entry point for a menu with a viewer-specific translated title. */
+    @JvmOverloads
+    public fun localizedBuilder(
+        id: String,
+        titleKey: String,
+        rows: Int = 3,
+        placeholders: Map<String, Any?> = emptyMap(),
+    ): de.quadrixyt.qavlen.menu.JavaMenuBuilder<Player, ItemStack> =
+        de.quadrixyt.qavlen.menu.JavaMenuBuilder<Player, ItemStack>(id, Component.empty(), rows)
+            .titleFrom { player -> localizedTitle(player, titleKey, placeholders) }
+
+    private fun localizedTitle(player: Player, key: String, placeholders: Map<String, Any?>): Component =
+        checkNotNull(renderTitle) { "Register PaperMessages before using localized menus" }(player, key, placeholders)
 
     public companion object {
         /** Creates a chest menu with a plain text title. */
@@ -475,7 +505,7 @@ private class PaperMenuHost(
 private data class PaperMenuView(val spec: MenuSpec<Player, ItemStack>, val view: InventoryView)
 
 private fun createPaperMenuView(player: Player, spec: MenuSpec<Player, ItemStack>): InventoryView {
-    if (spec.kind == MenuKind.HOPPER) return MenuType.HOPPER.create(player, spec.title)
+    if (spec.kind == MenuKind.HOPPER) return MenuType.HOPPER.create(player, spec.titleFor(player))
     val type = when (spec.rows) {
         1 -> MenuType.GENERIC_9X1
         2 -> MenuType.GENERIC_9X2
@@ -485,7 +515,7 @@ private fun createPaperMenuView(player: Player, spec: MenuSpec<Player, ItemStack
         6 -> MenuType.GENERIC_9X6
         else -> error("A chest menu must have one to six rows")
     }
-    return type.builder().title(spec.title).build(player)
+    return type.builder().title(spec.titleFor(player)).build(player)
 }
 
 private fun createPaperAnvilView(player: Player, title: Component): InventoryView = MenuType.ANVIL.create(player, title)

@@ -39,7 +39,7 @@ private fun isPluginJar(path: Path, identity: PaperPluginIdentity): Boolean =
         Files.isRegularFile(path, NOFOLLOW_LINKS) &&
         readPluginIdentity(path) == identity
 
-private fun readPluginIdentity(path: Path): PaperPluginIdentity? = runCatching {
+internal fun readPluginIdentity(path: Path): PaperPluginIdentity? = runCatching {
     JarFile(path.toFile()).use { archive -> readPluginDescriptor(archive).identity }
 }.getOrNull()
 

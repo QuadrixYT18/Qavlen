@@ -1,26 +1,20 @@
 # Installation
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Installation-EN.md)
 
-Use JDK 25 and the Gradle wrapper. The repository uses Gradle 9.9.1. The examples below use `0.6.2`. For development builds, use an [isolated local publication](Examples.md#independent-consumers).
+Verwende JDK 25 und den Gradle Wrapper. Die folgenden Beispiele nutzen die veröffentlichte Version 0.6.3. Für neue Gradle-Projekte empfiehlt sich das Qavlen-Plugin.
 
-## Install with the Gradle plugin
+## Installation mit dem Gradle-Plugin
 
-This is the recommended setup for new Gradle projects. Use the manual instructions below only when you cannot use the plugin.
-
-Apply the plugin once in `settings.gradle.kts`:
+Wende das Plugin einmal in den Settings an. Im Projekt genügt das Java- oder Kotlin-Plugin und der `qavlen`-Block. Qavlen richtet Repositories, BOM und die ausgewählten Abhängigkeiten ein. Paper und Velocity erhalten ihre API auf `compileOnly`. Minestom und JDA benötigen ihre Laufzeit in deiner Anwendung. Die Gradle-Plugin-Seite erklärt die Repository-Modi und das Abschalten der Automatik.
 
 ```kotlin
 plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.6.2"
+    id("io.github.quadrixyt18.qavlen") version "0.6.3"
 }
 
 rootProject.name = "example"
 ```
-
-In `build.gradle.kts`, apply your language plugin and select the Qavlen features.
-The settings plugin automatically applies Qavlen's project plugin, so there is
-no second Qavlen plugin line:
 
 ```kotlin
 plugins {
@@ -35,14 +29,9 @@ qavlen {
 }
 ```
 
-Gradle obtains the Qavlen plugin from the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/io.github.quadrixyt18.qavlen). It configures dependency repositories, imports the BOM and manages Paper/Velocity `compileOnly` APIs, so `config()` needs no individual library version. Minestom and JDA remain application runtime dependencies. The [Gradle plugin reference](Gradle-Plugin.md#repository-management) describes repository policies and optional overrides.
-
-The same applies to Java or Kotlin projects: settings handles repository setup,
-and the project block selects libraries. Java projects can use Groovy Gradle DSL:
-
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.2' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.3' }
 rootProject.name = 'example'
 ```
 
@@ -59,13 +48,13 @@ qavlen {
 }
 ```
 
-## Manual installation
+## Manuelle Installation
 
-Qavlen libraries resolve from JitPack under `com.github.QuadrixYT18.Qavlen`. Direct library coordinates use the tag `v0.6.2`. The Gradle plugin's own version uses `0.6.2`.
+Für direkte Bibliotheksabhängigkeiten verwende die JitPack-Gruppe `com.github.QuadrixYT18.Qavlen` und den Tag `v0.6.3`. Der Plugin-Portal-Eintrag verwendet dagegen `0.6.3`. Importiere die BOM, damit die Module keine einzelnen Versionsnummern benötigen.
 
 ### Gradle
 
-Add JitPack to the effective dependency repositories, normally in `settings.gradle.kts`:
+Ergänze JitPack in den wirksamen Dependency-Repositories. Importiere dann die BOM und wähle die Bibliotheken. Bei zentralen Repositories gehört JitPack in die Settings.
 
 ```kotlin
 dependencyResolutionManagement {
@@ -78,18 +67,16 @@ dependencyResolutionManagement {
 }
 ```
 
-Then select libraries in `build.gradle.kts`:
-
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.2"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
 
 ### Maven
 
-Add JitPack and import the BOM through dependency management:
+Füge JitPack hinzu und importiere die BOM unter `dependencyManagement`. Deklariere die gewünschten Module anschließend ohne eigene Versionsnummer.
 
 ```xml
 <repositories>
@@ -103,7 +90,7 @@ Add JitPack and import the BOM through dependency management:
     <dependency>
       <groupId>com.github.QuadrixYT18.Qavlen</groupId>
       <artifactId>qavlen-bom</artifactId>
-      <version>v0.6.2</version>
+      <version>v0.6.3</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -117,28 +104,14 @@ Add JitPack and import the BOM through dependency management:
 </dependencies>
 ```
 
-## Platform APIs for manual builds
+## Plattform-APIs bei manuellen Builds
 
-| Project | Declare separately |
+Paper/Folia und Velocity liefern ihre APIs zur Laufzeit, daher verwende `compileOnly` beziehungsweise Maven `provided`. Minestom und JDA gehören bei eigenständigen Anwendungen in `implementation`. Für eine reine JVM-Anwendung ist keine Plattform-API nötig. Bei manueller Storage-Installation ergänzt du den JDBC-Treiber selbst.
+
+| Projekt | Separat deklarieren |
 | --- | --- |
-| Paper or Folia | `paper-api` as `compileOnly`, from Paper's Maven repository |
-| Velocity | `velocity-api` as `compileOnly`, from Paper's Maven repository |
-| Minestom | Minestom as `implementation` |
-| JDA | JDA as `implementation` |
-| Standalone JVM | No platform API needed |
-
-With Maven, use `provided` where a server supplies its API. Use the Gradle plugin's [Paper packaging](Paper-Quickstart.md#2-configure-the-build) for shaded plugin JARs. See [Commands](Commands.md) for annotated command setup.
-
-## Deutsch
-
-Verwende JDK 25 und den Gradle-Wrapper. Für neue Gradle-Projekte ist das
-Gradle-Plugin der empfohlene Weg: Wende es einmal in `settings.gradle.kts` an.
-Es richtet Maven-Repositories ein und stellt das Qavlen-Projekt-Plugin in den
-Build-Dateien bereit. Dort brauchst du nur noch Java oder Kotlin und die
-Qavlen-Funktionen auswählen; eine zweite Qavlen-Plugin-Zeile ist nicht nötig.
-
-Bei zentralen Repositories muss das Plugin in den Settings angewendet werden,
-damit es die Repository-Regeln berücksichtigt. Es ergänzt bestehende Einträge
-und überschreibt sie nicht. Wenn du das Plugin nicht verwenden kannst, findest
-du oben manuelle Installationen über JitPack und Maven. Dabei werden BOM,
-Artefakte und optionale Plattform-Dependencies direkt deklariert.
+| Paper oder Folia | `paper-api` als `compileOnly` aus Papers Maven-Repository |
+| Velocity | `velocity-api` als `compileOnly` aus Papers Maven-Repository |
+| Minestom | Minestom als `implementation` |
+| JDA | JDA als `implementation` |
+| Eigenständige JVM | Keine Plattform-API nötig |

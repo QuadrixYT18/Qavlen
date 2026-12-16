@@ -11,6 +11,12 @@ public final class de/quadrixyt/qavlen/menu/paper/PaperMenus : de/quadrixyt/qavl
 	public fun close ()V
 	public final fun getRuntime ()Lde/quadrixyt/qavlen/menu/MenuRuntime;
 	public final fun getSupportedCapabilities ()Ljava/util/Set;
+	public final fun localizedBuilder (Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
+	public final fun localizedBuilder (Ljava/lang/String;Ljava/lang/String;I)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
+	public final fun localizedBuilder (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
+	public static synthetic fun localizedBuilder$default (Lde/quadrixyt/qavlen/menu/paper/PaperMenus;Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/JavaMenuBuilder;
+	public final fun menu (Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
+	public static synthetic fun menu$default (Lde/quadrixyt/qavlen/menu/paper/PaperMenus;Ljava/lang/String;Ljava/lang/String;ILjava/util/Map;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 	public final fun onClick (Lorg/bukkit/event/inventory/InventoryClickEvent;)V
 	public final fun onClose (Lorg/bukkit/event/inventory/InventoryCloseEvent;)V
 	public final fun onDrag (Lorg/bukkit/event/inventory/InventoryDragEvent;)V

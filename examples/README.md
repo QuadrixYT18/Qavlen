@@ -1,32 +1,25 @@
-# Examples
+# Beispiele
 
-The projects in the tables below are subprojects of the Qavlen checkout. Run their tasks from the repository root with the checked-in Gradle wrapper. The [independent consumers](consumer/README.md) resolve the published Qavlen artifacts.
+**Deutsch** · [English](README.en.md)
 
-For standalone dependency-resolution checks, see [consumer projects](consumer/README.md): one uses the JitPack BOM, and one uses the published Gradle plugin. [Independent menu consumers](consumer/menus/README.md) provide Paper/Folia and Minestom projects in Kotlin and Java.
+Die Projekte sind Teil des Qavlen-Builds und benötigen JDK 25. Starte die Aufgaben mit dem Wrapper aus dem Repository-Verzeichnis. Die [unabhängigen Projekte](consumer/README.md) prüfen die Installation aus veröffentlichten Artefakten.
 
-All examples require JDK 25. Paper and Velocity examples produce plugin JARs; Minestom and JVM examples run as applications. Discord examples require a bot token and access to a Discord application.
+## Einstieg
 
-## Minimal
+Das [JVM-Beispiel](../docs/wiki/Getting-Started.md) lädt eine Konfiguration ohne Plattformadapter. Für ein Server-Plugin beginne mit dem [Paper-Schnellstart](../docs/wiki/Paper-Quickstart.md).
 
-Start with the small configuration example in [Getting Started](../docs/wiki/Getting-Started.md). It shows a single Qavlen module without a platform adapter.
+## Projekte
 
-## Practical
-
-| Project | Demonstrates | Build or run |
+| Projekte | Inhalt | Gradle-Aufgabe |
 | --- | --- | --- |
-| `jvm-kotlin`, `jvm-java` | Standalone commands; Kotlin also shows typed configuration and translations | `:examples:jvm-kotlin:run`, `:examples:jvm-java:run` |
-| `paper-kotlin`, `paper-java` | Paper integration, command processing and packaging | `:examples:paper-kotlin:shadowJar`, `:examples:paper-java:shadowJar` |
-| `velocity-kotlin`, `velocity-java` | Velocity plugin metadata and commands | matching `shadowJar` task |
-| `jda-kotlin`, `jda-java` | Discord slash commands | matching `run` task; set `DISCORD_TOKEN` first |
+| `jvm-kotlin`, `jvm-java` | Befehle, in Kotlin zusätzlich typisierte Konfiguration und Übersetzungen | `:examples:jvm-kotlin:run`, `:examples:jvm-java:run` |
+| `paper-kotlin`, `paper-java` | Paper, Befehle, Menüs und Spiele | `:examples:paper-kotlin:shadowJar`, `:examples:paper-java:shadowJar` |
+| `velocity-kotlin`, `velocity-java` | Proxy-Befehle und Metadaten | jeweilige `shadowJar`-Aufgabe |
+| `minestom-kotlin`, `minestom-java` | Eigenständiger Server mit Arena und Teams | jeweilige `run`-Aufgabe |
+| `jda-kotlin`, `jda-java` | Discord-Slash-Befehle | jeweilige `run`-Aufgabe |
 
-In PowerShell, set the bot token for the current terminal with `$env:DISCORD_TOKEN = "your-token"`. The Kotlin bot also accepts `DISCORD_GUILD` to register commands to one guild during development. Do not commit bot tokens.
+Für JDA setzt du unter PowerShell `$env:DISCORD_TOKEN = "dein-token"`. Optional begrenzt `DISCORD_GUILD` die Registrierung im Kotlin-Beispiel auf einen Server. Übernimm Tokens nicht in Git.
 
-## Advanced
+## Weitere Anleitungen
 
-`minestom-kotlin` and `minestom-java` demonstrate the Game Framework and Minestom menu adapter. `paper-kotlin` and `paper-java` include the Paper/Folia menu adapter and platform-specific operations. These examples create a minimal team match and menu; they are source examples, not evidence of full server runtime validation.
-
-Each project directory has a README covering its specific setup. Platform APIs are declared by the example, not supplied by Qavlen. For deployment steps see [Paper](../docs/wiki/Paper.md), [Velocity](../docs/wiki/Velocity.md) and [Game Framework](../docs/wiki/Game-Framework.md).
-
-## Java and Kotlin processors
-
-Kotlin command annotations use KSP. Java annotations use `annotationProcessor`. The examples keep these paths separate so each demonstrates the matching compiler integration. See [Java Usage](../docs/wiki/Java-Usage.md) and [Kotlin Usage](../docs/wiki/Kotlin-Usage.md).
+Jedes Projekt enthält eine eigene README. Die Plattform-APIs werden im Beispiel deklariert. Siehe [Paper](../docs/wiki/Paper.md), [Velocity](../docs/wiki/Velocity.md) und [Spiele](../docs/wiki/Game-Framework.md). Kotlin verwendet bei annotierten Befehlen KSP, Java den javac-Prozessor.

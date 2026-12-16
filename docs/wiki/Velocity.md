@@ -1,8 +1,10 @@
 # Velocity
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Velocity-EN.md)
 
-`qavlen-velocity` targets the Velocity API 4.3. Declare `velocity-api` as `compileOnly`.
+Der Velocity-Adapter registriert native Brigadier-Befehle mit Aliasen. Spieler und registrierte Server stehen als typisierte Argumente bereit. Befehle laufen auf dem Velocity-Threadpool, daher müssen gemeinsam genutzte Dienste threadsicher sein. Verwende die Proxy-Scheduler für verzögerte Aufgaben. Die Proxy-API wird vom Server bereitgestellt.
+
+Mit `./gradlew runVelocity` baust du das Plugin und startest einen lokalen Velocity-Proxy. Version, Verzeichnis und JVM-Optionen konfigurierst du im [Gradle-Plugin](Gradle-Plugin.md#lokalen-server-starten).
 
 ```kotlin
 class MyPlugin @Inject constructor(private val server: ProxyServer) {
@@ -22,16 +24,9 @@ public void onInitialize(ProxyInitializeEvent event) {
 }
 ```
 
-Commands are registered as Brigadier commands with their aliases. Arguments of type `Player` (connected players) and `RegisteredServer` (backend servers) are available. Velocity runs commands on its own thread pool, so executors must be thread-safe; blocking briefly is acceptable, long-running work should use Velocity's scheduler or asynchronous APIs. Messages render as MiniMessage in the player's locale.
+## Lokalisierung und MiniMessage
 
-## Localization and MiniMessage
-
-Use the shared `Translations` API for proxy messages. Resolve replies using the
-Velocity audience locale (`Identity.LOCALE`) so the same command can answer
-players in different languages. Translation keys used in command descriptions
-and arguments are also included in Discord metadata when the command is used
-with JDA; Velocity's native command tree has one description at registration,
-so it uses the configured default locale.
+Verwende `Translations` und `AdventureMessages` für Antworten in der Sprache des Absenders. Die native Befehlsbeschreibung wird einmal in der Standardsprache registriert. Velocity stellt Adventure bereit.
 
 ```kotlin
 val messages = AdventureMessages(translations)
@@ -45,24 +40,19 @@ messages.send(player, "proxy.connected", Placeholder.of("server", serverName));
 messages.title(player, "proxy.welcome", "proxy.subtitle");
 ```
 
-Adventure is supplied by Velocity. No extra Adventure dependency is needed for
-the platform adapter.
-
-Server switching uses Velocity's API directly:
-
 ```kotlin
 player.createConnectionRequest(target).connect().thenAccept { result ->
     logger.info("Connection result: $result")
 }
 ```
 
-## Scheduling and updates
+## Scheduling und Updates
 
-Use Velocity's scheduler for delayed work and for moving long-running work off command threads. Do not access proxy state from arbitrary worker threads. For release checks and launcher-managed staged updates, see the [Updater guide](Updater.md#velocity-minestom-and-jda).
+Plane längere Aufgaben über Velocitys Scheduler. Für Updates nutze die Prüffunktionen oder eine externe Installation nach dem Beenden des Prozesses. Details stehen unter [Updater](Updater.md).
 
-## Configuration files
+## Konfigurationsdateien
 
-Velocity uses the same call with the plugin class and its data directory (see [Configuration](Configuration.md#bundled-default-files)):
+Lade mit dem Classloader und Datenverzeichnis deines Plugins. Die Konfigurations-API ergänzt fehlende Standardwerte und bewahrt vorhandene Einstellungen.
 
 ```kotlin
 @Plugin(id = "example")
@@ -71,7 +61,9 @@ class ExamplePlugin @Inject constructor(@DataDirectory private val dataDirectory
 }
 ```
 
-## Plugin messaging
+## Plugin-Messaging
+
+Registriere denselben Kanal auf Proxy und Backend. Markiere eingehende Nachrichten als verarbeitet und akzeptiere nur Nachrichten von Backend-Servern. Clients können beliebige Kanalinhalte senden.
 
 ```kotlin
 val channel = PluginChannel(server, this, MinecraftChannelIdentifier.create("myplugin", "main")) { connection, data ->
@@ -86,11 +78,3 @@ channel.close()
 PluginChannel channel = new PluginChannel(server, this, MinecraftChannelIdentifier.create("myplugin", "main"),
     (connection, data) -> { /* message from connection.getServerInfo() */ });
 ```
-
-Messages on the channel are always marked as handled and never forwarded. On the backend, use the [Paper](Paper.md) `PluginChannel` with the same channel name. Only messages from backend servers reach the handler; messages sent by clients are dropped, because any client can send arbitrary data on any channel.
-
-The Kotlin example writes `velocity-plugin.json` by hand because Velocity's annotation processor does not see Kotlin sources; Java plugins can use `annotationProcessor("com.velocitypowered:velocity-api:...")`.
-
-## Deutsch
-
-Das Velocity-Modul ergänzt Proxy-Commands, Events, Konfiguration, Plugin-Messaging und Localization. Wähle `platform("velocity", version)`; die API wird automatisch als `compileOnly` eingebunden. Für Antworten kann die Sprache des jeweiligen Spielers verwendet werden, obwohl Proxy-Commands global registriert sind. MiniMessage und Localization sind optional. Behandle Netzwerk- und Spielerzugriffe gemäß dem Proxy-Lifecycle und schließe Ressourcen beim Deaktivieren des Plugins.

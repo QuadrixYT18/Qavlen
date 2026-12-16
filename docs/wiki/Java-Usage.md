@@ -1,22 +1,12 @@
-# Java Usage
+# Java verwenden
 
-**English** · [Deutsch am Ende der Seite](#deutsch)
+**Deutsch** · [English](Java-Usage-EN.md)
 
-Start with the [Gradle plugin setup](Installation.md#install-with-the-gradle-plugin). Java uses static factories, builders, callback interfaces and `CompletableFuture` methods for asynchronous work. Close owned clients, schedulers and workflows with try-with-resources or the platform shutdown hook.
-
-- Factories are static: `YamlConfig.load(path)`, `Translations.builder()`, `CommandDefinition.builder("coins")`, `Database.mariadb(...)`.
-- Optional parameters have overloads (`@JvmOverloads`).
-- Kotlin properties are getters: `source.getName()`, `context.getSource()`.
-- Asynchronous methods return `CompletableFuture`.
-- Callbacks are functional interfaces such as `CommandExecutor`, `RowMapper`, and `ConfigValidator`. Menu callbacks use `MenuAction` and `MenuItemProvider`; see [Inventory and Menus](Inventory-and-Menus.md).
-
-Apply Qavlen once in `settings.gradle.kts`; it applies its project plugin
-automatically. Java command processing is configured when a supported platform
-is selected, so you do not need a separate processor declaration:
+Wende das Qavlen-Plugin einmal in den Settings an. Java nutzt statische Factories, Builder und funktionale Interfaces. Kotlin-Eigenschaften erscheinen als Getter. Asynchrone Methoden liefern häufig `CompletableFuture`. Schließe eigene Clients und Scheduler mit try-with-resources.
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.2" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
 ```
 
 ```kotlin
@@ -32,18 +22,27 @@ qavlen { platform("paper") }
 @Command(name = "greet", aliases = {"hello"})
 public final class GreetCommand {
     @Subcommand(path = "user")
-    public void user(CommandContext context, String name, @Optional Style style) {
+    public void user(CommandContext context, String name, @Optional Integer count) {
         context.replyTranslated("greet.friendly", Placeholder.of("name", name));
     }
 }
 ```
 
-Command classes and methods must be `public`; nested command classes must be `static`. Optional arguments use wrapper types such as `Integer`. The processor registers itself as an isolating processor, so Gradle keeps incremental compilation.
+## Projekt und Befehle
 
-Java use is tested continuously: the `tests/java-api` project calls the configuration, language, command, storage, cache, scheduler, serialization and network APIs from plain Java, and the Java examples build Paper, Velocity and JDA integrations. Binary compatibility of all modules is checked against the recorded API dumps on every build.
+Wähle die Plattform und verwende eine öffentliche Befehlsklasse. Bei Paper entdeckt Qavlen sie beim Build. Die Klasse kann auch über `PaperCommands.register` registriert werden, wenn du den Lebenszyklus selbst verwaltest. Für den vollständigen Einstieg siehe [Paper-Schnellstart](Paper-Quickstart.md).
 
-For the optional game framework, use `GameDefinitionBuilder` and `ArenaDefinitionBuilder` instead of Kotlin DSL builders. `GameInstanceJava`, `GameRegistryJava`, `GameResultJava`, `GameEventJava` and the platform `*Java` facades accept game, team and player IDs as ordinary strings and expose callbacks as Java SAM types. The dedicated [game framework guide](Game-Framework.md) includes complete Paper and Minestom examples.
+Der Befehlsname `greet` und der Alias `hello` führen zum selben Befehl. `/greet user Alex` lässt `count` leer, `/greet user Alex 3` übergibt den Wert 3. Optionale Zahlen verwenden in Java einen Wrapper wie `Integer`. `CommandContext` wird von Qavlen eingesetzt. Lege `greet.friendly` in deinen Sprachdateien an, beispielsweise als `Hallo {name}!`.
 
-## Deutsch
+## Java und Kotlin zusammen verwenden
 
-Qavlen unterstützt Java ohne Kotlin-Laufzeit als Pflicht. Das Gradle-Plugin kommt einmal in `settings.gradle(.kts)`; im Projekt wählst du `java` und danach Plattform und Module im `qavlen {}`-Block. Für optionale Command-Erkennung wird der javac-Prozessor automatisch passend ergänzt. Java-Beispiele verwenden Builder, Records oder normale Klassen sowie `CompletableFuture` für asynchrone Aufrufe. Server-APIs bleiben an die jeweilige Plattform gebunden; gemeinsame Bibliotheksmodule funktionieren auch in normalen JVM-Anwendungen.
+Kotlin-Eigenschaften werden in Java über Getter gelesen. `messages.getTranslations()` liefert etwa den Katalog eines `AdventureMessages`-Objekts. Kotlin-Funktionen mit `@JvmStatic` sind direkt als statische Methoden erreichbar, zum Beispiel `Placeholder.of`. Für fehlende Werte akzeptieren die Java-Überladungen die Standardwerte der Kotlin-API.
+
+```java
+try (TaskScheduler scheduler = new TaskScheduler("jobs", 1)) {
+    ScheduledTask task = scheduler.runLater(Duration.ofSeconds(5), () -> System.out.println("Ready"));
+    // Keep the scheduler open for as long as the task should run.
+}
+```
+
+Das Beispiel zeigt die Lebensdauer der Ressource. Beim Verlassen des Blocks beendet `close()` den Scheduler. Halte ihn in einer laufenden Anwendung bis zum Herunterfahren offen. Weitere Beispiele für Ressourcen und Zeitangaben stehen unter [Core](Core.md).
