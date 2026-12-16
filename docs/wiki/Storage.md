@@ -1,6 +1,21 @@
 # Storage
 
-`qavlen-storage` provides pooled JDBC access with HikariCP. Add the JDBC driver yourself.
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
+`qavlen-storage` provides pooled JDBC access with HikariCP. With the Qavlen Gradle
+plugin, select the database and its driver is added to the runtime classpath.
+
+```kotlin
+qavlen {
+    modules {
+        storage("mariadb") // default for storage()
+    }
+}
+```
+
+Other choices are `postgresql`, `sqlite`, `mongodb` and `h2`. Use `storage("none")`
+for SQL without a managed driver. H2 accepts a JDBC URL through `Database.builder`.
+Manual Maven/JitPack installations still need the corresponding JDBC driver.
 
 ```kotlin
 val database = Database.mariadb("localhost", 3306, "game")
@@ -20,6 +35,16 @@ database.queryFirstAsync("SELECT coins FROM players WHERE uuid = ?", { it.getLon
 ```java
 Database database = Database.postgresql("localhost", 5432, "game").credentials(user, password).connect();
 List<String> names = database.query("SELECT name FROM players WHERE coins > ?", row -> row.getString(1), 100);
+```
+
+For asynchronous reads, Java receives a `CompletableFuture`:
+
+```java
+database.queryFirstAsync(
+        "SELECT coins FROM players WHERE uuid = ?",
+        row -> row.getLong(1),
+        player.getUniqueId().toString())
+    .thenAccept(coins -> logger.info("Player balance: " + coins));
 ```
 
 - All values are bound as prepared statement parameters; nothing is concatenated into SQL. Enums are bound by name and `Instant` as timestamp.
@@ -47,6 +72,22 @@ val config = Configs.open<PluginConfig>(path) { environment("COINS") } // COINS_
 val database = Database.connect(config.value.database)
 ```
 
+Java can build settings directly or bind them through the Java configuration
+API. Keep secrets in environment variables or your deployment's secret store:
+
+```java
+var settings = new DatabaseSettings(
+    DatabaseType.MARIADB,
+    "localhost",
+    3306,
+    "coins",
+    System.getenv().getOrDefault("DB_USER", "root"),
+    System.getenv("DB_PASSWORD"));
+try (var database = Database.connect(settings)) {
+    // Use database.query/update here.
+}
+```
+
 `type` selects MariaDB, PostgreSQL or SQLite and the default port; `url` replaces the generated JDBC URL, for example for H2. `toString()` never prints the password. `Database.builder(settings)` returns a builder for further options.
 
 ## SQLite
@@ -66,6 +107,30 @@ For Shadow, preserve the `org.sqlite` package and the native resources bundled i
 Select `storageMongodb()` or add `qavlen-storage-mongodb`. Pass the connection string through runtime configuration, for example `MONGODB_URI`. Use `MongoStorage` with `MongoSettings` to get typed collections and close the client after use. The official driver handles Atlas SRV records, TLS, authentication and replica-set discovery through the connection string.
 
 Qavlen provides filters, CRUD, upserts, sorting, paging and async helpers. Use `nativeCollection` or `nativeDatabase` for driver features such as compound and TTL indexes, sessions and cursor options. Select a codec registry for custom document classes. Close cursors and change streams when done. Transactions and change streams require a replica set or sharded cluster. Operations inside a transaction must pass its `ClientSession` to the driver. MongoDB credentials belong in environment variables or your deployment's secret store.
+
+The same MongoDB flow in Java uses `MongoSettings.Builder` and a typed BSON
+collection:
+
+```java
+String uri = System.getenv("MONGODB_URI");
+var settings = MongoSettings.builder().uri(uri).database("qavlen").build();
+try (var mongo = MongoStorage.connect(settings)) {
+    var players = mongo.collection("players", BsonDocument.class);
+    players.findOneAndUpdate(
+        Filters.eq("uuid", playerId),
+        Updates.inc("coins", 10),
+        true);
+    var topPlayers = players.page(
+        Filters.gte("coins", 100),
+        Sorts.descending("coins"),
+        0,
+        10);
+}
+```
+
+The Java example needs the MongoDB driver types shown in the imports (`Filters`,
+`Updates`, `Sorts`, and `BsonDocument`). The Gradle plugin adds the selected
+Qavlen module; it does not add MongoDB configuration secrets to your project.
 
 ```kotlin
 val database = Database.connect(DatabaseSettings(type = DatabaseType.SQLITE, database = dataFolder.resolve("data.db").toString()))
@@ -88,3 +153,53 @@ manager.prepare(newSettings, oldConnection = { oldDataSource.connection }, newCo
 - Tables with auto-increment columns, foreign keys or secondary and unique indexes are rejected before anything is written. Column types are mapped through `DatabaseDialect` (`MySQLDialect`, `PostgreSQLDialect`, `SQLiteDialect`).
 
 There is no ORM; map rows with `RowMapper`.
+
+## Optional caching
+
+Caching is optional. Select `cache()` for the local Caffeine cache; add
+`redis()` only when values need to be shared between processes.
+
+```kotlin
+val profiles = LocalCache.builder()
+    .maximumSize(10_000)
+    .expireAfterWrite(Duration.ofMinutes(10))
+    .build<UUID, Profile>()
+val profile = profiles.get(uuid) { loadProfile(it) }
+```
+
+```java
+LocalCache<UUID, Profile> profiles = LocalCache.builder()
+    .maximumSize(10_000)
+    .expireAfterWrite(Duration.ofMinutes(10))
+    .build();
+Profile profile = profiles.get(uuid, this::loadProfile);
+```
+
+`getAsync` shares one load for concurrent callers. Null results and failures
+are not cached. Expiration can use write or access time, and `stats()` reports
+hits, misses and evictions.
+
+For Redis, create and close the client with the application, then use a
+namespace per cache:
+
+```kotlin
+val redis = RedisClient.create("redis://localhost:6379")
+val sessions = RedisCache.builder<UUID, Session>(redis, "sessions", Session::class.java)
+    .expireAfterWrite(Duration.ofMinutes(30))
+    .build()
+```
+
+```java
+RedisClient redis = RedisClient.create("redis://localhost:6379");
+RedisCache<UUID, Session> sessions = RedisCache.<UUID, Session>builder(
+        redis, "sessions", Session.class)
+    .expireAfterWrite(Duration.ofMinutes(30))
+    .build();
+```
+
+Values are JSON-encoded, TTLs are applied atomically, and `invalidateAll()`
+uses Redis `SCAN`. The cache owns neither the Redis client nor its lifecycle.
+
+## Deutsch
+
+Storage enthält SQL-Verbindungen mit Connection-Pool, Migrationen, SQLite und MongoDB. Wähle den Treiber im Gradle-Plugin, zum Beispiel `storage("mariadb")`, `storageSqlite()` oder `storageMongodb()`; so wird der passende Treiber zur Laufzeit ergänzt. Bei manueller Installation fügst du den jeweiligen Treiber selbst hinzu. SQL-Werte werden als Parameter gebunden; nutze asynchrone Methoden, wenn Abfragen nicht den Serverthread blockieren dürfen. Zugangsdaten gehören in Umgebungsvariablen oder einen Secret Store. Lokaler Cache und Redis sind optionale Unterfunktionen und keine Pflicht für Storage.

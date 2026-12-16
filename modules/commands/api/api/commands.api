@@ -158,6 +158,13 @@ public final class de/quadrixyt/qavlen/commands/CommandDescriptor$Companion {
 	public final fun forType (Ljava/lang/Class;)Lde/quadrixyt/qavlen/commands/CommandDescriptor;
 }
 
+public final class de/quadrixyt/qavlen/commands/CommandDiscovery {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/commands/CommandDiscovery;
+	public static final fun instances (Ljava/lang/ClassLoader;[Ljava/lang/Object;)Ljava/util/List;
+	public static final fun instancesWith (Ljava/lang/ClassLoader;Lde/quadrixyt/qavlen/core/Services;)Ljava/util/List;
+	public static final fun moduleDefinitions (Lde/quadrixyt/qavlen/core/Services;)Ljava/util/List;
+}
+
 public final class de/quadrixyt/qavlen/commands/CommandDispatcher {
 	public fun <init> ()V
 	public fun <init> (Lde/quadrixyt/qavlen/language/Translations;)V
@@ -191,6 +198,12 @@ public final class de/quadrixyt/qavlen/commands/CommandDispatcher {
 	public final fun translationIssues ()Ljava/util/List;
 	public final fun unregister (Ljava/lang/String;)Z
 	public final fun usage (Ljava/util/List;)Ljava/lang/String;
+}
+
+public final class de/quadrixyt/qavlen/commands/CommandDslKt {
+	public static final fun commandDsl (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
+	public static final fun onExecute (Lde/quadrixyt/qavlen/commands/CommandDefinition$Builder;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/commands/CommandDefinition$Builder;
+	public static final fun sub (Lde/quadrixyt/qavlen/commands/CommandDefinition$Builder;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/commands/CommandDefinition$Builder;
 }
 
 public abstract interface class de/quadrixyt/qavlen/commands/CommandErrorHandler {
@@ -258,6 +271,17 @@ public final class de/quadrixyt/qavlen/commands/CommandMessages {
 
 public final class de/quadrixyt/qavlen/commands/CommandMessages$Companion {
 	public final fun getBundled ()Lde/quadrixyt/qavlen/language/Translations;
+}
+
+public abstract interface class de/quadrixyt/qavlen/commands/CommandModule {
+	public abstract fun register (Lde/quadrixyt/qavlen/commands/CommandRegistry;)V
+}
+
+public final class de/quadrixyt/qavlen/commands/CommandRegistry {
+	public fun <init> ()V
+	public final fun add (Lde/quadrixyt/qavlen/commands/CommandDefinition;)Lde/quadrixyt/qavlen/commands/CommandRegistry;
+	public final fun command (Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
+	public final fun definitions ()Ljava/util/List;
 }
 
 public final class de/quadrixyt/qavlen/commands/CommandResult : java/lang/Enum {

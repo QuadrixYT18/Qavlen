@@ -52,6 +52,14 @@ public class QavlenPlugin : Plugin<Any> {
         configureDevelopmentTasks(project, extension)
         configureShadow(project, extension)
         configureQavlenProjectRepositories(project, extension)
+        configureTranslationScanning(project)
+    }
+
+    private fun configureTranslationScanning(project: Project) {
+        project.pluginManager.withPlugin("java") {
+            val scan = project.tasks.register("qavlenScanTranslations", QavlenScanTranslationsTask::class.java)
+            project.tasks.named("processResources", ProcessResources::class.java).configure { it.dependsOn(scan) }
+        }
     }
 
     private fun configureDevelopmentTasks(project: Project, extension: QavlenExtension) {
@@ -178,7 +186,11 @@ public class QavlenPlugin : Plugin<Any> {
             shadowJar.configure { task ->
                 task.eachFile(
                     Action<FileCopyDetails> { details ->
-                        if (details.path.startsWith("META-INF/services/") || details.path.endsWith(".kotlin_module")) {
+                        if (
+                            details.path.startsWith("META-INF/services/") ||
+                            details.path == "META-INF/qavlen/components" ||
+                            details.path.endsWith(".kotlin_module")
+                        ) {
                             details.duplicatesStrategy = DuplicatesStrategy.INCLUDE
                         }
                     },
@@ -199,6 +211,10 @@ public class QavlenPlugin : Plugin<Any> {
                     } ?: error("The applied Shadow plugin does not support mergeServiceFiles().")
                     mergeServices.invoke(task)
                 }
+                val append = task.javaClass.methods.firstOrNull { method ->
+                    method.name == "append" && method.parameterTypes.contentEquals(arrayOf(String::class.java))
+                } ?: error("The applied Shadow plugin does not support append().")
+                append.invoke(task, "META-INF/qavlen/components")
                 extension.relocations.get().forEach { (source, target) ->
                     val methods = task.javaClass.methods.filter { method ->
                         method.name == "relocate" &&
@@ -228,6 +244,32 @@ public class QavlenPlugin : Plugin<Any> {
 
 /** Configuration for Qavlen coordinates and optional modules. */
 public open class QavlenExtension internal constructor(private val project: Project) {
+    private val selectedJdbcDrivers = mutableSetOf<String>()
+
+    internal fun addStorage(driver: String) {
+        val name = driver.lowercase(Locale.ROOT)
+        when (name) {
+            "sqlite" -> addModule("storage-sqlite")
+            "mongodb" -> addModule("storage-mongodb")
+            "none" -> addModule("storage")
+            "mariadb", "postgresql", "h2" -> {
+                addModule("storage")
+                if (selectedJdbcDrivers.add(name)) {
+                    val runtime = project.configurations.findByName("runtimeOnly") ?: project.configurations.create("runtimeOnly")
+                    runtime.dependencies.addLater(project.provider { project.dependencies.create(jdbcDriver(name)) })
+                }
+            }
+            else -> error("Unknown storage driver '$driver'. Use mariadb, postgresql, h2, sqlite, mongodb or none.")
+        }
+    }
+
+    /** Adds the native platform API to compileOnly when selecting a supported platform. */
+    public val managePlatformApi: Property<Boolean> = project.objects.property(Boolean::class.java)
+        .convention(project.providers.gradleProperty("qavlen.managePlatformApi").map(String::toBooleanStrict).orElse(true))
+
+    /** Override the native API dependency notation, for example to use a custom Paper build. */
+    public val platformApi: Property<String> = project.objects.property(String::class.java)
+
     /** Adds Qavlen's dependency repositories unless settings manages them. */
     public val manageRepositories: Property<Boolean> = project.objects.property(Boolean::class.javaObjectType)
         .convention(repositoryManagement(project.providers))
@@ -252,6 +294,13 @@ public open class QavlenExtension internal constructor(private val project: Proj
     /** Dependency scopes and module keys selected by this extension. */
     public val selectedDependencyScopes: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
 
+    /** Enables compile-time discovery of services, commands and native listeners for supported platforms. */
+    public val automaticDiscovery: Property<Boolean> = project.objects.property(Boolean::class.java).convention(true)
+
+    /** Applies Shadow automatically when Paper is selected; disable when the project owns its packaging setup. */
+    public val autoShadow: Property<Boolean> = project.objects.property(Boolean::class.java)
+        .convention(project.providers.gradleProperty("qavlen.autoShadow").map(String::toBooleanStrict).orElse(true))
+
     /** Compiler configurations selected for command annotation processing. */
     public val selectedProcessors: SetProperty<String> = project.objects.setProperty(String::class.java).convention(emptySet())
     internal val kspPluginApplied: Property<Boolean> = project.objects.property(Boolean::class.java).convention(false)
@@ -267,7 +316,12 @@ public open class QavlenExtension internal constructor(private val project: Proj
     public val relocations: MapProperty<String, String> = project.objects.mapProperty(
         String::class.java,
         String::class.java,
-    ).convention(emptyMap())
+    ).convention(
+        mapOf(
+            "de.quadrixyt.qavlen" to "qavlen.internal.project_" + project.name.lowercase(Locale.ROOT)
+                .replace(Regex("[^a-z0-9_]"), "_"),
+        ),
+    )
 
     /** Paper server JAR used by `qavlenPaperRun`. */
     public val paperServerJar: RegularFileProperty = project.objects.fileProperty()
@@ -340,9 +394,32 @@ public open class QavlenExtension internal constructor(private val project: Proj
         selectedPlatform.set(platform)
         if (name.equals("folia", ignoreCase = true)) paper.foliaSupported.convention(true)
         platforms[platform]?.let(::addModule)
+        if (previous == null && platform in setOf("paper", "velocity", "jda")) {
+            platformApi.convention(project.provider { defaultPlatformApi(platform, paper.apiVersion.get()) })
+            project.pluginManager.withPlugin("java") {
+                if (managePlatformApi.get()) project.dependencies.addProvider("compileOnly", platformApi)
+            }
+        }
+        if (previous == null && platform == "paper" && autoShadow.get()) {
+            project.pluginManager.apply("com.gradleup.shadow")
+            project.tasks.matching { it.name == "assemble" }.configureEach { assemble ->
+                assemble.dependsOn(project.tasks.named("shadowJar"))
+            }
+        }
+        if (automaticDiscovery.get() && platform in setOf("paper", "velocity", "jda")) addDefaultProcessor()
         // A platform may be selected after modules { game() } in either DSL.
         gameConfigurations.forEach(::addGameAdapter)
         menuConfigurations.forEach(::addMenuAdapter)
+    }
+
+    /** Selects a platform and, for Paper/Folia, its Minecraft API version. */
+    public fun platform(name: String, apiVersion: String) {
+        require(name.equals("paper", true) || name.equals("folia", true)) {
+            "The API version overload is supported for Paper and Folia."
+        }
+        platform(name)
+        paper.apiVersion.convention(apiVersion)
+        paper.generateMetadata.convention(true)
     }
 
     internal fun addModule(name: String, configurationName: String = "implementation") {
@@ -406,6 +483,9 @@ public open class QavlenExtension internal constructor(private val project: Proj
 
     internal fun addDefaultProcessor() {
         val kotlin = project.pluginManager.hasPlugin("org.jetbrains.kotlin.jvm")
+        if (kotlin && !project.pluginManager.hasPlugin("com.google.devtools.ksp")) {
+            project.pluginManager.apply("com.google.devtools.ksp")
+        }
         addProcessor(if (kotlin) "ksp" else "annotationProcessor")
     }
 
@@ -582,10 +662,13 @@ public class QavlenModules internal constructor(private val extension: QavlenExt
     public fun core(): Unit = extension.addModule("core")
     public fun config(): Unit = extension.addModule("config")
     public fun language(): Unit = extension.addModule("language")
-    public fun commands(): Unit = extension.addModule("commands")
+    public fun commands(): Unit = extension.addDefaultProcessor()
     public fun commandsProcessor(): Unit = extension.addDefaultProcessor()
     public fun serialization(): Unit = extension.addModule("serialization")
-    public fun storage(): Unit = extension.addModule("storage")
+    public fun storage(): Unit = extension.addStorage("mariadb")
+
+    /** Selects a database and adds its driver to the runtime classpath. */
+    public fun storage(driver: String): Unit = extension.addStorage(driver)
     public fun storageSqlite(): Unit = extension.addModule("storage-sqlite")
     public fun storageMongodb(): Unit = extension.addModule("storage-mongodb")
     public fun cache(): Unit = extension.addModule("cache")

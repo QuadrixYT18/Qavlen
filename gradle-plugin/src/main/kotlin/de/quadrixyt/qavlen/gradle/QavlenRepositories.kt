@@ -46,6 +46,10 @@ internal fun configureQavlenSettings(settings: Settings) {
             project.extensions.extraProperties[SETTINGS_REPOSITORY_MODE] = mode
             project.extensions.extraProperties["$SETTINGS_REPOSITORY_MODE.enabled"] = enabled
             project.extensions.extraProperties["$SETTINGS_REPOSITORY_MODE.url"] = url
+            // The settings plugin already has the project plugin on its classpath.
+            // Applying it here lets a consumer use one Qavlen plugin declaration
+            // in settings and configure the qavlen extension in project scripts.
+            project.pluginManager.apply("io.github.quadrixyt18.qavlen")
         }
     }
 }

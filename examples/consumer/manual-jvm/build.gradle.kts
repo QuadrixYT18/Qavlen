@@ -10,7 +10,7 @@ kotlin {
     jvmToolchain(25)
 }
 
-val release = providers.gradleProperty("qavlenVerificationVersion").getOrElse("0.6.2")
+val release = providers.gradleProperty("qavlenVerificationVersion").getOrElse("0.6.1")
 val bomVersion = if (release.endsWith("-SNAPSHOT")) release else "v$release"
 
 dependencies {

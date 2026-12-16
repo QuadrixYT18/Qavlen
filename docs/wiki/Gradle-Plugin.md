@@ -1,6 +1,12 @@
 # Gradle Plugin
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 Apply `io.github.quadrixyt18.qavlen` in settings to configure repositories and in a JVM project to select platform and library dependencies. The release version here is `0.6.2`. See the [Paper quickstart](Paper-Quickstart.md) for a complete application layout and build.
+
+Apply Qavlen once in `settings.gradle(.kts)`. The settings plugin automatically
+applies the project plugin to each project, so `qavlen { ... }` is available
+without a second Qavlen plugin declaration.
 
 ## Repository management
 
@@ -22,7 +28,9 @@ The settings plugin appends JitPack for the Qavlen group, Maven Central for runt
 | `PREFER_SETTINGS` | Qavlen adds its repositories in settings. Project repositories remain subject to Gradle's settings preference. |
 | `FAIL_ON_PROJECT_REPOS` | Apply Qavlen in settings. The project plugin uses the central list without adding project repositories. |
 
-For projects that keep repositories in `build.gradle.kts`, applying only the project plugin can add JitPack, Maven Central and the repository for the selected platform. Apply the settings plugin when the build manages its repositories centrally so automation runs before Gradle locks that configuration.
+For builds using centralized repositories, the settings plugin configures them
+before Gradle locks the settings. In project-only setups, apply Qavlen directly
+in the project; the plugin configures project repositories where Gradle permits.
 
 For an organization-managed mirror, set `qavlenRepositories { libraryRepository.set("https://maven.example.org/qavlen") }` in settings. For a build that manages everything itself, set `qavlen.manageRepositories=false` in `gradle.properties`. The settings DSL also exposes `qavlenRepositories { enabled.set(false) }`. In a project-only setup, use `qavlen { manageRepositories.set(false) }` to opt out per project.
 
@@ -32,7 +40,6 @@ For an organization-managed mirror, set `qavlenRepositories { libraryRepository.
 // build.gradle.kts (Qavlen version declared in settings)
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen {
@@ -44,19 +51,27 @@ qavlen {
 }
 ```
 
-`platform("folia")` selects the same Qavlen adapter as `paper`. The other values are `velocity`, `minestom`, `jda`, and `standalone`. A project selects one platform. Paper, Velocity and JDA select their adapter, and `game()` or `menu()` add a matching adapter where one exists. Declare the actual platform API separately.
+`platform("folia")` selects the same Qavlen adapter as `paper`. The other values are `velocity`, `minestom`, `jda`, and `standalone`. A project selects one platform. Paper, Velocity and JDA select their adapter, and `game()` or `menu()` add a matching adapter where one exists. Qavlen manages the matching platform API as `compileOnly`.
 
 | Selector | Library artifact | Use |
 | --- | --- | --- |
 | `core()` | `qavlen-core` | JVM utilities and scheduling |
-| `config()` | `qavlen-config` | Path-based and typed configuration, serialization and translations |
-| `commands()` | `qavlen-commands` | Command definitions and Brigadier bridge |
+| `config()` | `qavlen-config` | File configuration, typed settings, JSON and translations |
+| `commands()` | `qavlen-commands` | Cross-platform command definitions and annotations |
+
+Selecting Paper, Velocity or JDA enables command discovery. Java uses javac;
+Kotlin uses the KSP version managed by Qavlen. You do not need to add the KSP
+plugin yourself. See [Commands](Commands.md#automatic-discovery).
+
+For Paper, `platform("paper", "26.3")` also sets the metadata API version and
+enables `plugin.yml` generation. Set the entry point with
+`paper { mainClass.set("de.example.ExamplePlugin") }`. The Gradle project name
+and version supply the default plugin name and version.
+
 | `network()` | `qavlen-network` | HTTP and JSON clients |
 | `storage()` | `qavlen-storage` | Pooled JDBC and migrations |
 | `storageSqlite()` | `qavlen-storage-sqlite` | Embedded SQLite, WAL and snapshots |
 | `storageMongodb()` | `qavlen-storage-mongodb` | MongoDB collections and transactions |
-| `cache()` | `qavlen-cache` | In-process cache |
-| `redis()` | `qavlen-cache-redis` | Redis cache |
 | `updater()` | `qavlen-updater` | Release checks, downloads and optional Paper staging |
 | `processors { commands() }` | `qavlen-commands-processor` | Generate command bindings for Kotlin or Java |
 | `platform("paper")` | `qavlen-paper` | Paper and Folia adapter |
@@ -67,21 +82,24 @@ qavlen {
 
 Use `gameApi()` for game definitions without adapter selection, or `module("menu")` with the standalone platform for neutral menus. `module(name, configuration)` supports direct selection using the artifact name without the `qavlen-` prefix. The BOM follows the selected dependency scopes.
 
+Storage also includes optional local caching and Redis-backed caching. Select
+`cache()` for an in-process cache and add `redis()` only when cache entries
+must be shared between processes.
+
 ## Platform quickstarts
 
-Use the settings plugin above and JDK 25. Each build declares its own platform API. The Paper and Velocity snippets select dependencies; for deployment, also provide plugin metadata and use Shadow to package Qavlen.
+Use the settings plugin above and JDK 25. Qavlen manages the Paper and Velocity
+APIs, and applies Shadow for Paper. Minestom and JDA applications declare their
+own runtime dependencies; application distributions can use `installDist`.
 
 ### Paper
 
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen")
 }
 
-qavlen { platform("paper"); modules { config() } }
-
-dependencies { compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable") }
+qavlen { platform("paper", "26.3"); modules { config() } }
 ```
 
 ### Velocity
@@ -89,12 +107,9 @@ dependencies { compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable") }
 ```kotlin
 plugins {
     java
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen { platform("velocity"); modules { commands() } }
-
-dependencies { compileOnly("com.velocitypowered:velocity-api:4.3.1") }
 ```
 
 ### Minestom
@@ -103,7 +118,6 @@ dependencies { compileOnly("com.velocitypowered:velocity-api:4.3.1") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen { platform("minestom"); modules { game() } }
@@ -118,7 +132,6 @@ application { mainClass.set("example.MainKt") }
 plugins {
     java
     application
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen { platform("jda") }
@@ -133,14 +146,13 @@ application { mainClass.set("example.Bot") }
 plugins {
     kotlin("jvm") version "2.4.21"
     application
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen { platform("standalone"); modules { config() } }
 application { mainClass.set("example.MainKt") }
 ```
 
-For Java, apply `java` or `application` and set `mainClass` to the fully qualified Java class name. KSP is only needed for annotated Kotlin commands; Java annotated commands use `annotationProcessor`. The examples above do not enable command processing.
+For Java, apply `java` or `application` and set `mainClass` to the fully qualified Java class name. Qavlen configures Java annotation processing and Kotlin KSP when automatic command discovery is enabled.
 
 ## Dependency scopes and BOM
 
@@ -153,7 +165,6 @@ Convenience methods are available for each scope: `api(name)`, `implementation(n
 ```kotlin
 plugins {
     `java-library`
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen {
@@ -173,16 +184,21 @@ dependencies {
 
 ## Command processors
 
-Use `processors { commands() }` to select the processor automatically. Kotlin JVM selects KSP and Java selects javac. The explicit selectors are available when the project needs to choose:
+For Paper, Velocity and JDA, command discovery is enabled by default when
+you select the platform and `commands()` module. Qavlen chooses javac or KSP
+for the language plugin already in use. Select a processor explicitly only
+for a standalone command project or when you disable automatic discovery:
 
 ```kotlin
 qavlen {
-    processors { commandsKsp() } // Kotlin sources; apply KSP in plugins {}
-    // processors { commandsJavac() } // Java sources; apply java
+    processors { commandsKsp() } // Kotlin sources
+    // processors { commandsJavac() } // Java sources
 }
 ```
 
-They add `qavlen-commands`, add `qavlen-commands-processor` to `ksp` or `annotationProcessor`, and include the BOM in those configurations. The plugin checks that the relevant KSP or Java plugin is applied. It does not apply Kotlin or KSP for you.
+They add `qavlen-commands`, add `qavlen-commands-processor` to `ksp` or
+`annotationProcessor`, and include the BOM in those configurations. Qavlen does
+not apply the Kotlin or Java language plugin.
 
 ## Kotlin and Groovy DSL
 
@@ -191,13 +207,12 @@ Kotlin DSL:
 ```kotlin
 plugins {
     kotlin("jvm") version "2.4.21"
-    id("com.google.devtools.ksp") version "2.3.14"
-    id("io.github.quadrixyt18.qavlen")
 }
 
 qavlen {
     platform("standalone")
     modules { commands() }
+    // Optional for standalone projects; platform adapters select this automatically.
     processors { commandsKsp() }
 }
 ```
@@ -217,23 +232,43 @@ In `build.gradle`:
 ```groovy
 plugins {
     id 'java'
-    id 'io.github.quadrixyt18.qavlen'
 }
 
 qavlen {
     platform 'paper'
     modules { core(); commands() }
-    processors { commands() }
 }
 ```
 
-Use the consumer's normal Gradle plugin declarations for Kotlin, KSP, Shadow and platform tooling. The Qavlen plugin does not apply them automatically.
+Apply the language plugin for your sources (Java or Kotlin). Qavlen applies
+KSP when Kotlin command processing is needed. Selecting Paper also applies and
+configures Shadow automatically. Platform APIs are managed as `compileOnly`.
 
 ## Shadow and relocation
 
-Apply Shadow alongside Qavlen. Use `qavlen { shadow { relocate("de.quadrixyt.qavlen", "example.internal.qavlen") } }` to relocate Qavlen. The plugin configures service-file merging and preserves inputs to Kotlin metadata transformation. `qavlenVerifyJar` checks the shaded artifact when Shadow is applied. See the [Paper quickstart](Paper-Quickstart.md#2-configure-the-build) for the full build.
+Selecting `platform("paper")` applies Shadow, relocates Qavlen into a
+project-specific package, merges service files and preserves Kotlin metadata.
+`assemble` builds the shaded jar and `qavlenVerifyJar` checks it. Turn off the
+automatic setup with `qavlen.autoShadow=false` or
+`qavlen { autoShadow.set(false) }` if packaging is managed elsewhere. See the
+[Paper quickstart](Paper-Quickstart.md#2-configure-the-build).
 
-Keep server APIs on `compileOnly`. Bundle your runtime dependencies, merge service files, preserve Kotlin module metadata, and relocate Qavlen into a namespace unique to your plugin. Keep the SQLite driver's package and native assets intact when using that module.
+Keep server APIs on `compileOnly`. Qavlen's Paper setup bundles runtime dependencies, merges service files, preserves Kotlin metadata and relocates Qavlen automatically. The default relocation does not affect the SQLite driver's package or native assets.
+
+## Deutsch
+
+Wende `io.github.quadrixyt18.qavlen` einmal in den Settings an. Das Plugin
+konfiguriert dort Repositories und wendet sich selbst in den Projekten an; im
+Build-Skript steht dann nur noch `qavlen { ... }`. So funktioniert es auch mit
+zentralen `dependencyResolutionManagement`-Repositories und den verschiedenen
+`RepositoriesMode`-Einstellungen, ohne vorhandene Repositories zu ersetzen.
+
+Wähle die Plattform und nur die benötigten Module. Paper und Velocity APIs
+werden automatisch als `compileOnly` ergänzt. Bei Paper richtet Qavlen zudem
+`plugin.yml`, Shadow, Service-Dateien und die projektbezogene Relocation ein.
+`assemble` erstellt das Plugin-JAR. Kotlin-Command-Processing lädt KSP
+automatisch; du brauchst keine KSP-Plugin-Zeile. Der Java- und Kotlin-Compiler
+selbst bleibt deine Auswahl.
 
 ## Metadata
 

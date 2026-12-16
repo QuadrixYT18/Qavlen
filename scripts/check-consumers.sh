@@ -23,3 +23,4 @@ consumer_args=(
 ./gradlew -p examples/consumer/plugin-smoke run "${consumer_args[@]}"
 ./gradlew -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "${consumer_args[@]}"
 ./gradlew -p examples/consumer/updater build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "${consumer_args[@]}"
+./gradlew -p examples/consumer/auto-commands verifyDiscovery "${consumer_args[@]}"

@@ -265,7 +265,9 @@ public class JdaCommands @JvmOverloads constructor(
         } else {
             text
         }
-        return resolved.ifBlank { fallback }.take(MAX_DESCRIPTION)
+        return resolved.ifBlank {
+            if (translations.contains(translations.defaultLocale, text)) "Value $text is missing" else fallback
+        }.take(MAX_DESCRIPTION)
     }
 
     private fun localizations(key: String): Map<DiscordLocale, String> {
@@ -273,7 +275,7 @@ public class JdaCommands @JvmOverloads constructor(
         return dispatcher.messages.translations.localizations(key)
             .mapKeys { (locale, _) -> DiscordLocale.from(locale) }
             .filterKeys { it != DiscordLocale.UNKNOWN }
-            .mapValues { (_, text) -> text.take(MAX_DESCRIPTION) }
+            .mapValues { (_, text) -> (text.ifBlank { "Value $key is missing" }).take(MAX_DESCRIPTION) }
     }
 
     private fun discordPermission(permission: String?): Permission? = Permission.entries.firstOrNull { it.name == permission }

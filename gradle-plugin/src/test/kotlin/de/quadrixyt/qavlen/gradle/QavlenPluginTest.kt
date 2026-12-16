@@ -9,6 +9,31 @@ import java.io.File
 import java.nio.file.Path
 
 class QavlenPluginTest {
+    @Test
+    fun `platform adds native API to compileOnly`() {
+        File(projectDir.toFile(), "settings.gradle.kts").writeText("rootProject.name = \"native-api\"")
+        File(projectDir.toFile(), "build.gradle.kts").writeText(
+            """
+            plugins { id("java"); id("io.github.quadrixyt18.qavlen") }
+            qavlen {
+                managePlatformApi.set(true)
+                platform("paper", "26.3")
+            }
+            tasks.register("nativeApi") {
+                doLast {
+                    println("NATIVE_API=" + configurations.compileOnly.get().dependencies.joinToString { "${'$'}{it.group}:${'$'}{it.name}:${'$'}{it.version}" })
+                }
+            }
+            """.trimIndent(),
+        )
+        val result = GradleRunner.create()
+            .withProjectDir(projectDir.toFile())
+            .withPluginClasspath()
+            .withQavlenArguments("nativeApi")
+            .build()
+        assertTrue(result.output.contains("NATIVE_API=io.papermc.paper:paper-api:26.3."), result.output)
+    }
+
     @TempDir
     lateinit var projectDir: Path
 

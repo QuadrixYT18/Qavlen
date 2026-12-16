@@ -1,30 +1,80 @@
 # Menus
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.2, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
 
 The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 
+## Titles, MiniMessage, and translations
+
+`PaperMenus.menu` accepts an Adventure `Component` as its title. Use `PaperMessages.miniMessage` when you want to write MiniMessage markup. Plain string titles remain plain text.
+
+```kotlin
+val menu = PaperMenus.menu(
+    "shop",
+    PaperMessages.miniMessage("<gradient:#55ddff:#aa66ff><bold>✨ Sternen-Shop ✨</bold></gradient>"),
+    rows = 3,
+) {
+    // slots
+}
+```
+
+Paper localization is optional. If you want editable YAML files, bundle defaults in `src/main/resources/lang/en.yml` and `lang/de.yml`, then load them once during startup:
+
+```kotlin
+private val messages = PaperMessages.load(
+    plugin = this,
+    locales = listOf(Locale.ENGLISH, Locale.GERMAN),
+    defaultLocale = Locale.ENGLISH,
+)
+```
+
+Qavlen copies the defaults to the plugin data folder's `lang` directory and keeps existing edits when new default keys are added. Translation text supports MiniMessage and safe `{placeholder}` values. The player's client locale selects the matching translation, with fallback to English.
+
+```yaml
+# src/main/resources/lang/en.yml
+shop:
+  title: "<gradient:#55ddff:#aa66ff><bold>✨ Star Shop ✨</bold></gradient>"
+  balance: "<gray>Your balance: <gold>{coins}</gold> coins</gray>"
+```
+
+```kotlin
+val title = messages.render(messages.locale(player), "shop.title")
+val shop = PaperMenus.menu("shop", title, rows = 3) {
+    button(13, ItemStack.of(Material.DIAMOND)) {
+        messages.send(player, "shop.balance", mapOf("coins" to 250))
+    }
+}
+menus.open(player, shop)
+```
+
+Menus are reusable definitions, so resolve a localized title when creating the definition for a player. You can also use `Translations` and `AdventureMessages` directly for more control, or skip localization entirely.
+
 ## First menu
 
-Select the menu module and the application's platform as described in [Gradle Plugin](Gradle-Plugin.md). Keep the platform API in the application: Qavlen's Paper adapter is `compileOnly`, and the Minestom API is supplied by the Minestom application.
+Select `platform("paper", "26.3")` and `modules { menu() }` in the Qavlen
+Gradle block. The plugin adds the Paper API to `compileOnly` automatically.
+For Minestom, select `platform("minestom")` and provide the Minestom runtime.
 
 Kotlin on Paper:
 
 ```kotlin
-val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 3) {
-    slot(13) {
-        item(ItemBuilder.of(Material.DIAMOND).name(Component.text("Buy a diamond")).build())
-        onClick { click ->
-            purchase(click.player)
-            click.session.close()
-        }
+val shop = PaperMenus.menu("shop", "Shop", rows = 3) {
+    button(13, ItemStack.of(Material.DIAMOND)) {
+        purchase(player)
+        session.close()
     }
 }
 
 menus.open(player, shop)
 ```
 
-Create one `PaperMenus` during plugin startup and close it during shutdown. The same adapter works on Folia and schedules inventory operations through the viewer's entity scheduler.
+With `QavlenPaperPlugin` and `modules { menu() }`, inject `PaperMenus` into a
+`@Service`, command or listener constructor. Qavlen creates it, registers its
+events and closes it on shutdown. Existing `JavaPlugin` applications can create
+and close `PaperMenus` themselves. The adapter also works on Folia. Minestom
+supports the same Kotlin syntax through `MinestomMenus.menu`.
 
 Java uses a fluent builder with Java callback types:
 
@@ -60,6 +110,20 @@ val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 4) {
 
 Layouts reject rows of the wrong width, unsupported markers, overlapping slots, and slot indices outside the inventory. `MenuTemplate` reuses a layout and its configured items across definitions.
 
+Java can reuse the same validated layout with a Java template:
+
+```java
+MenuLayout layout = MenuLayout.fromPattern(
+    "#########",
+    "#.......#",
+    "#.......#",
+    "###---###"
+);
+JavaMenuTemplate<Player, ItemStack> template = MenusApi.template(layout, builder ->
+    builder.item(10, diamondItem, click -> buy(click.getPlayer())));
+MenuSpec<Player, ItemStack> shop = MenusApi.builder("shop", Component.text("Shop"), template).build();
+```
+
 ## Sessions and navigation
 
 Definitions can be shared across viewers. Each call to `open` creates an independent session. Put values and page state on that session; do not keep viewer state in a shared menu definition.
@@ -72,6 +136,15 @@ val parent = PaperMenus.menu("parent", Component.text("Parent"), 1) {
 // In a menu callback:
 click.session.back()  // false at the root menu
 click.session.close() // releases this viewer's session and refresh task
+```
+
+Java receives the same independent session when opening a menu:
+
+```java
+MenuSession<Player, ItemStack> session = menus.open(player, shop);
+session.put("filter", "rare");
+session.page(1, 3);
+session.close();
 ```
 
 Session values are available through `session.put(key, value)` and the immutable `MenuState.values` snapshot passed to providers. Kotlin and Java can use runtime-checked `MenuKey` values when they want typed access. Page position is stored per navigation entry, so returning from a child restores the previous menu's page and page count. Changes to session state schedule a render on the platform thread.
@@ -152,6 +225,23 @@ val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 6) {
 }
 ```
 
+Java uses `MenuPageSource` and `JavaMenuBuilder.pagination` for the same database-backed paging:
+
+```java
+MenuPageSource<Player, Product> source = (viewer, page, pageSize, state) ->
+    CompletableFuture.supplyAsync(() -> productRepository.loadPage(viewer.getUniqueId(), page, pageSize));
+
+MenuSpec<Player, ItemStack> shop = MenusApi.<Player, ItemStack>builder(
+        "shop", Component.text("Shop"), 6)
+    .pagination(IntStream.range(0, 45).boxed().toList(), 45, source,
+        (viewer, product) -> product.icon())
+    .item(49, nextPageItem, click -> {
+        MenuState state = click.getSession().getState();
+        click.getSession().page(state.getPage() + 1, state.getPageCount());
+    })
+    .build();
+```
+
 The source receives the player's immutable state snapshot, so filters and search terms remain session-scoped. It supplies the current page count. Run database access asynchronously and avoid using platform objects on the worker thread.
 
 ## Animation and components
@@ -164,6 +254,21 @@ val status = PaperMenus.menu("status", Component.text("Status"), rows = 1) {
 }
 ```
 
+Java can make the same slot dynamic with an item provider and a refresh interval:
+
+```java
+List<ItemStack> frames = List.of(loadingOne, loadingTwo, loadingThree);
+JavaMenuBuilder<Player, ItemStack> status = MenusApi.<Player, ItemStack>builder(
+        "status", Component.text("Status"), 1)
+    .slot(4, (player, state) -> CompletableFuture.completedFuture(
+        frames.get((int) ((System.nanoTime() / 250_000_000L) % frames.size()))), click -> {})
+    .refreshEvery(5L);
+
+menus.open(player, status.build());
+```
+
+The provider is re-evaluated for each viewer every five ticks. Kotlin's `animate` helper also manages per-session animation start, pause and cleanup state.
+
 `toggle` provides a session-scoped boolean component, and `confirmationMenu` builds a reusable yes/no menu from two slots. Other controls can be composed from normal slots, session state, and page helpers. Use a page source when only the current result page should be loaded from a database or service.
 
 ## Text input
@@ -171,29 +276,53 @@ val status = PaperMenus.menu("status", Component.text("Status"), rows = 1) {
 `PaperMenus` and `MinestomMenus` implement `MenuTextInput` with a private one-message chat prompt. Paper also provides native anvil text input; when it is opened from a Qavlen menu, completion returns the viewer to that menu. Minestom currently uses the chat prompt.
 
 ```kotlin
-menus.request(player, Component.text("Enter a name"), { name ->
+val locale = messages.locale(player)
+menus.request(player, messages.render(locale, "input.name.prompt", emptyMap()), { name ->
     search(name)
 }, {
     // The player cancelled or the prompt was replaced.
 })
 
-// Prefer Paper's native anvil text field where available; keep chat as a fallback.
-if (!menus.requestAnvil(player, Component.text("Search"), "", ::search)) {
-    menus.request(player, Component.text("Search"), ::search)
+// Prefer Paper's native anvil field where available; keep localized chat as fallback.
+val searchPrompt = messages.render(locale, "input.search.prompt", emptyMap())
+if (!menus.requestAnvil(player, searchPrompt, "", ::search)) {
+    menus.request(player, searchPrompt, ::search)
 }
 
 menus.showConfirmation(
     player,
-    Component.text("Delete profile?"),
-    Component.text("This cannot be undone."),
-    Component.text("Delete"),
-    Component.text("Cancel"),
+    messages.render(locale, "profile.delete.title", emptyMap()),
+    messages.render(locale, "profile.delete.message", emptyMap()),
+    messages.render(locale, "common.confirm", emptyMap()),
+    messages.render(locale, "common.cancel", emptyMap()),
     Runnable { deleteProfile(player) },
     Runnable { reopenProfileMenu(player) },
 )
 ```
 
-Paper also exposes `showConfirmation`, backed by Paper's native Dialog API. Check `supportedCapabilities` before calling platform-specific behavior. Both adapters provide managed chest and hopper menus. Paper advertises native anvil input and native dialogs; Minestom does not advertise either capability.
+Paper exposes Java-friendly `Consumer` and `Runnable` overloads for chat and
+anvil input, plus its native confirmation dialog:
+
+```java
+Locale locale = messages.locale(player);
+menus.requestText(player, messages.render(locale, "input.name.prompt", Map.of()), name -> search.accept(name));
+
+Component searchPrompt = messages.render(locale, "input.search.prompt", Map.of());
+if (!menus.requestAnvilText(player, searchPrompt, "", search::accept)) {
+    menus.requestText(player, searchPrompt, name -> search.accept(name));
+}
+
+menus.showConfirmation(
+    player,
+    messages.render(locale, "profile.delete.title", Map.of()),
+    messages.render(locale, "profile.delete.message", Map.of()),
+    messages.render(locale, "common.confirm", Map.of()),
+    messages.render(locale, "common.cancel", Map.of()),
+    () -> deleteProfile(player),
+    () -> reopenProfileMenu(player));
+```
+
+Paper also exposes `showConfirmation`, backed by Paper's native Dialog API. Check `supportedCapabilities` before calling platform-specific behavior. Both adapters provide managed chest and hopper menus. Paper advertises native anvil input and native dialogs; Minestom does not advertise either capability. Resolve titles, prompt text, dialog body and button labels to Components for the viewing player before opening the UI.
 
 For native containers, `PaperMenus.openNative(player, MenuType, title)` uses Paper's `MenuType` API; `MinestomMenus.openNative(player, InventoryType, title)` uses Minestom's native inventory type. Both return a future and schedule creation/opening on the player's scheduler. Native views retain their platform interactions and are not managed `MenuSpec` sessions. Managed menu slots remain protected by default.
 
@@ -218,3 +347,7 @@ These are platform-native views, not managed GUI slots. The common API does not 
 | Minestom | Native chest/hopper and selectable `InventoryType`; player scheduler | Private chat response | Native anvil text input and dialogs are not exposed by the adapter |
 
 Paper item metadata is built with Qavlen's `de.quadrixyt.qavlen.paper.ItemBuilder`; Minestom uses its native `ItemStack` API or `MinestomItemBuilder`. The shared menu API has no mandatory Minecraft dependency.
+
+## Deutsch
+
+Menüs, Dialoge und Eingabe-Prompts können lokalisierte Adventure-Components verwenden. Render Titel, Beschreibung, Button- und Prompt-Texte für die Locale des jeweiligen Spielers und übergib sie an die Menu-API. Menüs werden mit dem passenden Paper/Folia- oder Minestom-Adapter erstellt. Die Kotlin-DSL definiert Titel, Zeilen, Buttons und Klickaktionen direkt am Menü; Java kann dieselben Funktionen über Builder verwenden. `MiniMessage` und Localization sind optional und folgen den Plattformkapiteln. Sessions verwalten Öffnen, Schließen und Navigation. Layouts, Pagination, Aktualisierung, Animationen und Texteingaben sind in den Abschnitten oben mit Beispielen erklärt. Schließe eine Session, wenn der Spieler das Menü verlassen oder eine Aktion beendet hat. Paper- und Folia-Menüs müssen auf dem passenden Scheduler des Spielers aktualisiert werden.

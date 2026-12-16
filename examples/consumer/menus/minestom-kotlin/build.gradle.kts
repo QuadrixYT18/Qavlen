@@ -1,7 +1,6 @@
 plugins {
     kotlin("jvm")
     application
-    id("io.github.quadrixyt18.qavlen")
 }
 
 kotlin { jvmToolchain(25) }

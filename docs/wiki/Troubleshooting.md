@@ -1,5 +1,7 @@
 # Troubleshooting
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 ## Plugin not found
 
 **Error:** `Plugin [id: 'io.github.quadrixyt18.qavlen', version: '0.6.2'] was not found`
@@ -24,17 +26,14 @@
 
 Qavlen 0.6.2 is built for Java 25. Install JDK 25 and make Gradle use it (`./gradlew --version`). `developmentJavaVersion` changes only Qavlen's local server launch tasks; it does not lower the library bytecode target.
 
-## Missing KSP plugin
-
-**Error:** `The Qavlen KSP processor is selected, but the 'com.google.devtools.ksp' plugin is not applied.`
-
-For Kotlin commands, apply both Kotlin JVM and KSP in `plugins {}`, then select `processors { commandsKsp() }`. The Qavlen plugin does not apply KSP automatically.
-
 ## Missing command processor
 
 **Symptom:** command annotations compile, but generated command bindings are absent.
 
-Select `processors { commandsKsp() }` for Kotlin or `processors { commandsJavac() }` for Java. The helper adds `qavlen-commands-processor`; add only one matching processor path. For manual dependencies, use `ksp` or `annotationProcessor`, not `implementation`.
+Selecting Paper, Velocity or JDA enables automatic command processing. Qavlen
+applies KSP for Kotlin and configures javac for Java. If discovery is disabled,
+select `commands()` in the Gradle DSL. For manual dependencies, use `ksp` or
+`annotationProcessor`, not `implementation`.
 
 ## Invalid platform or adapter selection
 
@@ -50,13 +49,15 @@ Qavlen platform artifacts do not bundle their server APIs. Add Paper or Velocity
 
 ## Shadow and relocation issues
 
-Apply Shadow and Qavlen together using the [Paper quickstart](Paper-Quickstart.md#2-configure-the-build). Run `qavlenVerifyJar` to inspect the effective JAR.
+Selecting `platform("paper")` applies and configures Shadow automatically. Run
+`assemble` to build the shaded jar and `qavlenVerifyJar` to inspect it. Use
+`qavlen.autoShadow=false` only when your project handles packaging itself.
 
 **Symptom:** duplicate service-file warnings, Kotlin metadata warnings or `NoClassDefFoundError` after deployment.
 
 - Keep platform APIs on `compileOnly` so they are not bundled.
-- Apply Shadow and build the `shadowJar` artifact; do not deploy the thin `jar` if your plugin needs Qavlen classes bundled.
-- Relocate Qavlen into your own package namespace. If you use SQLite, keep the `org.sqlite` package and its native resources intact.
+- Deploy the shaded `-all.jar`, not the thin JAR.
+- Qavlen is relocated to a project-specific package automatically. If you use SQLite, keep the `org.sqlite` package and its native resources intact.
 - Merge Java service descriptors. Qavlen's plugin and examples use targeted duplicate strategies for `META-INF/services/**` and `.kotlin_module` resources.
 - On Paper, Kotlin can be declared in Paper's `libraries`; on Velocity, bundle and relocate Kotlin when the plugin uses it.
 
@@ -69,3 +70,7 @@ Either keep valid metadata under `src/main/resources` or configure the matching 
 ## Configuration Cache problems
 
 Run the failing task with `--configuration-cache` and read Gradle's report under `build/reports/configuration-cache/`. The Qavlen plugin's tested tasks support the cache, but another plugin or build script may be responsible. Update or configure that plugin separately, then repeat the same task twice and confirm Gradle reuses the cache. Report a Qavlen issue with the minimal task and report if the failure points into Qavlen's implementation.
+
+## Deutsch
+
+Bei Plugin-Auflösungsfehlern prüfe zuerst, ob Qavlen einmal in `settings.gradle(.kts)` eingetragen ist und ob die zentrale Repository-Policy zum gewählten `RepositoriesMode` passt. Für Kotlin-Commands lädt das Plugin KSP, für Java den javac-Prozessor. Bei Paper wählt `platform("paper", ...)` die API und richtet Shadow ein; `autoShadow.set(false)` deaktiviert das, falls dein Build bereits selbst packt. Kontrolliere außerdem Java-Toolchain, Plattformversion und generierte Metadaten. Die Abschnitte oben nennen konkrete Fehlermeldungen und Abhilfen.

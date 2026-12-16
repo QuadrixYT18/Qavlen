@@ -39,6 +39,8 @@ public final class de/quadrixyt/qavlen/menu/minestom/MinestomMenus : de/quadrixy
 }
 
 public final class de/quadrixyt/qavlen/menu/minestom/MinestomMenus$Companion {
+	public final fun menu (Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 	public final fun menu (Ljava/lang/String;Lnet/kyori/adventure/text/Component;ILkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/menu/MenuSpec;
+	public static synthetic fun menu$default (Lde/quadrixyt/qavlen/menu/minestom/MinestomMenus$Companion;Ljava/lang/String;Ljava/lang/String;ILkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/menu/MenuSpec;
 }
 

@@ -23,6 +23,32 @@ public final class de/quadrixyt/qavlen/core/ResourceScope : java/lang/AutoClosea
 	public final fun own (Ljava/lang/AutoCloseable;)Ljava/lang/AutoCloseable;
 }
 
+public abstract interface annotation class de/quadrixyt/qavlen/core/Service : java/lang/annotation/Annotation {
+}
+
+public abstract interface class de/quadrixyt/qavlen/core/ServiceContributor {
+	public abstract fun contribute (Lde/quadrixyt/qavlen/core/Services;)V
+}
+
+public final class de/quadrixyt/qavlen/core/Services : java/lang/AutoCloseable {
+	public fun <init> ()V
+	public final fun all ()Ljava/util/List;
+	public fun close ()V
+	public final fun construct (Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun contains (Ljava/lang/Class;)Z
+	public final fun discover (Ljava/lang/ClassLoader;)Lde/quadrixyt/qavlen/core/Services;
+	public final fun factory (Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/core/Services;
+	public final fun get (Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun instance (Ljava/lang/Class;Ljava/lang/Object;)Lde/quadrixyt/qavlen/core/Services;
+	public final fun instance (Ljava/lang/Object;)Lde/quadrixyt/qavlen/core/Services;
+	public final fun resolveOrConstruct (Ljava/lang/Class;)Ljava/lang/Object;
+	public final fun singleton (Ljava/lang/Class;)Lde/quadrixyt/qavlen/core/Services;
+}
+
+public final class de/quadrixyt/qavlen/core/ServicesKt {
+	public static final fun services (Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/core/Services;
+}
+
 public final class de/quadrixyt/qavlen/scheduler/ScheduledTask {
 	public final fun cancel ()Z
 	public final fun getDelay ()Ljava/time/Duration;

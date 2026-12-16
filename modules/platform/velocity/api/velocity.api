@@ -49,3 +49,8 @@ public final class de/quadrixyt/qavlen/velocity/VelocityCommands {
 	public final fun unregister (Ljava/lang/String;)V
 }
 
+public final class de/quadrixyt/qavlen/velocity/VelocityIntegration {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/velocity/VelocityIntegration;
+	public static final fun install (Ljava/lang/Object;Lcom/velocitypowered/api/proxy/ProxyServer;Lde/quadrixyt/qavlen/core/Services;)Ljava/lang/AutoCloseable;
+}
+

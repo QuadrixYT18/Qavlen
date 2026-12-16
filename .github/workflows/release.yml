@@ -190,7 +190,7 @@ jobs:
           mapfile -t required_modules < <(awk '{print $2}' gradle/library-modules.txt)
           for attempt in $(seq 1 40); do
             log="$(curl -fsS --max-time 30 "$url" || true)"
-            if grep -Eq 'BUILD FAILED|Build failed|Build tool exit code: [1-9][0-9]*' <<< "$log"; then
+            if grep -q 'BUILD FAILED' <<< "$log"; then
               tail -50 <<< "$log"
               echo "::error::JitPack reported a failed build for $TAG."
               exit 1

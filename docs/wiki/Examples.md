@@ -1,5 +1,7 @@
 # Examples
 
+**English** · [Deutsch am Ende der Seite](#deutsch)
+
 The repository contains runnable examples under `examples/`. Kotlin and Java versions are provided for each supported target where the API supports both languages.
 
 ## Minimal examples
@@ -33,3 +35,15 @@ Run tasks and required environment variables are documented in each example's `R
 ## Independent consumers
 
 For builds outside the monorepo, see the [independent consumer checks](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer). They resolve the published Qavlen dependencies from JitPack and the Gradle Plugin Portal.
+
+## Deutsch
+
+Unter `examples/` findest du lauffähige Kotlin- und Java-Projekte für die
+unterstützten Integrationen. [Getting Started](Getting-Started.md) ist das
+kleinste Beispiel. Die Paper- und Minestom-Beispiele zeigen außerdem Game- und
+Menu-Integrationen; die Storage-Beispiele verwenden SQLite beziehungsweise
+MongoDB.
+
+Die [unabhängigen Consumer-Projekte](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer)
+prüfen Installationen außerhalb des Monorepos über JitPack und das Gradle
+Plugin Portal. Lege keine Bot-Tokens in Quellcode oder Gradle-Skripten ab.

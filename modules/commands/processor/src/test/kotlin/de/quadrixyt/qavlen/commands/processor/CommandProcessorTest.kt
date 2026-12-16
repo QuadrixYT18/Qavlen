@@ -9,6 +9,7 @@ import com.tschuchort.compiletesting.JvmCompilationResult
 import com.tschuchort.compiletesting.KotlinCompilation
 import com.tschuchort.compiletesting.SourceFile
 import com.tschuchort.compiletesting.configureKsp
+import de.quadrixyt.qavlen.commands.CommandDiscovery
 import de.quadrixyt.qavlen.commands.CommandDispatcher
 import de.quadrixyt.qavlen.commands.CommandResult
 import de.quadrixyt.qavlen.commands.CommandSource
@@ -39,6 +40,17 @@ class CommandProcessorTest {
         configureKsp { symbolProcessorProviders += CommandSymbolProcessorProvider() }
     }.compile()
 
+    private fun discoverCommand(result: JvmCompilationResult, type: Class<*>): Any {
+        // compile-testing does not add KSP's generated resources to its class loader.
+        val classes = java.nio.file.Path.of(type.protectionDomain.codeSource.location.toURI())
+        val resources = classes.parent.resolve("ksp/sources/resources")
+        return java.net.URLClassLoader(arrayOf(resources.toUri().toURL()), result.classLoader).use { loader ->
+            CommandDiscovery.instances(loader, "coins").single().also {
+                assertEquals("coins", type.getMethod("getPrefix").invoke(it))
+            }
+        }
+    }
+
     private fun compileJava(source: String): Compilation =
         javac().withProcessors(CommandAnnotationProcessor()).compile(JavaFileObjects.forSourceString("test.CoinsCommand", source))
 
@@ -57,7 +69,7 @@ class CommandProcessorTest {
 
                 @Command("coins", aliases = ["money"], description = "Manage coins")
                 @Permission("coins.use")
-                class CoinsCommand {
+                class CoinsCommand(val prefix: String) {
                     val log = mutableListOf<String>()
 
                     @Execute
@@ -81,7 +93,8 @@ class CommandProcessorTest {
         assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
 
         val type = result.classLoader.loadClass("test.CoinsCommand")
-        val instance = type.getDeclaredConstructor().newInstance()
+        val instance = discoverCommand(result, type)
+        assertEquals(type, instance.javaClass)
         val dispatcher = CommandDispatcher()
         val definition = dispatcher.register(instance)
         val source = Source(setOf("coins.use", "coins.admin"))
@@ -171,6 +184,8 @@ class CommandProcessorTest {
         )
 
         assertEquals(Compilation.Status.SUCCESS, compilation.status(), compilation.diagnostics().joinToString("\n"))
+        val index = compilation.generatedFiles().single { it.name.replace('\\', '/').endsWith("META-INF/services/de.quadrixyt.qavlen.commands.CommandDescriptor") }
+        assertEquals("test.CoinsCommand_QavlenCommand", index.getCharContent(true).toString().trim())
         val generated = compilation.generatedSourceFile("test.CoinsCommand_QavlenCommand").get().getCharContent(true).toString()
         assertTrue(".argument(\"amount\", de.quadrixyt.qavlen.commands.ArgumentTypes.integer(1, 100), \"\")" in generated, generated)
         assertTrue(".optionalArgument(\"bonus\", types.resolve(java.lang.Integer.class), \"\")" in generated, generated)
