@@ -82,6 +82,8 @@ Minestom supports the same Kotlin syntax through `MinestomMenus.menu`.
 
 A title can be plain text, an Adventure component or a **translation key**. The title is rendered for the player who opens the menu, so one definition serves every language.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 private val shop = menus.menu("shop", "shop.title", rows = 3) {
     button(13, ItemStack.of(Material.DIAMOND)) {
@@ -90,6 +92,18 @@ private val shop = menus.menu("shop", "shop.title", rows = 3) {
     }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+var shop = menus.localizedBuilder("shop", "shop.title", 3)
+    .item(13, ItemStack.of(Material.DIAMOND), click -> {
+        messages.send(click.getPlayer(), "shop.balance", Map.of("coins", 250));
+        click.getSession().close();
+    }).build();
+```
+{% endtab %}
+{% endtabs %}
 
 MiniMessage and optional PlaceholderAPI placeholders work in titles and dialogs. See [Paper](paper.md) for language files.
 
@@ -97,6 +111,8 @@ MiniMessage and optional PlaceholderAPI placeholders work in titles and dialogs.
 
 `MenuLayout.fromPattern` takes nine characters per row: `.` is configurable content, `#` is a fixed decoration slot, and spaces or `-` are unused.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 val shopLayout = MenuLayout.fromPattern(
     "#########",
@@ -110,6 +126,24 @@ val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 4) {
     item(10, diamondItem) { click -> buy(click.player) }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+MenuLayout layout = MenuLayout.fromPattern(
+    "#########",
+    "#.......#",
+    "#.......#",
+    "###---###"
+);
+
+JavaMenuTemplate<Player, ItemStack> template = MenusApi.template(layout, builder ->
+    builder.item(10, diamondItem, click -> buy(click.getPlayer())));
+
+MenuSpec<Player, ItemStack> shop = MenusApi.builder("shop", Component.text("Shop"), template).build();
+```
+{% endtab %}
+{% endtabs %}
 
 Layouts reject rows of the wrong width, unsupported markers, overlapping slots and slot numbers outside the inventory. `MenuTemplate` reuses a layout and its items across definitions.
 
@@ -145,6 +179,8 @@ Item providers return `CompletionStage`, so slow data can load in the background
 
 ## Confirmation dialog
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 menus.showConfirmation(
     player,
@@ -156,3 +192,19 @@ menus.showConfirmation(
     { messages.send(player, "shop.cancelled") },
 )
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+menus.showConfirmation(
+    player,
+    messages.render(player, "shop.confirm.title"),
+    messages.render(player, "shop.confirm.message", Map.of("coins", 250)),
+    messages.render(player, "shop.confirm.yes"),
+    messages.render(player, "shop.confirm.no"),
+    () -> messages.send(player, "shop.purchased"),
+    () -> messages.send(player, "shop.cancelled")
+);
+```
+{% endtab %}
+{% endtabs %}

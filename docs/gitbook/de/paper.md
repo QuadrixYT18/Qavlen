@@ -88,10 +88,21 @@ public void onEnable() {
 
 Standarddateien in `src/main/resources` werden mit dem Class Loader des Plugins erzeugt und aktualisiert. Du brauchst kein `saveDefaultConfig()`.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 val messages = YamlConfig.load(dataPath.resolve("messages.yml"), javaClass.classLoader)
 player.sendMessage(messages.getComponent("welcome", "player" to player.name))
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+YamlConfig messages = YamlConfig.load(getDataPath().resolve("messages.yml"), getClass().getClassLoader());
+player.sendMessage(messages.getComponent("welcome", Map.of("player", player.getName())));
+```
+{% endtab %}
+{% endtabs %}
 
 ## Nachrichten und Sprachdateien
 

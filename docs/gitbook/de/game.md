@@ -144,17 +144,32 @@ Paper bereitet eine **Welt** vor, Minestom eine **Instanz**. Auf Folia müssen W
 
 Rufe `match.join(GamePlayerId(playerId))` auf, wenn die Plattform einen Spielerbeitritt meldet. Nutze den UUID-String des Spielers als ID. Der Aufruf liefert `false`, wenn das Spiel voll oder nicht beitretbar ist.
 
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+val playerId = GamePlayerId(player.uniqueId.toString())
+if (match.join(playerId)) {
+    platform.players.teleport(playerId, arena.spawnFor(0))
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
 ```java
 String playerId = player.getUniqueId().toString();
 if (GameInstanceJava.join(match, playerId)) {
     GamePlayerDirectoryJava.teleport(platform.getPlayers(), playerId, arena.spawnFor(0));
 }
 ```
+{% endtab %}
+{% endtabs %}
 
 ### 5. Countdown und Rundenstart
 
 Mit `autoStart` beginnt der Countdown bei `minPlayers`. Wenn er endet, wechselt der Zustand von `WAITING` zu `STARTING`. Rufe `match.begin()` auf, sobald dein Modus bereit ist. Es wechselt von `STARTING` zu `RUNNING`.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 match.listen { event ->
     if (event is GameEvent.StateChanged && event.current == GameState.STARTING) {
@@ -162,6 +177,40 @@ match.listen { event ->
     }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+match.listen(event -> {
+    if (event instanceof GameEvent.StateChanged changed
+            && changed.getCurrent() == GameState.STARTING) {
+        match.begin();
+    }
+});
+```
+{% endtab %}
+{% endtabs %}
+
+Willst du den Countdown selbst steuern (`autoStart = false`), startest du ihn von Hand. Der zurückgegebene `AutoCloseable` bricht ihn ab:
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+val countdown = match.startCountdown { remaining ->
+    logger.info("Starting in ${remaining.seconds}s")
+}
+// countdown.close() cancels it
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+AutoCloseable countdown = GameInstanceJava.startCountdown(match,
+    remaining -> getLogger().info("Starting in " + remaining.toSeconds() + "s"));
+// countdown.close() cancels it
+```
+{% endtab %}
+{% endtabs %}
 
 ### 6. Teams und Punkte
 
@@ -190,3 +239,27 @@ GameInstanceJava.addScore(match, playerId, 1);
 - `finishForTeam(teamId)` oder `finishForPlayer(playerId)` hält den Sieger fest und schließt das Match.
 - Ein beendetes Match erreicht `CLOSED`. Schließe Match oder Plattform beim Herunterfahren.
 - `match.reset()` setzt den logischen Zustand auf `WAITING` zurück. `arena.reset()` stellt Welt oder Instanz aus ihrer Vorlage wieder her. Das sind zwei getrennte Vorgänge.
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+match.finishForTeam(TeamId("red"))              // a team wins
+match.finishForPlayer(playerId)                // or a single player wins
+match.draw("Time ran out")                     // or nobody wins
+
+match.reset()          // logical state back to WAITING
+arena.reset()          // world or instance back to its template
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+GameInstanceJava.finishForTeam(match, "red");      // a team wins
+GameInstanceJava.finishForPlayer(match, playerId);  // or a single player wins
+match.draw("Time ran out");                         // or nobody wins
+
+match.reset();          // logical state back to WAITING
+arena.reset();          // world or instance back to its template
+```
+{% endtab %}
+{% endtabs %}
