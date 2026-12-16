@@ -452,47 +452,56 @@ private class PaperWorlds(private val plugin: Plugin) : GameWorldAccess {
             requireWorldName(name)
             require(Bukkit.getWorld(name) == null) { "Game world $name already exists" }
             require(Bukkit.getWorld(template) == null) { "Arena template $template must be offline before it can be copied" }
-            val source = java.io.File(Bukkit.getWorldContainer(), template)
-            require(source.isDirectory) { "Arena template $template does not exist" }
-            val destination = java.io.File(Bukkit.getWorldContainer(), name)
-            require(!destination.exists()) { "Game world directory $name already exists" }
-            source to destination
-        }.thenCompose { (source, destination) ->
-            CompletableFuture.runAsync {
-                source.copyRecursively(destination, overwrite = false)
-                java.io.File(destination, "uid.dat").delete()
-                java.io.File(destination, "session.lock").delete()
-            }.whenComplete { _, error -> if (error != null) destination.deleteRecursively() }.thenCompose {
-                mainFuture {
-                    Bukkit.createWorld(WorldCreator(name))?.let { PaperGameWorld(it, plugin) }
-                        ?: run {
-                            destination.deleteRecursively()
-                            error("Could not load cloned world $name")
-                        }
-                }
-            }
+            val files = arenaFiles()
+            val source = files.findTemplate(worldId(template))
+            val target = worldId(name)
+            files.requireUnused(target)
+            Triple(files, source, target)
+        }.thenCompose { (files, source, target) ->
+            CompletableFuture.runAsync { files.copy(source, target) }
+                .whenComplete { _, error -> if (error != null) files.delete(target) }
+                .thenCompose { mainFuture { loadClone(files, source, target) } }
         }
+
+    private fun loadClone(files: PaperArenaFiles, template: ArenaTemplate, target: WorldId): GameWorld {
+        var loaded: World? = null
+        return runCatching {
+            val world = Bukkit.createWorld(WorldCreator(target.name)) ?: error("Could not load cloned world ${target.name}")
+            loaded = world
+            files.requireAdopted(template, target, world.worldPath.toFile())
+            PaperGameWorld(world, plugin)
+        }.onFailure { failure ->
+            // Keep the files if the world cannot be unloaded: deleting them under a loaded world would corrupt it.
+            if (loaded?.let { Bukkit.unloadWorld(it, false) } != false) {
+                runCatching { files.delete(target) }.onFailure(failure::addSuppressed)
+            }
+        }.getOrThrow()
+    }
+
     override fun resetWorld(name: String, template: String): CompletableFuture<GameWorld> {
         requireWorldName(name)
         requireWorldName(template)
         require(!folia) {
             "Folia requires arena worlds to be reset by restarting with a preloaded clean world"
         }
-        return removeWorld(name).thenCompose { removed ->
-            if (!removed) {
-                return@thenCompose CompletableFuture.failedFuture(
-                    IllegalStateException("World $name could not be unloaded for reset"),
-                )
+        // The template is checked first, so that a broken template leaves the current arena untouched.
+        return mainFuture { arenaFiles().also { it.findTemplate(worldId(template)) } }.thenCompose { files ->
+            removeWorld(name).thenCompose { removed ->
+                if (!removed) {
+                    return@thenCompose CompletableFuture.failedFuture(
+                        IllegalStateException("World $name could not be unloaded for reset"),
+                    )
+                }
+                files.delete(worldId(name))
+                cloneWorld(template, name)
             }
-            val directory = java.io.File(Bukkit.getWorldContainer(), name)
-            if (directory.exists() && !directory.deleteRecursively()) {
-                return@thenCompose CompletableFuture.failedFuture(
-                    IllegalStateException("World directory $name could not be removed for reset"),
-                )
-            }
-            cloneWorld(template, name)
         }
     }
+
+    private fun arenaFiles() = PaperArenaFiles(Bukkit.getWorldContainer(), Bukkit.getServer().levelDirectory.toFile())
+
+    private fun worldId(name: String): WorldId = WorldCreator(name).key().let { WorldId(name, it.namespace, it.key) }
+
     private fun <T> mainFuture(action: () -> T): CompletableFuture<T> {
         val future = CompletableFuture<T>()
         PaperScheduler(plugin).global(Runnable { runCatching(action).fold(future::complete, future::completeExceptionally) })

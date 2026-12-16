@@ -110,6 +110,8 @@ var arena = platform.getArenas().prepare(arenaDefinition).join();
 
 Paper prepares a world; Minestom prepares an instance. Register an appropriate clean template if the arena must be reset between rounds. On Folia, worlds must be loaded before startup and dynamic world creation or removal is unavailable. See the [Paper and Folia limits](#platform-differences).
 
+On Paper, a template may be a Paper 26 dimension folder (with `region`) or a legacy world folder with `level.dat`. Place it at `<world container>/<name>` or `<level>/dimensions/minecraft/<name>`. Cloning fails with an error if the template cannot be used. It never overwrites existing world folders with the arena name.
+
 ### 4. Add players
 
 Call `match.join(GamePlayerId(playerId))` after the platform reports a player joining. Use the player's UUID string as the ID on Minecraft platforms. The join returns `false` if the game is full, not waiting, already contains that player, or an event listener cancels the join.
