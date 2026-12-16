@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](Inventory-and-Menus.md)
 
-Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.3, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
+Define a menu once and open a separate session for each player. Sessions hold navigation, page and component state. On Qavlen 0.6.4, use `platform("paper")` or `platform("minestom")` with `modules { menu() }` to select the matching adapter.
 
 The common API owns menu definitions, session state, navigation, layout validation, asynchronous item providers, reusable page sources, and timed item animation. Paper/Folia and Minestom adapters own native inventories, events, and player-thread scheduling.
 

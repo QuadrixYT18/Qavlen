@@ -15,7 +15,7 @@ Wähle im Gradle-Plugin `updater()`. Das Modul verwendet den HTTP-Client von Qav
 ```kotlin
 repositories { mavenCentral(); maven("https://jitpack.io") }
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-updater")
 }
 ```

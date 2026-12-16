@@ -9,7 +9,7 @@ Dieses Beispiel liest eine YAML-Datei in einer eigenständigen Anwendung. Für M
 Wende Qavlen in den Settings an und wähle im Projekt `config()`. Das Sprachplugin stellt die Kompilierung bereit. Qavlen ergänzt Repositories und die BOM.
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 rootProject.name = "qavlen-config-example"
 ```
 
@@ -57,7 +57,7 @@ Für Java verwende das Java- und Anwendungsplugin. Speichere die Klasse unter `s
 ```groovy
 // settings.gradle
 plugins {
-    id 'io.github.quadrixyt18.qavlen' version '0.6.3'
+    id 'io.github.quadrixyt18.qavlen' version '0.6.4'
 }
 rootProject.name = 'qavlen-config-example'
 ```

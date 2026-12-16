@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](Gradle-Plugin.md)
 
-Apply `io.github.quadrixyt18.qavlen` in settings to configure repositories and in a JVM project to select platform and library dependencies. The release version here is `0.6.3`. See the [Paper quickstart](Paper-Quickstart-EN.md) for a complete application layout and build.
+Apply `io.github.quadrixyt18.qavlen` in settings to configure repositories and in a JVM project to select platform and library dependencies. The release version here is `0.6.4`. See the [Paper quickstart](Paper-Quickstart-EN.md) for a complete application layout and build.
 
 Apply Qavlen once in `settings.gradle(.kts)`. The settings plugin automatically
 applies the project plugin to each project, so `qavlen { ... }` is available
@@ -12,7 +12,7 @@ without a second Qavlen plugin declaration.
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 
 // Keep your existing mode and repository definitions here.
 dependencyResolutionManagement {
@@ -179,7 +179,7 @@ For every configuration used by selected modules, the plugin adds `qavlen-bom` a
 
 ```kotlin
 dependencies {
-    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.4"))
     implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
 }
 ```
@@ -223,7 +223,7 @@ Groovy uses the same plugin ID and settings extension:
 
 ```groovy
 // settings.gradle
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.3' }
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.4' }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
 }

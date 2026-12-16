@@ -2,14 +2,14 @@
 
 **Deutsch** · [English](Paper-Quickstart-EN.md)
 
-Dieses Beispiel erstellt mit JDK 25, Paper 26.3 und Qavlen 0.6.3 ein Plugin, das YAML lädt. Verwende den Gradle Wrapper. Die neuen Funktionen zur Übersetzung und zum Dateinamen erfordern einen Build von Qavlen mit diesen Änderungen.
+Dieses Beispiel erstellt mit JDK 25, Paper 26.3 und Qavlen 0.6.4 ein Plugin, das YAML lädt. Verwende den Gradle Wrapper. Die neuen Funktionen zur Übersetzung und zum Dateinamen erfordern einen Build von Qavlen mit diesen Änderungen.
 
 ## 1. Qavlen in den Settings anwenden
 
 Erstelle `settings.gradle.kts`. Das Plugin ergänzt die benötigten Maven-Repositories. Du kannst `FAIL_ON_PROJECT_REPOS` beibehalten.
 
 ```kotlin
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 rootProject.name = "example-paper"
 ```
 
@@ -43,7 +43,7 @@ qavlen {
 
 ## 3. Plugin-Klasse hinzufügen
 
-Lege die Java- oder Kotlin-Klasse im passenden Quellordner ab. Dieses Beispiel verwendet Papers `JavaPlugin`. Für automatisch entdeckte Dienste und Listener kannst du im Entwicklungsstand 0.6.3-SNAPSHOT `QavlenPaperPlugin` mit `onQavlenEnable` und `onQavlenDisable` verwenden.
+Lege die Java- oder Kotlin-Klasse im passenden Quellordner ab. Dieses Beispiel verwendet Papers `JavaPlugin`. Für automatisch entdeckte Dienste und Listener kannst du im Entwicklungsstand 0.6.4-SNAPSHOT `QavlenPaperPlugin` mit `onQavlenEnable` und `onQavlenDisable` verwenden.
 
 ```java
 package example;

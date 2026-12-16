@@ -16,7 +16,7 @@ command processing. Do not add a separate KSP plugin declaration:
 
 ```kotlin
 // settings.gradle.kts
-plugins { id("io.github.quadrixyt18.qavlen") version "0.6.3" }
+plugins { id("io.github.quadrixyt18.qavlen") version "0.6.4" }
 ```
 
 ```kotlin
