@@ -1,0 +1,19 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+site:
+  title: Qavlen Docs
+  structure:
+    - type: space
+      key: space-1
+      title: English
+      path: documentation
+      default: true
+      content:
+        directory: ./en
+        language: en
+    - type: space
+      key: space-2
+      title: Deutsch
+      path: deutsch
+      content:
+        directory: ./de
+        language: de
