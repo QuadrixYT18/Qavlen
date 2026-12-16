@@ -102,6 +102,101 @@ Die installierte Version ist ein einfacher String: Auf Paper nimmst du `pluginMe
 
 `SemanticVersion` vergleicht Versionen nach ihren Zahlen, nie als Text. `1.10.0` ist also neuer als `1.9.0`.
 
-## Updates installieren
+## Automatische Updates auf Paper und Folia
 
-Auf **Paper und Folia** wird der native Update-Ordner beim Neustart genutzt. **Velocity, Minestom und JDA** brauchen einen Launcher, der die bereitgestellte Datei nach dem Ende der JVM installiert. Aktiviere Downloads und Staging ausdrücklich über `UpdateWorkflow`.
+`PaperUpdates` ist der **einfache Weg**, ein Paper- oder Folia-Plugin aktuell zu halten. Es nimmt die installierte Version aus deiner `plugin.yml`, findet die eigene JAR deines Plugins und nutzt Papers normalen Update-Ordner. Du musst also nie Dateien von Hand austauschen.
+
+{% hint style="info" %}
+Wähle `platform("paper")` und `modules { updater() }` (Gradle) oder füge `qavlen-updater` hinzu (Maven). `PaperUpdates` liegt im Paket `de.quadrixyt.qavlen.updater.paper`.
+{% endhint %}
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+class MyPlugin : JavaPlugin() {
+    private var updates: UpdateWorkflow? = null
+
+    override fun onEnable() {
+        val checkerOptions = UpdateOptions.builder()
+            .assetPattern("""MyPlugin-.+\.jar""")   // welche Release-Datei das Plugin ist
+            .build()
+
+        updates = PaperUpdates.github(this, "owner/my-plugin", checkerOptions) { options ->
+            options.autoDownload(true)                  // neue Releases herunterladen
+                .installOnRestart(true)                 // für den nächsten Neustart bereitstellen
+                .checkInterval(Duration.ofMinutes(30))
+                .backupDirectory(dataPath.resolve("update-backups"), 3)
+        }.also(UpdateWorkflow::start)
+    }
+
+    override fun onDisable() {
+        updates?.close()
+        updates = null
+    }
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public final class MyPlugin extends JavaPlugin {
+    private UpdateWorkflow updates;
+
+    @Override
+    public void onEnable() {
+        UpdateOptions checkerOptions = UpdateOptions.builder()
+            .assetPattern("MyPlugin-.+\\.jar")        // welche Release-Datei das Plugin ist
+            .build();
+
+        updates = PaperUpdates.github(this, "owner/my-plugin", checkerOptions, options -> {
+            options.autoDownload(true)                  // neue Releases herunterladen
+                .installOnRestart(true)                 // für den nächsten Neustart bereitstellen
+                .checkInterval(Duration.ofMinutes(30))
+                .backupDirectory(getDataPath().resolve("update-backups"), 3);
+        });
+        updates.start();
+    }
+
+    @Override
+    public void onDisable() {
+        if (updates != null) {
+            updates.close();
+            updates = null;
+        }
+    }
+}
+```
+{% endtab %}
+{% endtabs %}
+
+### Was passiert
+
+1. **Prüfen:** Alle `checkInterval` fragt der Workflow GitHub Releases nach einer neueren Version als der in deiner `plugin.yml`.
+2. **Herunterladen:** Mit `autoDownload(true)` wird die passende Release-Datei (`assetPattern`) in den Datenordner deines Plugins geladen (`.qavlen-updates`).
+3. **Validieren:** Bevor etwas bereitgestellt wird, wird geprüft, dass die Datei eine Plugin-JAR für **dieses** Plugin ist, passend zur Version und zum Server, auf dem sie läuft (auch Folia).
+4. **Bereitstellen:** Mit `installOnRestart(true)` wird die JAR in Papers Update-Ordner (`settings.update-folder`) kopiert. Im Log steht `Staged an update for the next regular server start`.
+5. **Ersetzen:** Beim **nächsten regulären Neustart** ersetzt Paper die alte JAR durch die neue. Niemand muss `plugins/` anfassen.
+6. **Prüfen:** Nach dem Neustart bestätigt Qavlen, dass die neue Version installiert ist (`Verified installed update ...`). Eine Kopie der ersetzten JAR bleibt im Backup-Ordner, hier die letzten 3.
+
+{% hint style="warning" %}
+**Standardmäßig passiert nichts.** Ohne `autoDownload(true)` und `installOnRestart(true)` prüft der Workflow nur. Das Update wird beim nächsten regulären Neustart angewendet, nie während der Server läuft. Ist Papers Update-Ordner deaktiviert (`settings.update-folder`), schlägt das Bereitstellen mit einer klaren Fehlermeldung fehl.
+{% endhint %}
+
+### Andere Quellen und eigene JAR
+
+- Nutze `PaperUpdates.workflow(plugin, checker) { ... }` mit jedem anderen [Anbieter](#anbieter) (Modrinth, Hangar, HTTP-Feed). Die Version des Checkers muss zur installierten Plugin-Version passen.
+- `PaperUpdates.stageLocal(plugin, jar)` validiert eine JAR, die du schon auf der Platte hast, und stellt sie für den nächsten Neustart bereit. Es schreibt sofort auf die Platte, und du musst der Quelle der Datei vertrauen.
+
+### Nur prüfen
+
+Willst du Admins nur mitteilen, dass es ein Update gibt, nutzt du den `UpdateChecker` von oben und aktivierst `autoDownload` nicht.
+
+## Andere Plattformen
+
+Velocity, Minestom und JDA haben keinen Paper-Update-Ordner. Der Workflow schreibt ein **Stage-Manifest** (`<artifactName>.qavlen-update.properties` im Staging-Ordner). Starte den Installer aus deinem Launcher als **eigenen Java-Prozess, nachdem die JVM beendet ist** und bevor sie wieder startet:
+
+```text
+java -cp "<updater-classpath>" de.quadrixyt.qavlen.updater.UpdateInstallerMain "<manifest>" "<installation-root>" "<expected-target>"
+```
+
+Nutze im Classpath das Pfadtrennzeichen deines Betriebssystems und halte Staging, Backup, Ziel und Manifest an Orten, die dein Deployment-Nutzer beschreiben darf. Unveränderliche Docker-Images brauchen einen Launcher oder ein Volume, das Neustarts überlebt.

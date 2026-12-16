@@ -1,35 +1,88 @@
 ---
 icon: house
+description: Modular Java and Kotlin library for Paper, Folia, Velocity, Minestom and Discord.
 ---
 
 # Qavlen
 
-Qavlen is a modular library for **Java and Kotlin**. You pick only the building blocks you need: configuration, commands, menus, games, databases, caching, HTTP clients and update checks. Ready-made integrations exist for **Paper/Folia, Velocity, Minestom and Discord (JDA)**.
+**Build Minecraft plugins, servers and Discord bots from small, optional building blocks.** Qavlen gives Java and Kotlin projects configuration, commands, menus, games, databases, caching, HTTP clients and update checks. You pick only what you need.
 
 {% hint style="info" %}
-Current release: **0.6.3** · Java **25** · Gradle **9.9.1**
+Current release **0.6.3** · Java **25** · Gradle **9.9.1** · Apache License 2.0
 {% endhint %}
 
-## What do you want to do?
+## Start here
 
-| I want to… | Start here |
-| --- | --- |
-| Set up my build with `build.gradle.kts`, `build.gradle` or `pom.xml` | [Setting up](setting-up.md) |
-| Build my first Paper or Folia plugin | [Quickstart: Paper plugin](quickstart.md) |
-| See which modules exist and what each one does | [Module overview](modules.md) |
-| Use Qavlen from Java or from Kotlin | [Java and Kotlin](java-and-kotlin.md) |
-| Check versions and requirements | [Compatibility](compatibility.md) |
+<table data-view="cards"><thead><tr><th></th><th></th><th data-hidden data-card-target data-type="content-ref"></th></tr></thead><tbody><tr><td><strong>Setting up</strong></td><td>Add Qavlen with the Gradle plugin, or without it. Gradle and Maven.</td><td><a href="setting-up.md">setting-up.md</a></td></tr><tr><td><strong>Quickstart</strong></td><td>Build and run your first Paper plugin in four steps.</td><td><a href="quickstart.md">quickstart.md</a></td></tr><tr><td><strong>Module overview</strong></td><td>Which modules exist, what they do and which ones you need.</td><td><a href="modules.md">modules.md</a></td></tr><tr><td><strong>Java and Kotlin</strong></td><td>The same API in both languages, side by side.</td><td><a href="java-and-kotlin.md">java-and-kotlin.md</a></td></tr></tbody></table>
 
-## How Qavlen is organized
+## A first look
 
-Qavlen consists of **16 modules**. Every module is optional. The [Gradle plugin](setting-up.md) selects modules for you, adds the matching platform adapters and keeps all versions in sync through the **BOM**. Without the plugin you add the modules yourself, in Gradle or Maven.
+Define a command once. It runs on Paper, Velocity and Discord.
 
-```text
-Your project
-  ├── platform   →  paper · velocity · minestom · jda · standalone
-  └── modules    →  config · commands · menu · game · storage · cache · network · updater
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+class MyPlugin : QavlenPaperPlugin()
+
+@Command("hello")
+class HelloCommand {
+
+    @Execute
+    fun hello(source: CommandSource) {
+        source.sendMessage("Hello!")
+    }
+}
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public final class MyPlugin extends QavlenPaperPlugin {
+}
+
+@Command(name = "hello")
+public final class HelloCommand {
+
+    @Execute
+    public void hello(CommandSource source) {
+        source.sendMessage("Hello!");
+    }
+}
+```
+{% endtab %}
+{% endtabs %}
+
+## What you get
+
+| I want to… | Module | Page |
+| --- | --- | --- |
+| Read and save config files safely | `config` | [Config](config.md) |
+| Write commands once for every platform | `commands` | [Commands](commands.md) |
+| Open inventory menus per player | `menu` | [Menu](menu.md) |
+| Run matches, arenas and rounds | `game` | [Game framework](game.md) |
+| Talk to MariaDB, PostgreSQL, SQLite or MongoDB | `storage` | [Storage](storage.md) |
+| Cache values locally or in Redis | `cache` | [Cache](cache.md) |
+| Call REST APIs | `network` | [Network](network.md) |
+| Check for and install plugin updates | `updater` | [Updater](updater.md) |
+
+## Your platform
+
+| Platform | Page |
+| --- | --- |
+| Paper and Folia | [Paper and Folia](paper.md) |
+| Velocity proxy | [Velocity](velocity.md) |
+| Minestom server | [Minestom](minestom.md) |
+| Discord bot | [JDA (Discord)](jda.md) |
+| Plain JVM application | [Setting up](setting-up.md) |
+
+## Why Qavlen
+
+- **One definition, many platforms:** commands and menus are written once and adapted to Paper, Velocity, Minestom and Discord.
+- **No reflection at runtime:** annotations are checked while you compile, and the generated code calls your methods directly.
+- **Safe by default:** config files are written atomically, broken files are never overwritten, and blocking database calls can be forbidden on the main thread.
+- **Opt-in everything:** every module is optional, and nothing is downloaded or installed unless you enable it.
+- **Java and Kotlin:** both are first-class, and every example shows both.
 
 ## Source code
 
-The source code lives at [github.com/QuadrixYT18/Qavlen](https://github.com/QuadrixYT18/Qavlen). Qavlen is licensed under the Apache License 2.0.
+The code lives at [github.com/QuadrixYT18/Qavlen](https://github.com/QuadrixYT18/Qavlen).

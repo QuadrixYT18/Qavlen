@@ -1,23 +1,226 @@
 ---
 icon: screwdriver-wrench
+description: Qavlen in ein Gradle- oder Maven-Projekt einbinden, mit oder ohne Gradle-Plugin.
 ---
 
 # Einrichtung
 
-Diese Seite beschreibt, wie du Qavlen in dein eigenes Projekt einbindest, mit Gradle oder Maven. Wähle unten in den Tabs deine Build-Datei.
+Diese Seite zeigt, wie du Qavlen in dein eigenes Projekt einbindest. Es gibt **zwei Wege**. Wähle einen und dann in den Tabs deine Build-Datei.
 
-{% hint style="success" %}
-**Empfehlung:** Nutze das Gradle-Plugin (`build.gradle.kts` oder `build.gradle`). Es richtet Repositories, BOM, Plattform-API, Befehlsverarbeitung, `plugin.yml` und Shadow-Packaging für dich ein. Bei Maven machst du diese Schritte selbst.
-{% endhint %}
-
-## Qavlen zu deinem Projekt hinzufügen
+| | Weg A: Gradle-Plugin | Weg B: ohne Plugin |
+| --- | --- | --- |
+| Build-Tool | Gradle (`build.gradle.kts` oder `build.gradle`) | Gradle oder Maven (`pom.xml`) |
+| Aufwand | Sehr gering: ein paar Zeilen | Höher: du verdrahtest alles selbst |
+| Repositories, BOM, Plattform-API | Werden für dich hinzugefügt | Du fügst sie hinzu |
+| Befehlsverarbeitung (Annotationen) | Automatisch | Du fügst den Prozessor hinzu |
+| `plugin.yml` und Shadow-Jar | Werden für dich erzeugt | Du lieferst und baust sie selbst |
+| Am besten für | Neue Projekte (**empfohlen**) | Bestehende Builds, Maven, volle Kontrolle |
 
 Aktuelle Version: **0.6.3** · Du brauchst **JDK 25**.
 
-{% tabs %}
-{% tab title="pom.xml" %}
-Ein Qavlen-Maven-Plugin gibt es nicht. Du importierst die **BOM** und deklarierst die gewünschten Module. Alle Artefakte kommen von **JitPack**.
+## Weg A: mit dem Gradle-Plugin
 
+Wende das Plugin **einmal** in der Settings-Datei an. Es fügt die Repositories hinzu, importiert die BOM, ergänzt die Plattform-API und die passenden Menü- und Spiel-Adapter und richtet Befehlsverarbeitung, `plugin.yml` und Shadow-Packaging ein.
+
+{% tabs %}
+{% tab title="build.gradle.kts" %}
+`settings.gradle.kts`
+
+```kotlin
+plugins {
+    id("io.github.quadrixyt18.qavlen") version "0.6.3"
+}
+
+rootProject.name = "my-project"
+```
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+    java
+}
+
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
+
+qavlen {
+    platform("paper", "26.3")   // [PLATTFORM]
+    modules {
+        config()               // [MODUL]
+        commands()
+    }
+}
+```
+{% endtab %}
+
+{% tab title="build.gradle" %}
+`settings.gradle`
+
+```groovy
+plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.3' }
+rootProject.name = 'my-project'
+```
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+
+qavlen {
+    platform 'paper', '26.3'   // [PLATTFORM]
+    modules {
+        config()               // [MODUL]
+        commands()
+    }
+}
+```
+{% endtab %}
+{% endtabs %}
+
+Das war alles. Führe `./gradlew assemble` aus und setze das `-all.jar` ein.
+
+Dabei ist `[PLATTFORM]` eine der folgenden:
+
+| Plattform | Gradle | Details |
+| --- | --- | --- |
+| Paper | `platform("paper")` | [Paper und Folia](paper.md) |
+| Folia | `platform("folia")` | Gleicher Adapter wie Paper |
+| Velocity | `platform("velocity")` | [Velocity](velocity.md) |
+| Minestom | `platform("minestom")` | [Minestom](minestom.md) |
+| JDA | `platform("jda")` | [JDA](jda.md) |
+| Standalone JVM | `platform("standalone")` | Normale JVM-Anwendung |
+
+Und `[MODUL]` ist eines der folgenden (siehe [Modulübersicht](modules.md)):
+
+| Gradle | Was es macht |
+| --- | --- |
+| `core()` | Hilfsfunktionen, Dienste, Aufgaben |
+| `config()` | Konfigdateien, Übersetzungen, JSON |
+| `commands()` | Befehle und Annotationen |
+| `storage("mariadb")` | JDBC und Migrationen (auch `postgresql`, `sqlite`, `h2`, `none` möglich) |
+| `storageSqlite()` | Eingebettetes SQLite |
+| `storageMongodb()` | MongoDB |
+| `cache()` / `redis()` | Lokaler Cache / Redis-Cache |
+| `network()` | HTTP/JSON-Client |
+| `updater()` | Update-Prüfung und automatische Paper-Updates |
+| `menu()` | Inventar-Menüs |
+| `game()` | Spiele und Arenen |
+
+Für Kotlin ersetzt du `java` durch `kotlin("jvm") version "2.4.21"` (Groovy: `id 'org.jetbrains.kotlin.jvm' version '2.4.21'`). Ein KSP-Plugin fügst du **nicht** hinzu, Qavlen wendet seine getestete Version selbst an.
+
+### Nützliche Optionen
+
+| Ziel | Einstellung |
+| --- | --- |
+| Eigenen Maven-Mirror nutzen | `qavlenRepositories { libraryRepository.set("https://maven.example.org/qavlen") }` in den Settings |
+| Repositories selbst verwalten | `qavlen.manageRepositories=false` in `gradle.properties` |
+| Jar selbst verpacken | `qavlen { autoShadow.set(false) }` |
+| Andere Paper-API-Version | `platformApi.set("io.papermc.paper:paper-api:DEINE_VERSION")` vor `platform(...)` |
+| Automatische Befehlserkennung abschalten | `automaticDiscovery.set(false)` vor `platform(...)` |
+| Anderer Scope als `implementation` | `module("core", "api")` (braucht `java-library`) |
+
+### Nützliche Tasks
+
+| Task | Was er macht |
+| --- | --- |
+| `./gradlew assemble` | Baut das (geshadete) Plugin-Jar |
+| `./gradlew qavlenCheck` | Prüft deine Qavlen-Konfiguration |
+| `./gradlew qavlenVerifyJar` | Untersucht das gebaute Jar |
+| `./gradlew runServer` / `runFolia` / `runVelocity` | Startet einen lokalen Server oder Proxy |
+
+## Weg B: ohne das Gradle-Plugin
+
+Du importierst die **BOM** und deklarierst die Module als normale Abhängigkeiten. Alle Qavlen-Artefakte kommen von **JitPack** unter der Gruppe `com.github.QuadrixYT18.Qavlen`. Die BOM trägt die Version (`v0.6.3`, der JitPack-Tag), die Module selbst brauchen keine Version.
+
+{% tabs %}
+{% tab title="build.gradle.kts" %}
+`settings.gradle.kts`
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.QuadrixYT18.Qavlen") }
+        }
+        maven("https://repo.papermc.io/repository/maven-public/") // Paper / Velocity
+    }
+}
+```
+
+`build.gradle.kts`
+
+```kotlin
+plugins {
+    java
+}
+
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
+
+dependencies {
+    implementation(platform("com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3"))
+
+    // [PLATTFORM] und [MODUL]: Artefaktnamen ohne Version
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-paper")
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-config")
+    implementation("com.github.QuadrixYT18.Qavlen:qavlen-commands")
+
+    // Plattform-API: der Server liefert sie zur Laufzeit
+    compileOnly("io.papermc.paper:paper-api:26.3.build.256-stable")
+
+    // Befehls-Annotationen (Java). Nie als implementation.
+    annotationProcessor("com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.3")
+}
+```
+{% endtab %}
+
+{% tab title="build.gradle" %}
+`settings.gradle`
+
+```groovy
+dependencyResolutionManagement {
+    repositories {
+        mavenCentral()
+        maven {
+            url 'https://jitpack.io'
+            content { includeGroup 'com.github.QuadrixYT18.Qavlen' }
+        }
+        maven { url 'https://repo.papermc.io/repository/maven-public/' } // Paper / Velocity
+    }
+}
+```
+
+`build.gradle`
+
+```groovy
+plugins {
+    id 'java'
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
+
+dependencies {
+    implementation platform('com.github.QuadrixYT18.Qavlen:qavlen-bom:v0.6.3')
+
+    // [PLATTFORM] und [MODUL]: Artefaktnamen ohne Version
+    implementation 'com.github.QuadrixYT18.Qavlen:qavlen-paper'
+    implementation 'com.github.QuadrixYT18.Qavlen:qavlen-config'
+    implementation 'com.github.QuadrixYT18.Qavlen:qavlen-commands'
+
+    // Plattform-API: der Server liefert sie zur Laufzeit
+    compileOnly 'io.papermc.paper:paper-api:26.3.build.256-stable'
+
+    // Befehls-Annotationen (Java). Nie als implementation.
+    annotationProcessor 'com.github.QuadrixYT18.Qavlen:qavlen-commands-processor:v0.6.3'
+}
+```
+{% endtab %}
+
+{% tab title="pom.xml" %}
 ```xml
 <properties>
   <maven.compiler.release>25</maven.compiler.release>
@@ -48,218 +251,76 @@ Ein Qavlen-Maven-Plugin gibt es nicht. Du importierst die **BOM** und deklariers
 </dependencyManagement>
 
 <dependencies>
-  <!-- Dein Plattform-Modul hier eintragen -->
+  <!-- [PLATTFORM] und [MODUL]: keine Version nötig, die BOM liefert sie -->
   <dependency>
     <groupId>com.github.QuadrixYT18.Qavlen</groupId>
-    <artifactId>qavlen-[PLATTFORM]</artifactId>
+    <artifactId>qavlen-paper</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>com.github.QuadrixYT18.Qavlen</groupId>
+    <artifactId>qavlen-config</artifactId>
+  </dependency>
+  <dependency>
+    <groupId>com.github.QuadrixYT18.Qavlen</groupId>
+    <artifactId>qavlen-commands</artifactId>
   </dependency>
 
-  <!-- Die Module, die du brauchst -->
+  <!-- Plattform-API: der Server liefert sie zur Laufzeit -->
   <dependency>
-    <groupId>com.github.QuadrixYT18.Qavlen</groupId>
-    <artifactId>qavlen-[MODUL]</artifactId>
+    <groupId>io.papermc.paper</groupId>
+    <artifactId>paper-api</artifactId>
+    <version>26.3.build.256-stable</version>
+    <scope>provided</scope>
   </dependency>
 </dependencies>
-```
 
-Die Modul-Artefakte beziehen ihre Version aus der BOM. Nur die BOM trägt `v0.6.3` (den JitPack-Tag).
-{% endtab %}
-
-{% tab title="build.gradle" %}
-Wende das Plugin **einmal** in `settings.gradle` an:
-
-```groovy
-plugins { id 'io.github.quadrixyt18.qavlen' version '0.6.3' }
-rootProject.name = 'my-project'
-```
-
-Wähle dann Plattform und Module in `build.gradle`:
-
-```groovy
-plugins {
-    id 'java'
-}
-
-java { toolchain.languageVersion = JavaLanguageVersion.of(25) }
-
-qavlen {
-    platform 'paper', '26.3'   // [PLATTFORM]
-    modules {
-        config()               // [MODUL]
-        commands()
-    }
-}
-```
-{% endtab %}
-
-{% tab title="build.gradle.kts" %}
-Wende das Plugin **einmal** in `settings.gradle.kts` an:
-
-```kotlin
-plugins {
-    id("io.github.quadrixyt18.qavlen") version "0.6.3"
-}
-
-rootProject.name = "my-project"
-```
-
-Wähle dann Plattform und Module in `build.gradle.kts`:
-
-```kotlin
-plugins {
-    java
-}
-
-java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) }
-
-qavlen {
-    platform("paper", "26.3")   // [PLATTFORM]
-    modules {
-        config()               // [MODUL]
-        commands()
-    }
-}
+<build>
+  <plugins>
+    <!-- Befehls-Annotationen (Java). Nie als normale Abhängigkeit. -->
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-compiler-plugin</artifactId>
+      <configuration>
+        <annotationProcessorPaths>
+          <path>
+            <groupId>com.github.QuadrixYT18.Qavlen</groupId>
+            <artifactId>qavlen-commands-processor</artifactId>
+            <version>v0.6.3</version>
+          </path>
+        </annotationProcessorPaths>
+      </configuration>
+    </plugin>
+  </plugins>
+</build>
 ```
 {% endtab %}
 {% endtabs %}
 
-Dabei ist `[PLATTFORM]` eine der folgenden:
+### Das machst du ohne Plugin selbst
 
-| Plattform | Gradle | Maven-Artefakt | Details |
-| --- | --- | --- | --- |
-| Paper | `platform("paper")` | `qavlen-paper` | [Paper und Folia](paper.md) |
-| Folia | `platform("folia")` | `qavlen-paper` | Gleicher Adapter wie Paper |
-| Velocity | `platform("velocity")` | `qavlen-velocity` | [Velocity](velocity.md) |
-| Minestom | `platform("minestom")` | `qavlen-menu-minestom` / `qavlen-game-minestom` | [Minestom](minestom.md) |
-| JDA | `platform("jda")` | `qavlen-jda` | [JDA](jda.md) |
-| Standalone JVM | `platform("standalone")` | keins | Normale JVM-Anwendung |
+| Aufgabe | Was zu tun ist |
+| --- | --- |
+| Plattform-API | Paper und Velocity: `compileOnly` / Maven `provided`. Minestom und JDA: normale Abhängigkeit. Siehe Tabelle unten. |
+| Menü- und Spiel-Adapter | Den Adapter für deine Plattform selbst hinzufügen: `qavlen-menu-paper`, `qavlen-menu-minestom`, `qavlen-game-paper`, `qavlen-game-minestom`. |
+| Datenbanktreiber | Den JDBC-Treiber (zum Beispiel MariaDB oder PostgreSQL) selbst hinzufügen. |
+| `plugin.yml` | In `src/main/resources` selbst schreiben. |
+| Packaging | Qavlen in dein Jar bündeln (Shadow bei Gradle, Maven Shade bei Maven), relocaten und dieses Jar einsetzen. |
+| Befehlsverarbeitung (Kotlin) | Der Prozessor läuft mit KSP, das du mit Gradle einrichtest (`ksp("...qavlen-commands-processor:v0.6.3")`). Bei Maven [registrierst du Befehle stattdessen im Code](commands.md). |
 
-Und `[MODUL]` ist eines der folgenden (Details in der [Modulübersicht](modules.md)):
+### Plattform-APIs
 
-| Gradle | Maven-Artefakt | Was es macht |
+| Plattform | Maven-Koordinaten | Scope |
 | --- | --- | --- |
-| `core()` | `qavlen-core` | Hilfsfunktionen, Dienste, Aufgaben |
-| `config()` | `qavlen-config` | Konfigdateien, Übersetzungen, JSON |
-| `commands()` | `qavlen-commands` | Befehle und Annotationen |
-| `storage("mariadb")` | `qavlen-storage` | JDBC und Migrationen |
-| `storageSqlite()` | `qavlen-storage-sqlite` | Eingebettetes SQLite |
-| `storageMongodb()` | `qavlen-storage-mongodb` | MongoDB |
-| `cache()` | `qavlen-cache` | Lokaler Cache |
-| `redis()` | `qavlen-cache-redis` | Redis-Cache |
-| `network()` | `qavlen-network` | HTTP/JSON-Client |
-| `updater()` | `qavlen-updater` | Update-Prüfung |
-| `menu()` | `qavlen-menu` (+ Adapter) | Inventar-Menüs |
-| `game()` | `qavlen-game-api` (+ Adapter) | Spiele und Arenen |
+| Paper / Folia | `io.papermc.paper:paper-api:26.3.build.256-stable` | `compileOnly` / `provided` |
+| Velocity | `com.velocitypowered:velocity-api:4.3.1` | `compileOnly` / `provided` |
+| Minestom | `net.minestom:minestom:2026.12.07b-26.3` | `implementation` / compile |
+| JDA | `net.dv8tion:JDA:6.7.0` | `implementation` / compile |
 
-{% hint style="info" %}
-Bei Gradle werden die **Adapter** für Menüs und Spiele (`qavlen-menu-paper`, `qavlen-game-minestom`, ...) **automatisch** aus deiner Plattform gewählt. Bei Maven fügst du den passenden Adapter selbst hinzu.
-{% endhint %}
-
-## Plattform-APIs
-
-Qavlen bündelt keine Server-APIs. Gradle fügt Paper und Velocity als `compileOnly` für dich hinzu. Bei Maven, oder für Minestom und JDA, deklarierst du sie selbst:
-
-{% tabs %}
-{% tab title="pom.xml" %}
-```xml
-<!-- Paper / Folia -->
-<dependency>
-  <groupId>io.papermc.paper</groupId>
-  <artifactId>paper-api</artifactId>
-  <version>26.3.build.256-stable</version>
-  <scope>provided</scope>
-</dependency>
-
-<!-- Velocity -->
-<dependency>
-  <groupId>com.velocitypowered</groupId>
-  <artifactId>velocity-api</artifactId>
-  <version>4.3.1</version>
-  <scope>provided</scope>
-</dependency>
-
-<!-- Minestom / JDA: normaler Compile-Scope -->
-<dependency>
-  <groupId>net.minestom</groupId>
-  <artifactId>minestom</artifactId>
-  <version>2026.12.07b-26.3</version>
-</dependency>
-<dependency>
-  <groupId>net.dv8tion</groupId>
-  <artifactId>JDA</artifactId>
-  <version>6.7.0</version>
-</dependency>
-```
-{% endtab %}
-
-{% tab title="build.gradle" %}
-```groovy
-dependencies {
-    // Paper und Velocity fügt Qavlen als compileOnly hinzu.
-    // Minestom und JDA deklarierst du selbst:
-    implementation 'net.minestom:minestom:2026.12.07b-26.3'
-    implementation 'net.dv8tion:JDA:6.7.0'
-}
-```
-{% endtab %}
-
-{% tab title="build.gradle.kts" %}
-```kotlin
-dependencies {
-    // Paper und Velocity fügt Qavlen als compileOnly hinzu.
-    // Minestom und JDA deklarierst du selbst:
-    implementation("net.minestom:minestom:2026.12.07b-26.3")
-    implementation("net.dv8tion:JDA:6.7.0")
-}
-```
-{% endtab %}
-{% endtabs %}
-
-## Optional: Kotlin und Befehlsverarbeitung
-
-Befehle nutzen Annotationen, die beim Build geprüft werden. Mit dem Gradle-Plugin passiert das automatisch (javac für Java, Qavlens verwaltetes KSP für Kotlin). Ein KSP-Plugin fügst du **nicht** selbst hinzu.
-
-{% tabs %}
-{% tab title="pom.xml" %}
-Für Java trägst du den Prozessor im Compiler-Plugin ein. Nie als normale Abhängigkeit.
-
-```xml
-<plugin>
-  <groupId>org.apache.maven.plugins</groupId>
-  <artifactId>maven-compiler-plugin</artifactId>
-  <configuration>
-    <annotationProcessorPaths>
-      <path>
-        <groupId>com.github.QuadrixYT18.Qavlen</groupId>
-        <artifactId>qavlen-commands-processor</artifactId>
-        <version>v0.6.3</version>
-      </path>
-    </annotationProcessorPaths>
-  </configuration>
-</plugin>
-```
-{% endtab %}
-
-{% tab title="build.gradle" %}
-```groovy
-plugins {
-    id 'org.jetbrains.kotlin.jvm' version '2.4.21' // statt 'java', für Kotlin
-}
-```
-{% endtab %}
-
-{% tab title="build.gradle.kts" %}
-```kotlin
-plugins {
-    kotlin("jvm") version "2.4.21" // statt java, für Kotlin
-}
-```
-{% endtab %}
-{% endtabs %}
+Mit dem Plugin (Weg A) werden Paper und Velocity für dich hinzugefügt. Minestom und JDA deklarierst du immer selbst.
 
 ## Beispiel
 
-Ein minimales Paper-Plugin mit Qavlen:
+Ein minimales Paper-Plugin mit Qavlen, gültig für beide Wege:
 
 {% tabs %}
 {% tab title="Java" %}
@@ -296,30 +357,12 @@ class HelloCommand {
 
 Weiter: [Schnellstart: Paper-Plugin](quickstart.md) für eine vollständige Anleitung, oder die [Modulübersicht](modules.md).
 
-## Nützliche Optionen (Gradle)
-
-| Ziel | Einstellung |
-| --- | --- |
-| Eigenen Maven-Mirror nutzen | `qavlenRepositories { libraryRepository.set("https://maven.example.org/qavlen") }` in den Settings |
-| Repositories selbst verwalten | `qavlen.manageRepositories=false` in `gradle.properties` |
-| Jar selbst verpacken | `qavlen { autoShadow.set(false) }` |
-| Andere Paper-API-Version | `platformApi.set("io.papermc.paper:paper-api:DEINE_VERSION")` vor `platform(...)` |
-| Automatische Befehlserkennung abschalten | `automaticDiscovery.set(false)` vor `platform(...)` |
-
-## Nützliche Tasks
-
-| Task | Was er macht |
-| --- | --- |
-| `./gradlew assemble` | Baut das (geshadete) Plugin-Jar |
-| `./gradlew qavlenCheck` | Prüft deine Qavlen-Konfiguration |
-| `./gradlew qavlenVerifyJar` | Untersucht das gebaute Jar |
-| `./gradlew runServer` / `runFolia` / `runVelocity` | Startet einen lokalen Server oder Proxy |
-
 ## Häufige Probleme
 
 | Symptom | Wahrscheinliche Ursache |
 | --- | --- |
 | `UnsupportedClassVersionError` | JDK 25 für Build und Ausführung verwenden |
 | `Unresolved reference: org.bukkit...` | `paper-api` als `compileOnly` / `provided` hinzufügen |
-| Befehlsbindungen fehlen | Der Prozessor ist nicht eingerichtet, siehe oben |
+| Befehlsbindungen fehlen | Der Prozessor ist nicht eingerichtet (Weg B) oder die automatische Erkennung ist aus (Weg A) |
 | `NoClassDefFoundError` nach dem Deployment | Das geshadete `-all.jar` einsetzen, nicht das dünne Jar |
+| Abhängigkeit `qavlen-...` nicht gefunden | JitPack-Repository fehlt, oder dem BOM-Tag fehlt das `v` (`v0.6.3`) |

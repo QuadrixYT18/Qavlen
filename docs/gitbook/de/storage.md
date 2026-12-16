@@ -164,6 +164,19 @@ qavlen { modules { storageSqlite() } }
 
 Wähle `storageMongodb()`. Übergib den Connection-String über die Laufzeitkonfiguration, zum Beispiel `MONGODB_URI`. `MongoStorage` mit `MongoSettings` liefert typisierte Collections mit Filtern, CRUD, Upserts, Sortierung, Paging und Async-Helfern. Mit `nativeCollection` oder `nativeDatabase` nutzt du Treiberfunktionen wie TTL-Indizes oder Sessions.
 
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+val settings = MongoSettings.builder().uri(System.getenv("MONGODB_URI")).database("qavlen").build()
+MongoStorage.connect(settings).use { mongo ->
+    val players = mongo.collection("players", BsonDocument::class.java)
+    players.findOneAndUpdate(Filters.eq("uuid", playerId), Updates.inc("coins", 10), true)
+    val topPlayers = players.page(Filters.gte("coins", 100), Sorts.descending("coins"), 0, 10)
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
 ```java
 String uri = System.getenv("MONGODB_URI");
 var settings = MongoSettings.builder().uri(uri).database("qavlen").build();
@@ -173,6 +186,8 @@ try (var mongo = MongoStorage.connect(settings)) {
     var topPlayers = players.page(Filters.gte("coins", 100), Sorts.descending("coins"), 0, 10);
 }
 ```
+{% endtab %}
+{% endtabs %}
 
 {% hint style="info" %}
 MongoDB-Transaktionen und Change Streams benötigen ein Replica Set oder einen Sharded-Cluster.

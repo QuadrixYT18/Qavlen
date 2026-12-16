@@ -56,6 +56,8 @@ public final class JoinListener implements Listener {
 
 Bukkit-Listener implementieren das native `Listener`-Interface. Eine Qavlen-Annotation ist nicht nötig.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 class JoinListener(private val greetings: GreetingService) : Listener {
     @EventHandler
@@ -64,6 +66,25 @@ class JoinListener(private val greetings: GreetingService) : Listener {
     }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public final class JoinListener implements Listener {
+    private final GreetingService greetings;
+
+    public JoinListener(GreetingService greetings) {
+        this.greetings = greetings;
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        event.getPlayer().sendMessage(greetings.greeting(event.getPlayer().getName()));
+    }
+}
+```
+{% endtab %}
+{% endtabs %}
 
 Dieselbe Erkennung findet JDA-`EventListener`-Implementierungen und Velocity-Klassen mit `@Subscribe`-Methoden.
 

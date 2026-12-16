@@ -82,6 +82,8 @@ Minestom unterstützt dieselbe Kotlin-Syntax über `MinestomMenus.menu`.
 
 Ein Titel kann einfacher Text, eine Adventure-Komponente oder ein **Übersetzungsschlüssel** sein. Der Titel wird für den Spieler gerendert, der das Menü öffnet. Eine Definition bedient so jede Sprache.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 private val shop = menus.menu("shop", "shop.title", rows = 3) {
     button(13, ItemStack.of(Material.DIAMOND)) {
@@ -90,6 +92,18 @@ private val shop = menus.menu("shop", "shop.title", rows = 3) {
     }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+var shop = menus.localizedBuilder("shop", "shop.title", 3)
+    .item(13, ItemStack.of(Material.DIAMOND), click -> {
+        messages.send(click.getPlayer(), "shop.balance", Map.of("coins", 250));
+        click.getSession().close();
+    }).build();
+```
+{% endtab %}
+{% endtabs %}
 
 MiniMessage und optionale PlaceholderAPI-Platzhalter funktionieren in Titeln und Dialogen. Sprachdateien siehe [Paper](paper.md).
 
@@ -97,6 +111,8 @@ MiniMessage und optionale PlaceholderAPI-Platzhalter funktionieren in Titeln und
 
 `MenuLayout.fromPattern` nimmt neun Zeichen pro Zeile: `.` ist konfigurierbarer Inhalt, `#` ist ein fester Dekorationsslot, Leerzeichen oder `-` sind ungenutzt.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 val shopLayout = MenuLayout.fromPattern(
     "#########",
@@ -110,6 +126,24 @@ val shop = PaperMenus.menu("shop", Component.text("Shop"), rows = 4) {
     item(10, diamondItem) { click -> buy(click.player) }
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+MenuLayout layout = MenuLayout.fromPattern(
+    "#########",
+    "#.......#",
+    "#.......#",
+    "###---###"
+);
+
+JavaMenuTemplate<Player, ItemStack> template = MenusApi.template(layout, builder ->
+    builder.item(10, diamondItem, click -> buy(click.getPlayer())));
+
+MenuSpec<Player, ItemStack> shop = MenusApi.builder("shop", Component.text("Shop"), template).build();
+```
+{% endtab %}
+{% endtabs %}
 
 Layouts lehnen Zeilen mit falscher Breite, nicht unterstützte Markierungen, überlappende Slots und Slotnummern außerhalb des Inventars ab. `MenuTemplate` verwendet ein Layout samt Items über mehrere Definitionen hinweg wieder.
 
@@ -145,6 +179,8 @@ Item-Provider liefern `CompletionStage`, langsame Daten können also im Hintergr
 
 ## Bestätigungsdialog
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 menus.showConfirmation(
     player,
@@ -156,3 +192,19 @@ menus.showConfirmation(
     { messages.send(player, "shop.cancelled") },
 )
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+menus.showConfirmation(
+    player,
+    messages.render(player, "shop.confirm.title"),
+    messages.render(player, "shop.confirm.message", Map.of("coins", 250)),
+    messages.render(player, "shop.confirm.yes"),
+    messages.render(player, "shop.confirm.no"),
+    () -> messages.send(player, "shop.purchased"),
+    () -> messages.send(player, "shop.cancelled")
+);
+```
+{% endtab %}
+{% endtabs %}

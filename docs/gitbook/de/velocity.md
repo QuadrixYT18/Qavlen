@@ -97,17 +97,37 @@ messages.title(player, "proxy.welcome", "proxy.subtitle");
 
 ## Konfigurationsdateien
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 @Plugin(id = "example")
 class ExamplePlugin @Inject constructor(@DataDirectory private val dataDirectory: Path) {
     val messages = YamlConfig.load(dataDirectory.resolve("messages.yml"), ExamplePlugin::class.java)
 }
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+@Plugin(id = "example")
+public final class ExamplePlugin {
+    private final YamlConfig messages;
+
+    @Inject
+    public ExamplePlugin(@DataDirectory Path dataDirectory) {
+        this.messages = YamlConfig.load(dataDirectory.resolve("messages.yml"), ExamplePlugin.class);
+    }
+}
+```
+{% endtab %}
+{% endtabs %}
 
 ## Plugin-Messaging
 
 `PluginChannel` sendet und empfängt Nachrichten zwischen Proxy und Backend-Servern.
 
+{% tabs %}
+{% tab title="Kotlin" %}
 ```kotlin
 val channel = PluginChannel(server, this, MinecraftChannelIdentifier.create("myplugin", "main")) { connection, data ->
     // eine Nachricht vom Backend-Server hinter `connection`
@@ -116,6 +136,20 @@ channel.send(player, bytes)            // an den Server, auf dem der Spieler ist
 channel.send(registeredServer, bytes)
 channel.close()
 ```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+PluginChannel channel = new PluginChannel(server, this, MinecraftChannelIdentifier.create("myplugin", "main"),
+    (connection, data) -> {
+        // eine Nachricht vom Backend-Server hinter `connection`
+    });
+channel.send(player, bytes);            // an den Server, auf dem der Spieler ist
+channel.send(registeredServer, bytes);
+channel.close();
+```
+{% endtab %}
+{% endtabs %}
 
 Auf dem Backend nutzt du den Paper-`PluginChannel` mit demselben Kanalnamen. Nur Nachrichten von Backend-Servern werden akzeptiert.
 
