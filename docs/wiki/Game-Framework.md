@@ -71,6 +71,8 @@ val match = platform.createGame(definition)
 
 Eine Arena beschreibt Welt oder Instanz und die Spawnpunkte. Für einen vollständigen Reset brauchst du eine saubere Vorlage. Paper kopiert eine Offline-Welt, Minestom eine registrierte Vorlage. Auf Folia müssen Welten vor dem Start geladen sein.
 
+Auf Paper darf die Vorlage ein Dimensionsordner von Paper 26 (mit `region`) oder ein älterer Weltordner mit `level.dat` sein. Sie liegt unter `<Welt-Container>/<Name>` oder unter `<Level>/dimensions/minecraft/<Name>`. Lässt sich die Vorlage nicht übernehmen, schlägt das Klonen mit einem Fehler fehl. Vorhandene Weltordner mit dem Namen der Arena werden beim Klonen nicht überschrieben.
+
 ```kotlin
 val arenaDefinition = ArenaDefinition(
     id = "capture-map",
