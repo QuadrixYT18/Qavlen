@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_LIBRARY_COUNT = 20
+EXPECTED_LIBRARY_COUNT = 21
 
 
 def check(root: Path = ROOT) -> int:

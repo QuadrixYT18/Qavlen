@@ -4,7 +4,7 @@ icon: terminal
 
 # Commands
 
-`qavlen-commands` lässt dich **einen Befehl einmal definieren und auf jeder Plattform ausführen**. Die Plattform-Adapter übersetzen dieselbe Definition in Brigadier-Bäume ([Paper](../plattformen/paper.md), [Velocity](../plattformen/velocity.md)) oder Discord-Slash-Commands ([JDA](../plattformen/jda.md)).
+`qavlen-commands` lässt dich **einen Befehl einmal definieren und auf jeder Plattform ausführen**. Die Plattform-Adapter übersetzen dieselbe Definition in Brigadier-Bäume ([Paper](../plattformen/paper.md), [Velocity](../plattformen/velocity.md)) [Minestom](../plattformen/minestom.md)-Befehle oder Discord-Slash-Commands ([JDA](../plattformen/jda.md)).
 
 ## Installation
 
@@ -40,7 +40,7 @@ Für Annotationen fügst du zusätzlich `qavlen-commands-processor` als **Annota
 {% endtabs %}
 
 {% hint style="success" %}
-Mit dem Gradle-Plugin und der Plattform Paper, Velocity oder JDA ist die Befehlsverarbeitung **automatisch** aktiv: javac für Java, Qavlens verwaltetes KSP für Kotlin.
+Mit dem Gradle-Plugin und der Plattform Paper, Velocity, Minestom oder JDA ist die Befehlsverarbeitung **automatisch** aktiv: javac für Java, Qavlens verwaltetes KSP für Kotlin.
 {% endhint %}
 
 ## Dein erster Befehl
@@ -180,7 +180,7 @@ Ein Knoten hat entweder Unterbefehle **oder** Argumente. Optionale Argumente fol
 
 ## Kotlin-Receiver-DSL und `CommandModule`
 
-Implementiere `CommandModule`, dann findet Qavlen die Klasse, injiziert ihre Konstruktor-Abhängigkeiten und registriert ihre Definitionen auf Paper, Velocity oder JDA.
+Implementiere `CommandModule`, dann findet Qavlen die Klasse, injiziert ihre Konstruktor-Abhängigkeiten und registriert ihre Definitionen auf Paper, Velocity, Minestom oder JDA.
 
 ```kotlin
 class CoinsCommands(private val coins: CoinsService) : CommandModule {

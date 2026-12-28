@@ -11,6 +11,7 @@ updater qavlen-updater updater
 commands-processor qavlen-commands-processor commands/processor
 platform:paper qavlen-paper platform/paper
 platform:velocity qavlen-velocity platform/velocity
+platform:minestom qavlen-minestom platform/minestom
 platform:jda qavlen-jda platform/jda
 game:api qavlen-game-api game/api
 game:paper qavlen-game-paper game/paper

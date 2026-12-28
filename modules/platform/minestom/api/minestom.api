@@ -1,0 +1,60 @@
+public final class de/quadrixyt/qavlen/minestom/MinestomCommandSource : de/quadrixyt/qavlen/commands/CommandSource {
+	public fun <init> (Lnet/minestom/server/command/CommandSender;Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;)V
+	public synthetic fun <init> (Lnet/minestom/server/command/CommandSender;Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun getHandle ()Ljava/lang/Object;
+	public fun getId ()Ljava/lang/String;
+	public fun getLocale ()Ljava/util/Locale;
+	public fun getName ()Ljava/lang/String;
+	public final fun getSender ()Lnet/minestom/server/command/CommandSender;
+	public fun hasPermission (Ljava/lang/String;)Z
+	public fun sendMessage (Ljava/lang/String;)V
+	public fun sendTranslated (Lde/quadrixyt/qavlen/language/Translations;Ljava/lang/String;Ljava/util/Map;)V
+	public fun unwrap (Ljava/lang/Class;)Ljava/lang/Object;
+}
+
+public final class de/quadrixyt/qavlen/minestom/MinestomCommands {
+	public fun <init> (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Lde/quadrixyt/qavlen/commands/CommandDispatcher;)V
+	public fun <init> (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Lde/quadrixyt/qavlen/commands/CommandDispatcher;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;)V
+	public fun <init> (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Lde/quadrixyt/qavlen/commands/CommandDispatcher;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;Lde/quadrixyt/qavlen/adventure/AdventureMessages;)V
+	public synthetic fun <init> (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Lde/quadrixyt/qavlen/commands/CommandDispatcher;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;Lde/quadrixyt/qavlen/adventure/AdventureMessages;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getDispatcher ()Lde/quadrixyt/qavlen/commands/CommandDispatcher;
+	public final fun getMessages ()Lde/quadrixyt/qavlen/adventure/AdventureMessages;
+	public final fun getPermissions ()Lde/quadrixyt/qavlen/minestom/MinestomPermissions;
+	public final fun register (Lde/quadrixyt/qavlen/commands/CommandDefinition;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
+	public final fun register (Ljava/lang/Object;)Lde/quadrixyt/qavlen/commands/CommandDefinition;
+	public final fun source (Lnet/minestom/server/command/CommandSender;)Lde/quadrixyt/qavlen/minestom/MinestomCommandSource;
+	public final fun unregister (Ljava/lang/String;)V
+	public final fun unregisterAll ()V
+}
+
+public final class de/quadrixyt/qavlen/minestom/MinestomInstallation : java/lang/AutoCloseable {
+	public fun close ()V
+	public final fun getCommands ()Lde/quadrixyt/qavlen/minestom/MinestomCommands;
+}
+
+public final class de/quadrixyt/qavlen/minestom/MinestomIntegration {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/minestom/MinestomIntegration;
+	public static final fun install (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Ljava/lang/ClassLoader;Lde/quadrixyt/qavlen/core/Services;)Lde/quadrixyt/qavlen/minestom/MinestomInstallation;
+	public static final fun install (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Ljava/lang/ClassLoader;Lde/quadrixyt/qavlen/core/Services;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;)Lde/quadrixyt/qavlen/minestom/MinestomInstallation;
+	public static synthetic fun install$default (Lnet/minestom/server/command/CommandManager;Lnet/minestom/server/network/ConnectionManager;Ljava/lang/ClassLoader;Lde/quadrixyt/qavlen/core/Services;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;ILjava/lang/Object;)Lde/quadrixyt/qavlen/minestom/MinestomInstallation;
+}
+
+public abstract interface class de/quadrixyt/qavlen/minestom/MinestomPermissions {
+	public static final field ALLOW_ALL Lde/quadrixyt/qavlen/minestom/MinestomPermissions;
+	public static final field CONSOLE_ONLY Lde/quadrixyt/qavlen/minestom/MinestomPermissions;
+	public static final field Companion Lde/quadrixyt/qavlen/minestom/MinestomPermissions$Companion;
+	public abstract fun has (Lnet/minestom/server/command/CommandSender;Ljava/lang/String;)Z
+}
+
+public final class de/quadrixyt/qavlen/minestom/MinestomPermissions$Companion {
+}
+
+public final class de/quadrixyt/qavlen/minestom/MinestomPlayerArgument : de/quadrixyt/qavlen/commands/ArgumentType {
+	public fun <init> (Lnet/minestom/server/network/ConnectionManager;)V
+	public fun getGreedy ()Z
+	public fun getValueType ()Ljava/lang/Class;
+	public synthetic fun parse (Ljava/lang/String;Lde/quadrixyt/qavlen/commands/CommandSource;)Ljava/lang/Object;
+	public fun parse (Ljava/lang/String;Lde/quadrixyt/qavlen/commands/CommandSource;)Lnet/minestom/server/entity/Player;
+	public fun suggest (Ljava/lang/String;Lde/quadrixyt/qavlen/commands/CommandSource;)Ljava/util/List;
+}
+
