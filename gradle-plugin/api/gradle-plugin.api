@@ -37,6 +37,7 @@ public class de/quadrixyt/qavlen/gradle/QavlenExtension {
 	public final fun getAutomaticDiscovery ()Lorg/gradle/api/provider/Property;
 	public final fun getDevelopmentJavaVersion ()Lorg/gradle/api/provider/Property;
 	public final fun getJarFileName ()Lorg/gradle/api/provider/Property;
+	public final fun getLauncherDirectory ()Lorg/gradle/api/file/DirectoryProperty;
 	public final fun getLibraryRepository ()Lorg/gradle/api/provider/Property;
 	public final fun getManagePlatformApi ()Lorg/gradle/api/provider/Property;
 	public final fun getManageRepositories ()Lorg/gradle/api/provider/Property;

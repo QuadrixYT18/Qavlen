@@ -2,6 +2,7 @@ package de.quadrixyt.qavlen.gradle
 
 import org.gradle.api.Action
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
@@ -9,6 +10,7 @@ import org.gradle.api.file.DuplicatesStrategy
 import org.gradle.api.file.FileCopyDetails
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.initialization.Settings
+import org.gradle.api.plugins.JavaApplication
 import org.gradle.api.plugins.UnknownPluginException
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
@@ -22,7 +24,9 @@ import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.api.tasks.Sync
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.bundling.Jar
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.jvm.toolchain.JavaToolchainService
@@ -52,6 +56,7 @@ public class QavlenPlugin : Plugin<Any> {
         registerMetadataTasks(project, extension)
         configureDevelopmentTasks(project, extension)
         configureShadow(project, extension)
+        registerLauncherTask(project, extension)
         configureQavlenProjectRepositories(project, extension)
         configureTranslationScanning(project)
     }
@@ -181,6 +186,55 @@ public class QavlenPlugin : Plugin<Any> {
         }
     }
 
+    /**
+     * `qavlenLauncherJars` copies the updater and its libraries into a folder for `UpdateLauncher`. The launcher must
+     * not run from the application JAR, because a JVM that holds the JAR open blocks replacing it on Windows.
+     */
+    private fun registerLauncherTask(project: Project, extension: QavlenExtension) {
+        val launcher = project.configurations.create("qavlenLauncher") { configuration ->
+            configuration.isCanBeConsumed = false
+            configuration.isCanBeResolved = true
+            configuration.description = "Libraries of the Qavlen UpdateLauncher."
+        }
+        project.dependencies.addProvider(
+            launcher.name,
+            project.providers.provider { extension.launcherDependency() },
+        )
+        project.tasks.register("qavlenLauncherJars", Sync::class.java) { task ->
+            task.group = "qavlen development"
+            task.description = "Copies the UpdateLauncher and its libraries to qavlen.launcherDirectory."
+            task.from(launcher)
+            task.into(extension.launcherDirectory)
+        }
+    }
+
+    /**
+     * The updater and `UpdateLauncher` run the application as `java -jar`, so the JAR of a Minestom application must
+     * declare its main class. Manifest attributes are not resolved lazily by Gradle, so the value is read once the
+     * build script is evaluated. A missing main class fails when the JAR is built, not for other tasks.
+     */
+    private fun configureMinestomJar(project: Project, extension: QavlenExtension, shadowJar: TaskProvider<Jar>) {
+        val configure = {
+            if (extension.selectedPlatform.orNull == "minestom") {
+                val main = project.extensions.findByType(JavaApplication::class.java)?.mainClass?.orNull
+                    ?: extension.minestomMainClass.orNull
+                shadowJar.configure { task ->
+                    if (main != null) {
+                        task.manifest.attributes(mapOf("Main-Class" to main))
+                    } else {
+                        task.doFirst {
+                            throw GradleException(
+                                "A Minestom application JAR needs a main class. " +
+                                    "Set application { mainClass.set(...) } or qavlen { minestomMainClass.set(...) }.",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (project.state.executed) configure() else project.afterEvaluate { configure() }
+    }
+
     private fun configureShadow(project: Project, extension: QavlenExtension) {
         project.pluginManager.withPlugin("com.gradleup.shadow") {
             val shadowJar = project.tasks.named("shadowJar", Jar::class.java)
@@ -223,6 +277,7 @@ public class QavlenPlugin : Plugin<Any> {
                 verify.jarFile.set(shadowJar.flatMap { it.archiveFile })
                 verify.dependsOn(shadowJar)
             }
+            configureMinestomJar(project, extension, shadowJar)
         }
     }
 
@@ -360,7 +415,14 @@ public open class QavlenExtension internal constructor(private val project: Proj
     /** Arguments passed to the Minestom application launch task. */
     public val minestomArguments: ListProperty<String> = project.objects.listProperty(String::class.java).convention(emptyList())
 
-    /** Main class used by `qavlenMinestomRun`; set this when the Application plugin is applied. */
+    /** Where `qavlenLauncherJars` copies the UpdateLauncher libraries. Defaults to `build/qavlen/launcher`. */
+    public val launcherDirectory: DirectoryProperty = project.objects.directoryProperty()
+        .convention(project.layout.buildDirectory.dir("qavlen/launcher"))
+
+    /**
+     * Main class of a Minestom application: the `Main-Class` of the generated JAR and the class run by
+     * `qavlenMinestomRun`. Not needed for the JAR when the Application plugin's `mainClass` is set.
+     */
     public val minestomMainClass: Property<String> = project.objects.property(String::class.java)
 
     /** Paper metadata settings used by `qavlenGenerateMetadata`. */
@@ -422,7 +484,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
                 if (managePlatformApi.get()) project.dependencies.addProvider("compileOnly", platformApi)
             }
         }
-        if (previous == null && platform in setOf("paper", "velocity") && autoShadow.get()) {
+        if (previous == null && platform in setOf("paper", "velocity", "minestom") && autoShadow.get()) {
             project.pluginManager.apply("com.gradleup.shadow")
             project.tasks.matching { it.name == "assemble" }.configureEach { assemble ->
                 assemble.dependsOn(project.tasks.named("shadowJar"))
@@ -493,6 +555,9 @@ public open class QavlenExtension internal constructor(private val project: Proj
             project.providers.provider { "$GROUP_ID:$artifact" },
         )
     }
+
+    /** Maven notation of the updater, which contains the UpdateLauncher, at the selected Qavlen version. */
+    internal fun launcherDependency(): String = "$GROUP_ID:qavlen-updater:${jitPackVersion(version.get())}"
 
     internal fun addGameModule(configuration: String = "implementation") {
         addModule("game-api", configuration)

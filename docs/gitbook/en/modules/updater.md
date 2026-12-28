@@ -196,7 +196,7 @@ If you only want to tell admins that an update exists, use `UpdateChecker` from 
 `StandaloneUpdates` is the easy way to update an application that runs from **its own JAR**, such as a Minestom server or a Discord bot. A running JVM cannot replace its own JAR, so Qavlen ships a small **starter**, `UpdateLauncher`. It installs a staged update, starts your application and starts it again when asked.
 
 {% hint style="info" %}
-Select `modules { updater() }` (Gradle) or add `qavlen-updater` (Maven). Both classes live in `de.quadrixyt.qavlen.updater`: `standalone.StandaloneUpdates` and `launcher.UpdateLauncher`. Your application must be a runnable JAR with a `Main-Class` (a "fat JAR", for example from the Shadow plugin).
+Select `modules { updater() }` (Gradle) or add `qavlen-updater` (Maven). Both classes live in `de.quadrixyt.qavlen.updater`: `standalone.StandaloneUpdates` and `launcher.UpdateLauncher`. Your application must be a runnable JAR with a `Main-Class` (a "fat JAR"). The Qavlen Gradle plugin builds one for Minestom.
 {% endhint %}
 
 ### 1. In your application
@@ -260,15 +260,12 @@ The first argument is any class of your application. Qavlen finds your JAR from 
 
 ### 2. Start through the launcher
 
-Put the updater and its libraries in a folder **separate from your application JAR**. Gradle can do that for you:
+With the Qavlen Gradle plugin and `platform("minestom")`, `./gradlew shadowJar qavlenLauncherJars` builds both parts:
 
-```kotlin
-val launcherLibraries by configurations.creating
-dependencies { launcherLibraries("com.github.QuadrixYT18.Qavlen:qavlen-updater:0.6.5") }
-tasks.register<Sync>("launcherJars") { from(launcherLibraries); into(layout.projectDirectory.dir("launcher")) }
-```
+- `build/libs/<project>-all.jar` is your application as one executable JAR. The plugin applies Shadow for Minestom and takes the `Main-Class` from `application { mainClass }` (or `qavlen { minestomMainClass }`).
+- `build/qavlen/launcher/` holds the updater and its libraries. Change the folder with `qavlen { launcherDirectory.set(...) }`.
 
-Run `./gradlew launcherJars` once, then start the server with the launcher instead of `java -jar`:
+Copy both next to each other on the server, for example `server.jar` and `launcher/`. Keep the launcher folder **separate from your application JAR**: a JVM that has the application JAR open blocks replacing it on Windows. Then start the server with the launcher instead of `java -jar`:
 
 ```text
 java -cp "launcher/*" de.quadrixyt.qavlen.updater.launcher.UpdateLauncher --app server.jar --jvm -Xmx2G -- --any-app-argument
