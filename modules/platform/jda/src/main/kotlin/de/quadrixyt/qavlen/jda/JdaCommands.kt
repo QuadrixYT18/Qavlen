@@ -150,7 +150,7 @@ public class JdaCommands @JvmOverloads constructor(
         val argument = path.last().arguments.firstOrNull { it.name == focused.name } ?: return
         val source = JdaCommandSource(event, permissions, true, dispatcher.messages.translations.defaultLocale)
         if (!dispatcher.canUse(source, path)) return event.replyChoiceStrings(emptyList()).queue()
-        val choices = dispatcher.suggestions(argument.type, focused.value, source).take(OptionData.MAX_CHOICES)
+        val choices = dispatcher.suggestions(argument, focused.value, source).take(OptionData.MAX_CHOICES)
         event.replyChoiceStrings(choices).queue()
     }
 

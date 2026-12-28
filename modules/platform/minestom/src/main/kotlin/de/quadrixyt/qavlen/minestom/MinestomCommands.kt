@@ -2,15 +2,19 @@ package de.quadrixyt.qavlen.minestom
 
 import de.quadrixyt.qavlen.adventure.AdventureMessages
 import de.quadrixyt.qavlen.commands.ArgumentType
+import de.quadrixyt.qavlen.commands.BooleanArgument
+import de.quadrixyt.qavlen.commands.CommandArgument
 import de.quadrixyt.qavlen.commands.CommandDefinition
 import de.quadrixyt.qavlen.commands.CommandDescriptor
 import de.quadrixyt.qavlen.commands.CommandDispatcher
 import de.quadrixyt.qavlen.commands.CommandException
+import de.quadrixyt.qavlen.commands.DoubleArgument
+import de.quadrixyt.qavlen.commands.IntegerArgument
+import de.quadrixyt.qavlen.commands.LongArgument
 import de.quadrixyt.qavlen.language.Translations
 import net.minestom.server.command.CommandManager
 import net.minestom.server.command.CommandSender
 import net.minestom.server.command.builder.Command
-import net.minestom.server.command.builder.arguments.ArgumentType.StringArray
 import net.minestom.server.command.builder.condition.CommandCondition
 import net.minestom.server.command.builder.suggestion.SuggestionEntry
 import net.minestom.server.entity.Player
@@ -18,6 +22,8 @@ import net.minestom.server.network.ConnectionManager
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import de.quadrixyt.qavlen.commands.CommandSource as QavlenSource
+import net.minestom.server.command.builder.arguments.Argument as MinestomArgument
+import net.minestom.server.command.builder.arguments.ArgumentType as MinestomArgumentType
 
 /** Decides whether a Minestom sender holds a permission. Minestom has no permission system of its own. */
 public fun interface MinestomPermissions {
@@ -37,13 +43,14 @@ public fun interface MinestomPermissions {
 /**
  * Registers Qavlen commands with Minestom's [CommandManager].
  *
- * Each command becomes one Minestom command that takes the remaining words as free text and hands them to the
- * [CommandDispatcher]. Parsing, permissions, cooldowns and translated errors therefore match every other platform.
- * Tab completion is answered by the dispatcher too. Minestom does not know the argument structure, so the client
- * shows the command with a single free-text argument instead of a typed tree.
+ * Each command is declared to Minestom with its typed structure: subcommands, numbers, booleans, words and free
+ * text. Clients therefore show coloured arguments, usage hints and tab completion. Execution is not left to
+ * Minestom's parser. The original input goes to the [CommandDispatcher], so parsing, permissions, cooldowns and
+ * translated errors match every other platform, and input that Minestom cannot match still gets a Qavlen message.
  *
- * Creating an instance adds a [MinestomPlayerArgument] to the dispatcher's registry. Minestom runs commands on the
- * thread that sends them, usually the connection's thread, so executors must not block for long.
+ * Creating an instance adds a [MinestomPlayerArgument] to the dispatcher's registry and the `@players` completion.
+ * Minestom runs commands on the thread that sends them, usually the connection's thread, so executors must not
+ * block for long.
  *
  * @param permissions how permission nodes are answered; defaults to [MinestomPermissions.CONSOLE_ONLY]
  */
@@ -57,7 +64,10 @@ public class MinestomCommands @JvmOverloads constructor(
     private val registered = ConcurrentHashMap<String, Command>()
 
     init {
-        dispatcher.argumentTypes.register(MinestomPlayerArgument(connections))
+        val players = MinestomPlayerArgument(connections)
+        dispatcher.argumentTypes.register(players)
+        // Named completion for `@Completion("@players")` and `.completion("@players")`.
+        dispatcher.completions.register("players") { _, input, source -> players.suggest(input, source) }
     }
 
     /** Registers [command] with the dispatcher and with Minestom. */
@@ -87,26 +97,51 @@ public class MinestomCommands @JvmOverloads constructor(
     /** Wraps a Minestom sender as a Qavlen command source. */
     public fun source(sender: CommandSender): MinestomCommandSource = MinestomCommandSource(sender, messages, permissions)
 
-    private fun build(definition: CommandDefinition): Command {
+    private fun build(definition: CommandDefinition): Command = node(definition, listOf(definition))
+
+    /**
+     * Builds the Minestom command for the node at the end of [path], including its subcommands. Minestom only sees
+     * the typed structure, which gives clients colours, hints and suggestions. Every execution, and every input
+     * Minestom cannot match, goes to the dispatcher as the original text, so parsing and messages stay identical
+     * to all other platforms.
+     */
+    private fun node(definition: CommandDefinition, path: List<CommandDefinition>): Command {
         val command = Command(definition.name, *definition.aliases.toTypedArray())
         // A null command string asks whether the command is visible; execution is left to the dispatcher so a
         // denied sender receives the translated no-permission message instead of Minestom's generic one.
         command.condition = CommandCondition { sender, commandString ->
-            commandString != null || dispatcher.canUse(source(sender), listOf(definition))
+            commandString != null || dispatcher.canUse(source(sender), path)
         }
-        command.setDefaultExecutor { sender, context -> run(sender, context.commandName, "") }
-        val rest = StringArray("arguments")
-        rest.setSuggestionCallback { sender, context, suggestion ->
-            dispatcher.suggest(source(sender), context.input).forEach { suggestion.addEntry(SuggestionEntry(it)) }
+        command.setDefaultExecutor { sender, context -> dispatcher.execute(source(sender), context.input) }
+        definition.subcommands.forEach { command.addSubcommand(node(it, path + it)) }
+        if (definition.executor != null) {
+            val arguments = definition.arguments
+            val required = arguments.count { !it.optional }
+            for (count in required..arguments.size) {
+                if (count == 0) continue // no arguments: the default executor already runs the command
+                val typed = arguments.take(count).map(::typed).toTypedArray()
+                command.addSyntax({ sender, context -> dispatcher.execute(source(sender), context.input) }, *typed)
+            }
         }
-        command.addSyntax({ sender, context ->
-            run(sender, context.commandName, context.get(rest).joinToString(" "))
-        }, rest)
         return command
     }
 
-    private fun run(sender: CommandSender, label: String, arguments: String) {
-        dispatcher.execute(source(sender), if (arguments.isBlank()) label else "$label $arguments")
+    private fun typed(argument: CommandArgument<*>): MinestomArgument<*> {
+        val id = argument.name
+        val type = argument.type
+        val native: MinestomArgument<*> = when {
+            type is IntegerArgument -> MinestomArgumentType.Integer(id).between(type.min, type.max)
+            type is LongArgument -> MinestomArgumentType.Long(id).between(type.min, type.max)
+            type is DoubleArgument -> MinestomArgumentType.Double(id).between(type.min, type.max)
+            type === BooleanArgument -> MinestomArgumentType.Boolean(id)
+            type.greedy -> MinestomArgumentType.StringArray(id)
+            else -> MinestomArgumentType.Word(id)
+        }
+        // The dispatcher knows the suggestions of every type and of `@completion` references.
+        native.setSuggestionCallback { sender, context, suggestion ->
+            dispatcher.suggest(source(sender), context.input).forEach { suggestion.addEntry(SuggestionEntry(it)) }
+        }
+        return native
     }
 }
 

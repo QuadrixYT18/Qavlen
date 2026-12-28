@@ -42,6 +42,9 @@ public class CommandDispatcher @JvmOverloads constructor(
 ) {
     public val messages: CommandMessages = CommandMessages(translations)
     public val cooldowns: Cooldowns = Cooldowns(clock)
+
+    /** Named tab completions such as `@players`. Register platform-specific ones before registering commands. */
+    public val completions: CompletionRegistry = CompletionRegistry()
     private val roots = ConcurrentHashMap<String, CommandDefinition>()
     private val labels = ConcurrentHashMap<String, CommandDefinition>()
 
@@ -64,11 +67,24 @@ public class CommandDispatcher @JvmOverloads constructor(
     /** Registers a root command. Names and aliases must not collide with registered commands. */
     @Synchronized
     public fun register(command: CommandDefinition): CommandDefinition {
+        requireKnownCompletions(command)
         val names = listOf(command.name) + command.aliases
         names.firstOrNull { labels.containsKey(it) }?.let { throw IllegalArgumentException("Command label '$it' is already registered") }
         roots[command.name] = command
         names.forEach { labels[it] = command }
         return command
+    }
+
+    private fun requireKnownCompletions(command: CommandDefinition) {
+        command.arguments.forEach { argument ->
+            argument.completion?.let { reference ->
+                require(completions.contains(reference)) {
+                    "Command '${command.name}' argument '${argument.name}' uses unknown completion '$reference'. " +
+                        "Known completions: ${completions.names.joinToString { "@$it" }}"
+                }
+            }
+        }
+        command.subcommands.forEach(::requireKnownCompletions)
     }
 
     /** Registers an instance of a class annotated with `@Command` through its generated descriptor. */
@@ -279,7 +295,7 @@ public class CommandDispatcher @JvmOverloads constructor(
         }
         val argument = node.arguments.getOrNull(complete.size - path.size) ?: node.arguments.lastOrNull()?.takeIf { it.type.greedy }
             ?: return emptyList()
-        return suggestions(argument.type, partial, source)
+        return suggestions(argument, partial, source)
     }
 
     private fun deny(source: CommandSource): CommandResult {
@@ -299,6 +315,18 @@ public class CommandDispatcher @JvmOverloads constructor(
      * adapters use this for tab completion and autocomplete; an exception from a custom type is logged and yields
      * no suggestions instead of breaking completion.
      */
+    public fun suggestions(argument: CommandArgument<*>, input: String, source: CommandSource): List<String> {
+        val reference = argument.completion ?: return suggestions(argument.type, input, source)
+        return try {
+            filter(completions.complete(reference, input, source), input)
+        } catch (exception: Exception) {
+            System.getLogger(CommandDispatcher::class.java.name)
+                .log(System.Logger.Level.WARNING, "Completion '$reference' failed", exception)
+            emptyList()
+        }
+    }
+
+    /** Suggestions of [type]; see the overload for an argument, which also honours its completion. */
     public fun suggestions(type: ArgumentType<*>, input: String, source: CommandSource): List<String> = try {
         filter(type.suggest(input, source), input)
     } catch (exception: Exception) {

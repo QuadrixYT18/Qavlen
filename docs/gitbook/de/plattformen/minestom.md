@@ -219,9 +219,11 @@ MinestomCommands(manager, connections, dispatcher, permissions = { sender, node 
 
 Standard ist `MinestomPermissions.CONSOLE_ONLY`: Die Konsole darf alle Befehle nutzen, Spieler haben keine Berechtigungen. `MinestomPermissions.ALLOW_ALL` ist für Entwicklungsserver gedacht.
 
-{% hint style="info" %}
-Minestom kennt Qavlens Argumentstruktur nicht. Der Client zeigt jeden Befehl deshalb mit einem freien Textargument statt eines typisierten Argumentbaums. Tab-Vervollständigung funktioniert trotzdem, weil der Dispatcher sie beantwortet.
-{% endhint %}
+### Typisierte Argumente im Client
+
+Qavlen meldet Minestom die komplette Befehlsstruktur: Subcommands, Zahlen (mit ihrem Bereich), Booleans, Wörter und freien Text. Spieler sehen beim Tippen farbige Argumente, Nutzungshinweise und Vorschläge, wie auf Paper und Velocity.
+
+Minestoms Parser entscheidet nur, was der Client anzeigt. Beim Ausführen bekommt Qavlen den Originaltext, Parsen, Berechtigungen, Cooldowns und übersetzte Fehlermeldungen sind also wie auf jeder anderen Plattform. Eingaben, die Minestom nicht zuordnen kann, etwa eine Zahl außerhalb des Bereichs, beantwortet Qavlen mit einer eigenen Meldung. Vorschläge kommen vom Argumenttyp oder von einer [Completion](../module/commands.md#tab-vervollstandigung) wie `@players`.
 
 Der Argumenttyp `player` wird automatisch hinzugefügt; er löst einen Spieler über den exakten Namen auf und schlägt alle Online-Spieler vor.
 

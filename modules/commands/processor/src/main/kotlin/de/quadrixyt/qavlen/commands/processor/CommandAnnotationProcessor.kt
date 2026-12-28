@@ -204,6 +204,7 @@ public class CommandAnnotationProcessor : AbstractProcessor() {
             range = range?.let { (it.value("min") as? Double ?: -Double.MAX_VALUE)..(it.value("max") as? Double ?: Double.MAX_VALUE) },
             origin = parameter,
             length = parameter.annotation("Length")?.let { (it.value("min") as? Int ?: 0)..(it.value("max") as? Int ?: Int.MAX_VALUE) },
+            completion = parameter.annotation("Completion")?.string("value")?.takeIf(String::isNotBlank),
         )
     }
 

@@ -219,9 +219,11 @@ MinestomCommands(manager, connections, dispatcher, permissions = { sender, node 
 
 The default is `MinestomPermissions.CONSOLE_ONLY`: the console may use every command and players hold no permissions. `MinestomPermissions.ALLOW_ALL` is meant for development servers.
 
-{% hint style="info" %}
-Minestom does not know Qavlen's argument structure. The client therefore shows each command with one free-text argument instead of a typed argument tree. Tab completion still works, because the dispatcher answers it.
-{% endhint %}
+### Typed arguments in the client
+
+Qavlen declares the full command structure to Minestom: subcommands, numbers (with their range), booleans, words and free text. Players see coloured arguments, usage hints and suggestions as they type, like on Paper and Velocity.
+
+Minestom's parser only decides what the client shows. When you run a command, Qavlen receives the original text, so parsing, permissions, cooldowns and translated error messages are the same as on every other platform. Input that Minestom cannot match, for example a number out of range, is answered by Qavlen with its own message. Suggestions come from the argument type or from a [completion](../modules/commands.md#tab-completion) such as `@players`.
 
 The `player` argument type is added automatically; it resolves a player by exact name and suggests everyone who is online.
 

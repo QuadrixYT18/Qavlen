@@ -75,7 +75,7 @@ public class BrigadierTree<S>(private val dispatcher: CommandDispatcher, private
         val argument = arguments.getOrNull(index) ?: return null
         val native = nativeType(argument.type)
         val builder = RequiredArgumentBuilder.argument<S, Any>(argument.name, (native ?: fallback(argument.type)).erased())
-        if (native == null) builder.suggests(suggestions(argument.type))
+        if (native == null || argument.completion != null) builder.suggests(suggestions(argument))
         val provided = index + 1
         if (arguments.getOrNull(provided)?.optional != false) {
             builder.executes { execute(it, path, provided) }
@@ -131,8 +131,8 @@ public class BrigadierTree<S>(private val dispatcher: CommandDispatcher, private
     private fun fallback(type: ArgumentType<*>): NativeType<*> =
         if (type.greedy) StringArgumentType.greedyString() else StringArgumentType.string()
 
-    private fun suggestions(type: ArgumentType<*>): SuggestionProvider<S> = SuggestionProvider { context, builder ->
-        dispatcher.suggestions(type, builder.remaining, platform.source(context.source)).forEach(builder::suggest)
+    private fun suggestions(argument: CommandArgument<*>): SuggestionProvider<S> = SuggestionProvider { context, builder ->
+        dispatcher.suggestions(argument, builder.remaining, platform.source(context.source)).forEach(builder::suggest)
         builder.buildFuture()
     }
 

@@ -139,6 +139,67 @@ Merke dir: Befehlsklassen und -methoden müssen `public` sein, verschachtelte Be
 
 Eigene Typen implementieren `ArgumentType<T>` (`parse` und optional `suggest`) und werden mit `dispatcher.argumentTypes.register(...)` registriert.
 
+## Tab-Vervollständigung
+
+Jedes Argument kann eine **Completion** benennen, die bestimmt, was der Client vorschlägt. Die Referenz ist ein kurzer Text im Stil von `@players`:
+
+| Referenz          | Schlägt vor                                      | Verfügbar auf             |
+| ----------------- | ------------------------------------------------ | ------------------------- |
+| `@players`        | Online-Spieler                                   | Paper, Velocity, Minestom |
+| `@worlds`         | Geladene Welten                                  | Paper                     |
+| `@servers`        | Backend-Server                                   | Velocity                  |
+| `@booleans`       | `true`, `false`                                  | überall                   |
+| `@range:1-10`     | Die Zahlen 1 bis 10 (höchstens 100 Werte)        | überall                   |
+| `@nothing`        | Keine Vorschläge                                 | überall                   |
+| `red\|green\|blue` | Eine feste Liste von Werten                      | überall                   |
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+@Command(name = "paint")
+class PaintCommand {
+    @Execute
+    fun paint(
+        @Completion("red|green|blue") color: String,
+        @Completion("@players") target: String,
+        @Completion("@range:1-5") amount: Int,
+    ) { /* ... */ }
+}
+
+// oder im Code
+command("paint") { root ->
+    root.argument("color", ArgumentTypes.word()).completion("red|green|blue")
+    root.argument("target", ArgumentTypes.word()).completion("@players")
+    root.executes { /* ... */ }
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+@Command(name = "paint")
+public class PaintCommand {
+    @Execute
+    public void paint(
+            @Completion("red|green|blue") String color,
+            @Completion("@players") String target,
+            @Completion("@range:1-5") int amount) { /* ... */ }
+}
+
+// oder im Code
+CommandDefinition.builder("paint")
+    .argument("color", ArgumentTypes.INSTANCE.word())
+    .completion("red|green|blue")
+    .argument("target", ArgumentTypes.INSTANCE.word())
+    .completion("@players")
+    .executes(context -> { /* ... */ })
+    .build();
+```
+{% endtab %}
+{% endtabs %}
+
+Eigene Completions registrierst du mit `dispatcher.completions.register("pets") { parameter, input, source -> listOf("cat", "dog") }` und nutzt sie als `@pets`. Groß- und Kleinschreibung der Namen ist egal. Eine unbekannte Referenz wird beim Registrieren des Befehls gemeldet, mit der Liste der bekannten, ein Tippfehler erreicht deine Spieler also nie. Completions ersetzen die Vorschläge des Argumenttyps. Sie schlagen nur vor, den Wert prüft weiterhin der Argumenttyp.
+
 ## Befehle im Code bauen
 
 Für dynamische Befehle kannst du dieselbe Struktur ohne Annotationen bauen.

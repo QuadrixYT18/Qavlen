@@ -213,6 +213,7 @@ internal class CommandSymbolProcessor(
             length = parameter.annotation("Length")?.let {
                 (it.argument("min") as? Int ?: 0)..(it.argument("max") as? Int ?: Int.MAX_VALUE)
             },
+            completion = parameter.annotation("Completion")?.string("value")?.takeIf(String::isNotBlank),
         )
     }
 

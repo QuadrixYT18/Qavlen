@@ -79,6 +79,7 @@ internal object JavaEmitter {
                 newline(indent).append(if (argument.optional) ".optionalArgument(" else ".argument(")
                 append(literal(argument.argumentName)).append(", ").append(argumentType(argument)).append(", ")
                 append(literal(argument.description)).append(")")
+                argument.completion?.let { newline(indent).append(".completion(").append(literal(it)).append(")") }
             }
             newline(indent).append(".executes(context -> command.").append(method.name).append("(")
             append(method.parameters.joinToString(", ", transform = ::parameterValue)).append("))")

@@ -194,6 +194,55 @@ class CommandProcessorTest {
     }
 
     @Test
+    fun `java completions are generated`() {
+        val compilation = compileJava(
+            """
+            package test;
+
+            import de.quadrixyt.qavlen.commands.annotations.*;
+
+            @Command(name = "coins")
+            public class CoinsCommand {
+                @Subcommand(path = "give")
+                public void give(@Completion("@players") String target, @Completion("5|10|50") int amount) {
+                }
+            }
+            """.trimIndent(),
+        )
+
+        assertEquals(Compilation.Status.SUCCESS, compilation.status(), compilation.diagnostics().joinToString("\n"))
+        val generated = compilation.generatedSourceFile("test.CoinsCommand_QavlenCommand").get().getCharContent(true).toString()
+        assertTrue(".completion(\"@players\")" in generated, generated)
+        assertTrue(".completion(\"5|10|50\")" in generated, generated)
+    }
+
+    @Test
+    fun `kotlin completions are generated and applied`() {
+        val result = compileKotlin(
+            SourceFile.kotlin(
+                "Pets.kt",
+                """
+                package test
+
+                import de.quadrixyt.qavlen.commands.annotations.*
+
+                @Command(name = "pets")
+                class PetsCommand {
+                    @Execute
+                    fun pick(@Completion("cat|dog") kind: String) {}
+                }
+                """.trimIndent(),
+            ),
+        )
+        assertEquals(KotlinCompilation.ExitCode.OK, result.exitCode, result.messages)
+        val type = result.classLoader.loadClass("test.PetsCommand")
+        val classes = java.nio.file.Path.of(type.protectionDomain.codeSource.location.toURI())
+        val generated = classes.parent.resolve("ksp/sources/java").toFile().walkTopDown()
+            .single { it.name == "PetsCommand_QavlenCommand.java" }.readText()
+        assertTrue(".completion(\"cat|dog\")" in generated, generated)
+    }
+
+    @Test
     fun `invalid java signatures produce readable errors`() {
         val compilation = compileJava(
             """

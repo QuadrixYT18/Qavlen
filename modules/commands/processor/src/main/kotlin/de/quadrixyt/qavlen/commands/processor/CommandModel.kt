@@ -62,12 +62,16 @@ internal class ParameterModel(
     val range: ClosedFloatingPointRange<Double>?,
     val origin: Any?,
     val length: IntRange? = null,
+    val completion: String? = null,
 ) {
     /** Argument name: explicit, or the parameter name converted from camelCase to kebab-case. */
     val argumentName: String
         get() = explicitName?.takeIf(String::isNotEmpty)
             ?: sourceName.replace(Regex("([a-z0-9])([A-Z])"), "$1-$2").lowercase()
 }
+
+private fun ParameterModel.hasArgumentOnlyAnnotation(): Boolean =
+    optional || greedy || range != null || completion != null
 
 internal class Problem(val message: String, val origin: Any?)
 
@@ -174,8 +178,11 @@ private fun validateParameters(method: MethodModel, arguments: List<ParameterMod
         problem("Only one parameter may be annotated with @Sender", method.origin)
     }
     method.parameters.filter { it.kind != ParameterKind.ARGUMENT }.forEach { parameter ->
-        if (parameter.optional || parameter.greedy || parameter.range != null) {
-            problem("'${parameter.sourceName}' is not an argument; @Optional, @Greedy and @Range do not apply", parameter.origin)
+        if (parameter.hasArgumentOnlyAnnotation()) {
+            problem(
+                "'${parameter.sourceName}' is not an argument; @Optional, @Greedy, @Range and @Completion do not apply",
+                parameter.origin,
+            )
         }
     }
     arguments.forEachIndexed { index, argument ->

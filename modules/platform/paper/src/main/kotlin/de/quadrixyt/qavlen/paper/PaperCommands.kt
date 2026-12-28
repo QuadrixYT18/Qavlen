@@ -54,6 +54,11 @@ public class PaperCommands internal constructor(
     init {
         dispatcher.argumentTypes.register(PlayerArgument(server))
         dispatcher.argumentTypes.register(WorldArgument(server))
+        // Named completions for `@Completion("@players")` and `.completion("@worlds")`.
+        val players = PlayerArgument(server)
+        val worlds = WorldArgument(server)
+        dispatcher.completions.register("players") { _, input, source -> players.suggest(input, source) }
+        dispatcher.completions.register("worlds") { _, input, source -> worlds.suggest(input, source) }
     }
 
     /** Registers [command] with the dispatcher and the server. */

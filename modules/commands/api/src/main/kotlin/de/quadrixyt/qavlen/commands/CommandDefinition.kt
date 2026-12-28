@@ -22,12 +22,15 @@ public fun interface CommandCondition {
  * A typed command argument.
  *
  * @property optional optional arguments must follow all required ones
+ * @property completion a [CompletionRegistry] reference such as `@players` or `red|green` that replaces the
+ * suggestions of [type], or `null`
  */
-public class CommandArgument<T : Any>(
+public class CommandArgument<T : Any> @JvmOverloads constructor(
     public val name: String,
     public val type: ArgumentType<T>,
     public val optional: Boolean,
     public val description: String,
+    public val completion: String? = null,
 ) {
     init {
         require(NAME.matches(name)) { "Invalid argument name '$name'" }
@@ -125,6 +128,15 @@ public class CommandDefinition private constructor(builder: Builder) {
         @JvmOverloads
         public fun <T : Any> optionalArgument(name: String, type: ArgumentType<T>, description: String = ""): Builder =
             apply { arguments += CommandArgument(name, type, true, description) }
+
+        /**
+         * Sets the tab completion of the argument added last, for example `"@players"`, `"@range:1-10"` or
+         * `"red|green|blue"`. See [CompletionRegistry].
+         */
+        public fun completion(reference: String): Builder = apply {
+            val last = arguments.lastOrNull() ?: throw IllegalStateException("Add an argument before setting its completion")
+            arguments[arguments.lastIndex] = CommandArgument(last.name, last.type, last.optional, last.description, reference)
+        }
 
         public fun subcommand(subcommand: CommandDefinition): Builder = apply { subcommands += subcommand }
 

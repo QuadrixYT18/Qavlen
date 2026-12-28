@@ -40,6 +40,11 @@ public class VelocityCommands @JvmOverloads constructor(
     init {
         dispatcher.argumentTypes.register(ProxyPlayerArgument(server))
         dispatcher.argumentTypes.register(ServerArgument(server))
+        // Named completions for `@Completion("@players")` and `.completion("@servers")`.
+        val players = ProxyPlayerArgument(server)
+        val servers = ServerArgument(server)
+        dispatcher.completions.register("players") { _, input, source -> players.suggest(input, source) }
+        dispatcher.completions.register("servers") { _, input, source -> servers.suggest(input, source) }
     }
 
     /** Registers [command] with the dispatcher and the proxy. */

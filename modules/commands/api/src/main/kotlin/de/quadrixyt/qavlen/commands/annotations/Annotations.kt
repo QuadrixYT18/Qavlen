@@ -62,6 +62,14 @@ public annotation class Arg(val name: String = "", val description: String = "")
 @Retention(AnnotationRetention.BINARY)
 public annotation class Optional
 
+/**
+ * Sets the tab completion of an argument: a named completion such as `@players`, `@range:1-10`, `@booleans`,
+ * `@nothing`, or a fixed list like `red|green|blue`. Platforms add more, for example `@worlds` on Paper.
+ */
+@Target(AnnotationTarget.VALUE_PARAMETER)
+@Retention(AnnotationRetention.BINARY)
+public annotation class Completion(val value: String)
+
 /** Lets the last `String` argument consume the rest of the input, including spaces. */
 @Target(AnnotationTarget.VALUE_PARAMETER)
 @Retention(AnnotationRetention.BINARY)
