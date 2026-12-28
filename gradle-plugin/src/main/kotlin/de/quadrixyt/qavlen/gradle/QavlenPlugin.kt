@@ -431,7 +431,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         if (previous == null && platform in setOf("paper", "velocity")) {
             configureRunTasks(project, this, if (name.equals("folia", ignoreCase = true)) "folia" else platform)
         }
-        if (automaticDiscovery.get() && platform in setOf("paper", "velocity", "jda")) addDefaultProcessor()
+        if (automaticDiscovery.get() && platform in setOf("paper", "velocity", "minestom", "jda")) addDefaultProcessor()
         // A platform may be selected after modules { game() } in either DSL.
         gameConfigurations.forEach(::addGameAdapter)
         menuConfigurations.forEach(::addMenuAdapter)
@@ -566,7 +566,7 @@ public open class QavlenExtension internal constructor(private val project: Proj
         val platforms = mapOf<String, String?>(
             "paper" to "paper",
             "velocity" to "velocity",
-            "minestom" to null,
+            "minestom" to "minestom",
             "jda" to "jda",
             "standalone" to null,
         )
@@ -807,7 +807,7 @@ public abstract class QavlenCheckTask : DefaultTask() {
         }
         validateProcessorPlugins(processors.get(), kspPluginApplied.get(), javaPluginApplied.get())
         val selected = modules.get()
-        mapOf("paper" to "paper", "velocity" to "velocity", "jda" to "jda")[platform.get()]?.let { module ->
+        mapOf("paper" to "paper", "velocity" to "velocity", "minestom" to "minestom", "jda" to "jda")[platform.get()]?.let { module ->
             check(module in selected) { "Platform '${platform.get()}' requires the Qavlen '$module' module." }
         }
         check("game-paper" !in selected || "game-api" in selected) { "The game-paper adapter requires game-api." }
@@ -862,7 +862,7 @@ public abstract class QavlenDoctorTask : DefaultTask() {
         check("game-minestom" !in selected || platform.get() == "minestom") {
             "ERROR: game-minestom requires platform('minestom')."
         }
-        mapOf("paper" to "paper", "velocity" to "velocity", "jda" to "jda")[platform.get()]?.let { module ->
+        mapOf("paper" to "paper", "velocity" to "velocity", "minestom" to "minestom", "jda" to "jda")[platform.get()]?.let { module ->
             check(module in selected) { "ERROR: Platform '${platform.get()}' requires module '$module'." }
         }
         logger.lifecycle("Qavlen Doctor: configuration is valid.")

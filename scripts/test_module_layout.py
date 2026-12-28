@@ -6,7 +6,7 @@ from check_module_layout import check
 
 class ModuleLayoutTest(unittest.TestCase):
     def test_repository_layout(self):
-        self.assertEqual(check(), 20)
+        self.assertEqual(check(), 21)
 
     def test_missing_and_duplicate_entries_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:

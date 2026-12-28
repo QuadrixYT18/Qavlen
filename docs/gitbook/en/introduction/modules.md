@@ -4,7 +4,7 @@ icon: cubes
 
 # Module overview
 
-Qavlen consists of **16 modules**. Each one is optional, so your plugin or application only contains what it really uses. Menus and games bring their **Paper and Minestom adapters automatically** when you select a platform, so you never pick those by hand.
+Qavlen consists of **17 modules**. Each one is optional, so your plugin or application only contains what it really uses. Menus and games bring their **Paper and Minestom adapters automatically** when you select a platform, so you never pick those by hand.
 
 {% hint style="success" %}
 **Rule of thumb:** select a platform, start with `config()` and add other modules when you need them. Importing the BOM alone adds no runtime code.
@@ -32,7 +32,7 @@ A project selects **one platform**. The platform decides which adapters Qavlen a
 | Paper      | `platform("paper")`      | Paper adapter, Brigadier commands, plugin metadata, menu and game adapter |
 | Folia      | `platform("folia")`      | Same adapter as Paper, with Folia-safe defaults                           |
 | Velocity   | `platform("velocity")`   | Velocity adapter and Brigadier commands                                   |
-| Minestom   | `platform("minestom")`   | Menu and game adapter for Minestom (you add Minestom yourself)            |
+| Minestom   | `platform("minestom")`   | Minestom commands, menu and game adapter (you add Minestom yourself)      |
 | JDA        | `platform("jda")`        | Discord slash commands (you add JDA yourself)                             |
 | Standalone | `platform("standalone")` | Plain JVM application, no platform API                                    |
 
@@ -81,6 +81,7 @@ A project selects **one platform**. The platform decides which adapters Qavlen a
 | -------------------------------------- | ----------------- | ---------------------- | ------------------------ |
 | [Paper / Folia](../platforms/paper.md) | `qavlen-paper`    | `platform("paper")`    | Paper and Folia adapter. |
 | [Velocity](../platforms/velocity.md)   | `qavlen-velocity` | `platform("velocity")` | Velocity proxy adapter.  |
+| [Minestom](../platforms/minestom.md)   | `qavlen-minestom` | `platform("minestom")` | Minestom commands.       |
 | [JDA](../platforms/jda.md)             | `qavlen-jda`      | `platform("jda")`      | Discord slash commands.  |
 
 ## Which modules do I need?
@@ -90,11 +91,11 @@ A project selects **one platform**. The platform decides which adapters Qavlen a
 | Paper or Folia plugin | `platform("paper")` + `config()` + `commands()` (+ `menu()`) |
 | Velocity proxy plugin | `platform("velocity")` + `commands()`                        |
 | Discord bot           | `platform("jda")` + `commands()`                             |
-| Minestom server       | `platform("minestom")` + `game()` / `menu()`                 |
+| Minestom server       | `platform("minestom")` + `commands()` / `game()` / `menu()`  |
 | Plain JVM application | `platform("standalone")` + `config()`                        |
 
 {% hint style="info" %}
-Behind the scenes the BOM covers **20 artifacts**: the 16 modules above plus the four adapters `qavlen-menu-paper`, `qavlen-menu-minestom`, `qavlen-game-paper` and `qavlen-game-minestom`. The adapters only matter if you install manually with Maven, see [Setting up](setting-up.md).
+Behind the scenes the BOM covers **21 artifacts**: the 17 modules above plus the four adapters `qavlen-menu-paper`, `qavlen-menu-minestom`, `qavlen-game-paper` and `qavlen-game-minestom`. The adapters only matter if you install manually with Maven, see [Setting up](setting-up.md).
 {% endhint %}
 
 Next: [Set up your build](setting-up.md).

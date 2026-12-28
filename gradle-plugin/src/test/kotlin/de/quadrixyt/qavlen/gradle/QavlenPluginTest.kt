@@ -115,6 +115,8 @@ class QavlenPluginTest {
 
         assertTrue(result.output.contains("qavlen-game-api"), result.output)
         assertTrue(result.output.contains("qavlen-game-minestom"), result.output)
+        assertTrue(result.output.contains("qavlen-minestom"), result.output)
+        assertTrue(result.output.contains("qavlen-commands"), result.output)
         assertTrue(result.output.contains("qavlenMinestomRun"), result.output)
         assertTrue(result.output.contains("qavlenPaperRun"), result.output)
         val cachedResult = runner.build()

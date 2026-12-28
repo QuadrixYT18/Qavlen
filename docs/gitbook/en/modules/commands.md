@@ -4,7 +4,7 @@ icon: terminal
 
 # Commands
 
-`qavlen-commands` lets you **define a command once and run it on every platform**. The platform adapters translate the same definition into Brigadier trees ([Paper](../platforms/paper.md), [Velocity](../platforms/velocity.md)) or Discord slash commands ([JDA](../platforms/jda.md)).
+`qavlen-commands` lets you **define a command once and run it on every platform**. The platform adapters translate the same definition into Brigadier trees ([Paper](../platforms/paper.md), [Velocity](../platforms/velocity.md)) [Minestom](../platforms/minestom.md) commands, or Discord slash commands ([JDA](../platforms/jda.md)).
 
 ## Installation
 
@@ -40,7 +40,7 @@ For annotations, also add `qavlen-commands-processor` as an **annotation process
 {% endtabs %}
 
 {% hint style="success" %}
-With the Gradle plugin and platform Paper, Velocity or JDA, command processing is enabled **automatically**: javac for Java, Qavlen's managed KSP for Kotlin.
+With the Gradle plugin and platform Paper, Velocity, Minestom or JDA, command processing is enabled **automatically**: javac for Java, Qavlen's managed KSP for Kotlin.
 {% endhint %}
 
 ## Your first command
@@ -180,7 +180,7 @@ A node has either subcommands **or** arguments. Optional arguments follow requir
 
 ## Kotlin receiver DSL and `CommandModule`
 
-Implement `CommandModule` and Qavlen discovers the class, injects its constructor dependencies and registers its definitions on Paper, Velocity or JDA.
+Implement `CommandModule` and Qavlen discovers the class, injects its constructor dependencies and registers its definitions on Paper, Velocity, Minestom or JDA.
 
 ```kotlin
 class CoinsCommands(private val coins: CoinsService) : CommandModule {
