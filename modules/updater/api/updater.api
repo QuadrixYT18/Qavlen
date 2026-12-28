@@ -439,6 +439,26 @@ public final class de/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Companion {
 	public final fun builder ()Lde/quadrixyt/qavlen/updater/UpdateWorkflowOptions$Builder;
 }
 
+public final class de/quadrixyt/qavlen/updater/launcher/UpdateLauncher {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/updater/launcher/UpdateLauncher;
+	public static final field RESTART_EXIT_CODE I
+	public static final fun main ([Ljava/lang/String;)V
+	public static final fun parse ([Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/launcher/UpdateLauncher$Launch;
+	public static final fun run (Lde/quadrixyt/qavlen/updater/launcher/UpdateLauncher$Launch;)I
+}
+
+public final class de/quadrixyt/qavlen/updater/launcher/UpdateLauncher$Launch {
+	public fun <init> (Ljava/nio/file/Path;)V
+	public fun <init> (Ljava/nio/file/Path;Ljava/lang/String;)V
+	public fun <init> (Ljava/nio/file/Path;Ljava/lang/String;Ljava/util/List;)V
+	public fun <init> (Ljava/nio/file/Path;Ljava/lang/String;Ljava/util/List;Ljava/util/List;)V
+	public synthetic fun <init> (Ljava/nio/file/Path;Ljava/lang/String;Ljava/util/List;Ljava/util/List;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getApplication ()Ljava/nio/file/Path;
+	public final fun getArguments ()Ljava/util/List;
+	public final fun getJavaCommand ()Ljava/lang/String;
+	public final fun getJvmOptions ()Ljava/util/List;
+}
+
 public final class de/quadrixyt/qavlen/updater/paper/PaperUpdates {
 	public static final field INSTANCE Lde/quadrixyt/qavlen/updater/paper/PaperUpdates;
 	public static final fun github (Lorg/bukkit/plugin/Plugin;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
@@ -449,5 +469,22 @@ public final class de/quadrixyt/qavlen/updater/paper/PaperUpdates {
 	public static final fun workflow (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public final synthetic fun workflow (Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lkotlin/jvm/functions/Function1;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 	public static synthetic fun workflow$default (Lde/quadrixyt/qavlen/updater/paper/PaperUpdates;Lorg/bukkit/plugin/Plugin;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+}
+
+public final class de/quadrixyt/qavlen/updater/standalone/StandaloneUpdates {
+	public static final field INSTANCE Lde/quadrixyt/qavlen/updater/standalone/StandaloneUpdates;
+	public static final field STAGING_DIRECTORY Ljava/lang/String;
+	public static final field STATE_DIRECTORY Ljava/lang/String;
+	public static final fun github (Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun github (Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun github (Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun github (Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static synthetic fun github$default (Ljava/lang/Class;Ljava/lang/String;Ljava/lang/String;Lde/quadrixyt/qavlen/updater/UpdateOptions;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Ljava/util/function/Consumer;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun manifestOf (Ljava/nio/file/Path;)Ljava/nio/file/Path;
+	public static final fun runningJar (Ljava/lang/Class;)Ljava/nio/file/Path;
+	public static final fun workflow (Ljava/lang/Class;Lde/quadrixyt/qavlen/updater/UpdateChecker;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun workflow (Ljava/lang/Class;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateEventListener;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static final fun workflow (Ljava/lang/Class;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Ljava/util/function/Consumer;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
+	public static synthetic fun workflow$default (Ljava/lang/Class;Lde/quadrixyt/qavlen/updater/UpdateChecker;Lde/quadrixyt/qavlen/updater/UpdateEventListener;Ljava/util/function/Consumer;ILjava/lang/Object;)Lde/quadrixyt/qavlen/updater/UpdateWorkflow;
 }
 

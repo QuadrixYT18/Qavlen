@@ -162,7 +162,7 @@ Im Spiel öffnet `/menu` das Menü, und `/tell <Spieler> <Text>` schreibt jemand
 | Menüs                           | `MinestomMenus.menu(...)`, dieselbe Kotlin-Syntax wie auf Paper                        |
 | Spiele                          | `MinestomGamePlatform()` bereitet Arenen als **Instanzen** vor                         |
 | Config, Storage, Cache, Network | Plattformunabhängige Module funktionieren unverändert                                  |
-| Updates                         | Brauchen einen Launcher, der bereitgestellte Updates nach dem Ende der JVM installiert |
+| Updates                         | `StandaloneUpdates` mit dem mitgelieferten `UpdateLauncher` (siehe [Updater](../module/updater.md)) |
 
 ## Befehle
 

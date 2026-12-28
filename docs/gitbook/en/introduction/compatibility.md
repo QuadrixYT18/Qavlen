@@ -25,7 +25,7 @@ Qavlen 0.6 targets **Java 25**. Use JDK 25 or newer to compile and run projects 
 - Kotlin is optional for Java users.
 - SQLite file mode needs a writable directory and a native library for your OS and CPU.
 - MongoDB transactions and change streams need a replica set or sharded deployment.
-- Paper and Folia use the native restart update folder. Velocity, Minestom and JDA need a launcher that installs staged updates after the JVM exits.
+- Paper and Folia use the native restart update folder. Minestom and other applications that run from their own JAR use `StandaloneUpdates` with the bundled `UpdateLauncher`. Velocity and JDA need a launcher that installs staged updates after the JVM exits.
 
 {% hint style="warning" %}
 Compilation and automated adapter tests do not replace testing on the server versions you use in production.

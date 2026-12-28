@@ -25,7 +25,7 @@ Qavlen 0.6 zielt auf **Java 25**. Nutze JDK 25 oder neuer, um Projekte mit Qavle
 - Kotlin ist für Java-Nutzer optional.
 - Der SQLite-Dateimodus braucht ein beschreibbares Verzeichnis und eine native Bibliothek für dein Betriebssystem und deine CPU.
 - MongoDB-Transaktionen und Change Streams benötigen ein Replica Set oder einen Sharded-Cluster.
-- Paper und Folia nutzen den nativen Update-Ordner beim Neustart. Velocity, Minestom und JDA brauchen einen Launcher, der bereitgestellte Updates nach dem Ende der JVM installiert.
+- Paper und Folia nutzen den nativen Update-Ordner beim Neustart. Minestom und andere Anwendungen, die aus ihrer eigenen JAR laufen, nutzen `StandaloneUpdates` mit dem mitgelieferten `UpdateLauncher`. Velocity und JDA brauchen einen Launcher, der bereitgestellte Updates nach dem Ende der JVM installiert.
 
 {% hint style="warning" %}
 Kompilieren und automatisierte Adapter-Tests ersetzen keinen Test auf den Server-Versionen, die du produktiv einsetzt.

@@ -191,9 +191,106 @@ public final class MyPlugin extends JavaPlugin {
 
 If you only want to tell admins that an update exists, use `UpdateChecker` from above and do not enable `autoDownload`.
 
+## Automatic updates for Minestom and other applications
+
+`StandaloneUpdates` is the easy way to update an application that runs from **its own JAR**, such as a Minestom server or a Discord bot. A running JVM cannot replace its own JAR, so Qavlen ships a small **starter**, `UpdateLauncher`. It installs a staged update, starts your application and starts it again when asked.
+
+{% hint style="info" %}
+Select `modules { updater() }` (Gradle) or add `qavlen-updater` (Maven). Both classes live in `de.quadrixyt.qavlen.updater`: `standalone.StandaloneUpdates` and `launcher.UpdateLauncher`. Your application must be a runnable JAR with a `Main-Class` (a "fat JAR", for example from the Shadow plugin).
+{% endhint %}
+
+### 1. In your application
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+fun main() {
+    val server = MinecraftServer.init()
+
+    val updates = StandaloneUpdates.github(
+        Main::class.java, "owner/my-server", BuildInfo.VERSION,
+        onEvent = { event ->
+            if (event.state == UpdateState.READY_TO_INSTALL) println("Update ${event.detail} is ready, restart to install it")
+        },
+    ) { options ->
+        options.autoDownload(true).installOnRestart(true).checkInterval(Duration.ofHours(1))
+    }
+    updates.start()
+
+    server.start("0.0.0.0", 25565)
+}
+
+// whenever you want to apply a staged update, for example from an /update command
+fun restartToUpdate() {
+    MinecraftServer.stopCleanly()
+    exitProcess(UpdateLauncher.RESTART_EXIT_CODE)
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public static void main(String[] args) {
+    MinecraftServer server = MinecraftServer.init();
+
+    UpdateWorkflow updates = StandaloneUpdates.github(
+        Main.class, "owner/my-server", BuildInfo.VERSION,
+        UpdateOptions.defaults(),
+        event -> {
+            if (event.getState() == UpdateState.READY_TO_INSTALL) {
+                System.out.println("Update " + event.getDetail() + " is ready, restart to install it");
+            }
+        },
+        options -> options.autoDownload(true).installOnRestart(true).checkInterval(Duration.ofHours(1)));
+    updates.start();
+
+    server.start("0.0.0.0", 25565);
+}
+
+// whenever you want to apply a staged update, for example from an /update command
+static void restartToUpdate() {
+    MinecraftServer.stopCleanly();
+    System.exit(UpdateLauncher.RESTART_EXIT_CODE);
+}
+```
+{% endtab %}
+{% endtabs %}
+
+The first argument is any class of your application. Qavlen finds your JAR from it. `BuildInfo.VERSION` stands for the version of your build, for example generated into a constant by Gradle.
+
+### 2. Start through the launcher
+
+Put the updater and its libraries in a folder **separate from your application JAR**. Gradle can do that for you:
+
+```kotlin
+val launcherLibraries by configurations.creating
+dependencies { launcherLibraries("com.github.QuadrixYT18.Qavlen:qavlen-updater:0.6.5") }
+tasks.register<Sync>("launcherJars") { from(launcherLibraries); into(layout.projectDirectory.dir("launcher")) }
+```
+
+Run `./gradlew launcherJars` once, then start the server with the launcher instead of `java -jar`:
+
+```text
+java -cp "launcher/*" de.quadrixyt.qavlen.updater.launcher.UpdateLauncher --app server.jar --jvm -Xmx2G -- --any-app-argument
+```
+
+Everything after `--` goes to your application, each `--jvm` is a Java option. The launcher keeps running while your server runs. Use `--java <command>` to pick a specific Java installation.
+
+### What happens
+
+1. **Check and download:** the workflow looks for a newer release, downloads the matching file and checks that it is a **newer version of the same application** (same `Main-Class`).
+2. **Stage:** the file is copied into `updates/` next to your JAR and a manifest is written to `.qavlen-updates/`.
+3. **Restart:** your code ends the application with `UpdateLauncher.RESTART_EXIT_CODE` (75).
+4. **Install:** the launcher sees the manifest, checks the file and hashes, replaces `server.jar` and keeps the old one in `.qavlen-updates/backups`.
+5. **Start:** the launcher starts the new version. After the start `StandaloneUpdates` confirms the installed version.
+
+{% hint style="warning" %}
+**The launcher never leaves you without a server.** If an update cannot be installed (wrong hash, changed JAR, locked file), it prints the reason and starts the version you already have. If your application asks for a restart five times within seconds, the launcher stops instead of looping forever. In an IDE run there is no JAR, so `StandaloneUpdates` refuses with a clear message. Updates only work for the packaged application.
+{% endhint %}
+
 ## Other platforms
 
-Velocity, Minestom and JDA have no Paper update folder. The workflow writes a **stage manifest** (`<artifactName>.qavlen-update.properties` in the staging directory). Run the installer from your launcher as a **separate Java process after the JVM has exited** and before it starts again:
+Velocity and JDA have no Paper update folder, and for your own launcher the workflow works the same way as for Minestom above. The workflow writes a **stage manifest** (`<artifactName>.qavlen-update.properties` in the staging directory). Run the installer from your launcher as a **separate Java process after the JVM has exited** and before it starts again:
 
 ```text
 java -cp "<updater-classpath>" de.quadrixyt.qavlen.updater.UpdateInstallerMain "<manifest>" "<installation-root>" "<expected-target>"

@@ -162,7 +162,7 @@ In game, type `/menu` to open the menu and `/tell <player> <text>` to message so
 | Menus                           | `MinestomMenus.menu(...)`, same Kotlin syntax as on Paper        |
 | Games                           | `MinestomGamePlatform()` prepares arenas as **instances**        |
 | Config, storage, cache, network | Platform-independent modules work unchanged                      |
-| Updates                         | Need a launcher that installs staged updates after the JVM exits |
+| Updates                         | `StandaloneUpdates` with the bundled `UpdateLauncher` (see [Updater](../modules/updater.md)) |
 
 ## Commands
 
