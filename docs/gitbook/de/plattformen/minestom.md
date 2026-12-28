@@ -209,7 +209,36 @@ Mit `@Command` annotierte Klassen werden wie auf den anderen Plattformen gefunde
 
 ### Berechtigungen
 
-Minestom hat **kein eigenes Berechtigungssystem**, deshalb fragt Qavlen dich. Übergib ein `MinestomPermissions`, das entscheidet, wer einen Berechtigungsknoten besitzt:
+Minestom hat **kein eigenes Berechtigungssystem**, deshalb fragt Qavlen dich. Übergib ein `MinestomPermissions`, das entscheidet, wer einen Berechtigungsknoten besitzt. Am einfachsten geht das mit einer **Berechtigungsdatei**:
+
+```kotlin
+val permissions = FilePermissions.open(Path.of("permissions.yml"))
+val commands = MinestomCommands(manager, connections, dispatcher, permissions)
+```
+
+Die Datei wird mit einem kleinen Beispiel angelegt, falls sie nicht existiert:
+
+```yaml
+default-group: default
+groups:
+  default:
+    permissions: [example.version]
+  moderator:
+    inherits: [default]
+    permissions: [example.kick, "-example.kick.admin"]
+  admin:
+    permissions: ["*"]
+players:
+  "c0a8e7d0-5b1f-4c5b-9a53-3f0f2b1d8a11": [admin]
+```
+
+- Ein Spieler ohne Eintrag gehört zu `default-group`. Spieler stehen mit UUID in der Liste, auf Offline-Mode-Servern mit Namen.
+- Eine Gruppe listet Berechtigungsknoten und kann andere Gruppen mit `inherits` erben.
+- `*` gibt alles, `example.*` alles unterhalb von `example`, und ein Knoten mit führendem `-` verbietet ihn. Ein Verbot gewinnt immer.
+- Die Konsole hat jede Berechtigung.
+- Mit `permissions.reload()` oder `permissions.reloadIfModified()` (zum Beispiel aus einem Konsolenbefehl) wendest du Änderungen ohne Neustart an. Ist die geänderte Datei kaputt, bleiben die bisherigen Berechtigungen aktiv und der Aufruf meldet den Fehler.
+
+Für eigene Speicher, etwa eine Datenbank, schreibst du die Prüfung selbst:
 
 ```kotlin
 MinestomCommands(manager, connections, dispatcher, permissions = { sender, node ->
@@ -217,7 +246,7 @@ MinestomCommands(manager, connections, dispatcher, permissions = { sender, node 
 })
 ```
 
-Standard ist `MinestomPermissions.CONSOLE_ONLY`: Die Konsole darf alle Befehle nutzen, Spieler haben keine Berechtigungen. `MinestomPermissions.ALLOW_ALL` ist für Entwicklungsserver gedacht.
+Ohne Angabe gilt `MinestomPermissions.CONSOLE_ONLY`: Die Konsole darf alle Befehle nutzen, Spieler haben keine Berechtigungen. `MinestomPermissions.ALLOW_ALL` ist für Entwicklungsserver gedacht.
 
 ### Typisierte Argumente im Client
 
@@ -229,10 +258,10 @@ Der Argumenttyp `player` wird automatisch hinzugefügt; er löst einen Spieler �
 
 ## Fehlerbehebung
 
-| Problem                                                          | Ursache und Lösung                                                                                                            |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Spieler bekommen „Du hast keine Berechtigung für diesen Befehl.“ | Standard ist `MinestomPermissions.CONSOLE_ONLY`. Übergib ein eigenes `MinestomPermissions`, oder `ALLOW_ALL` zur Entwicklung. |
-| Ein Befehl fehlt in der Befehlsliste des Clients                 | Der Client zeigt nur Befehle, die der Absender nutzen darf. Prüfe die Berechtigung und betritt den Server neu.                |
-| `NoClassDefFoundError` für MiniMessage                           | `qavlen-minestom` bringt MiniMessage mit. Bei Maven oder eigenem Setup darf die Abhängigkeit nicht ausgeschlossen sein.       |
-| `IllegalStateException` beim Registrieren                        | Minestom erlaubt jeden Namen nur einmal. Rufe zuerst `commands.unregister("name")` auf oder wähle einen anderen Namen.        |
-| Tab-Vervollständigung zeigt nichts                               | Sie beginnt nach dem Befehlsnamen und einem Leerzeichen. Typen wie `player` schlagen nur Online-Spieler vor.                  |
+| Problem                                                          | Ursache und Lösung                                                                                                                                 |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spieler bekommen „Du hast keine Berechtigung für diesen Befehl.“ | Standard ist `MinestomPermissions.CONSOLE_ONLY`. Nutze `FilePermissions` oder ein eigenes `MinestomPermissions`, oder `ALLOW_ALL` zur Entwicklung. |
+| Ein Befehl fehlt in der Befehlsliste des Clients                 | Der Client zeigt nur Befehle, die der Absender nutzen darf. Prüfe die Berechtigung und betritt den Server neu.                                     |
+| `NoClassDefFoundError` für MiniMessage                           | `qavlen-minestom` bringt MiniMessage mit. Bei Maven oder eigenem Setup darf die Abhängigkeit nicht ausgeschlossen sein.                            |
+| `IllegalStateException` beim Registrieren                        | Minestom erlaubt jeden Namen nur einmal. Rufe zuerst `commands.unregister("name")` auf oder wähle einen anderen Namen.                             |
+| Tab-Vervollständigung zeigt nichts                               | Sie beginnt nach dem Befehlsnamen und einem Leerzeichen. Typen wie `player` schlagen nur Online-Spieler vor.                                       |

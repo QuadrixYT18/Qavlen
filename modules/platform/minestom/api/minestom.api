@@ -1,3 +1,16 @@
+public final class de/quadrixyt/qavlen/minestom/FilePermissions : de/quadrixyt/qavlen/minestom/MinestomPermissions {
+	public static final field Companion Lde/quadrixyt/qavlen/minestom/FilePermissions$Companion;
+	public final fun groupsOf (Lnet/minestom/server/entity/Player;)Ljava/util/List;
+	public fun has (Lnet/minestom/server/command/CommandSender;Ljava/lang/String;)Z
+	public static final fun open (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/minestom/FilePermissions;
+	public final fun reload ()V
+	public final fun reloadIfModified ()Z
+}
+
+public final class de/quadrixyt/qavlen/minestom/FilePermissions$Companion {
+	public final fun open (Ljava/nio/file/Path;)Lde/quadrixyt/qavlen/minestom/FilePermissions;
+}
+
 public final class de/quadrixyt/qavlen/minestom/MinestomCommandSource : de/quadrixyt/qavlen/commands/CommandSource {
 	public fun <init> (Lnet/minestom/server/command/CommandSender;Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;)V
 	public synthetic fun <init> (Lnet/minestom/server/command/CommandSender;Lde/quadrixyt/qavlen/adventure/AdventureMessages;Lde/quadrixyt/qavlen/minestom/MinestomPermissions;ILkotlin/jvm/internal/DefaultConstructorMarker;)V

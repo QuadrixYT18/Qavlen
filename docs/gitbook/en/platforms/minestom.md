@@ -209,7 +209,36 @@ Classes annotated with `@Command` are discovered the same way as on the other pl
 
 ### Permissions
 
-Minestom has **no permission system of its own**, so Qavlen asks you. Pass a `MinestomPermissions` to decide who holds a permission node:
+Minestom has **no permission system of its own**, so Qavlen asks you. Pass a `MinestomPermissions` to decide who holds a permission node. The easiest way is a **permissions file**:
+
+```kotlin
+val permissions = FilePermissions.open(Path.of("permissions.yml"))
+val commands = MinestomCommands(manager, connections, dispatcher, permissions)
+```
+
+The file is created with a small example when it does not exist:
+
+```yaml
+default-group: default
+groups:
+  default:
+    permissions: [example.version]
+  moderator:
+    inherits: [default]
+    permissions: [example.kick, "-example.kick.admin"]
+  admin:
+    permissions: ["*"]
+players:
+  "c0a8e7d0-5b1f-4c5b-9a53-3f0f2b1d8a11": [admin]
+```
+
+- A player without an entry belongs to `default-group`. Players are listed by UUID, or by name on offline-mode servers.
+- A group lists permission nodes and can `inherits` other groups.
+- `*` grants everything, `example.*` grants everything below `example`, and a node starting with `-` denies it. A denial always wins.
+- The console holds every permission.
+- Call `permissions.reload()` or `permissions.reloadIfModified()` (for example from a console command) to apply edits without a restart. If the edited file is broken, the previous permissions stay active and the call reports the error.
+
+For your own storage, such as a database, write the check yourself:
 
 ```kotlin
 MinestomCommands(manager, connections, dispatcher, permissions = { sender, node ->
@@ -217,7 +246,7 @@ MinestomCommands(manager, connections, dispatcher, permissions = { sender, node 
 })
 ```
 
-The default is `MinestomPermissions.CONSOLE_ONLY`: the console may use every command and players hold no permissions. `MinestomPermissions.ALLOW_ALL` is meant for development servers.
+Without an argument the default is `MinestomPermissions.CONSOLE_ONLY`: the console may use every command and players hold no permissions. `MinestomPermissions.ALLOW_ALL` is meant for development servers.
 
 ### Typed arguments in the client
 
@@ -229,10 +258,10 @@ The `player` argument type is added automatically; it resolves a player by exact
 
 ## Troubleshooting
 
-| Problem                                                       | Cause and fix                                                                                                            |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Players get "You do not have permission to use this command." | The default is `MinestomPermissions.CONSOLE_ONLY`. Pass your own `MinestomPermissions`, or `ALLOW_ALL` while developing. |
-| A command is missing in the client's command list             | The client only shows commands the sender may use. Check the permission, then rejoin.                                    |
-| `NoClassDefFoundError` for MiniMessage                        | `qavlen-minestom` brings MiniMessage along. With Maven or a custom setup, make sure its dependencies are not excluded.   |
-| `IllegalStateException` when registering                      | Minestom allows each name once. Use `commands.unregister("name")` first or pick another name.                            |
-| Tab completion shows nothing                                  | Completion starts after the command name and one space. Types such as `player` suggest online players only.              |
+| Problem                                                       | Cause and fix                                                                                                                                |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Players get "You do not have permission to use this command." | The default is `MinestomPermissions.CONSOLE_ONLY`. Use `FilePermissions` or your own `MinestomPermissions`, or `ALLOW_ALL` while developing. |
+| A command is missing in the client's command list             | The client only shows commands the sender may use. Check the permission, then rejoin.                                                        |
+| `NoClassDefFoundError` for MiniMessage                        | `qavlen-minestom` brings MiniMessage along. With Maven or a custom setup, make sure its dependencies are not excluded.                       |
+| `IllegalStateException` when registering                      | Minestom allows each name once. Use `commands.unregister("name")` first or pick another name.                                                |
+| Tab completion shows nothing                                  | Completion starts after the command name and one space. Types such as `player` suggest online players only.                                  |
