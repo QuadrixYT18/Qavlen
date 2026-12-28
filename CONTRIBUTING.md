@@ -9,7 +9,7 @@ Qavlen is a Kotlin-first set of libraries with Java-facing APIs and optional pla
 - The optional Game API and adapters live under `modules/game/`; the API module must remain platform-neutral.
 - `gradle-plugin/` contains the public Gradle plugin and its TestKit suite.
 - `examples/` contains Kotlin and Java consumer projects.
-- Public guides are maintained in `docs/wiki/`; the Wiki workflow mirrors this directory to GitHub.
+- Public guides are maintained in `docs/gitbook/` (English and German) and published through GitBook Git Sync.
 
 ## Module responsibilities
 

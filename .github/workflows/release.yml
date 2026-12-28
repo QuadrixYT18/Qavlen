@@ -108,7 +108,7 @@ jobs:
     permissions:
       contents: write
     concurrency:
-      group: qavlen-wiki-sync
+      group: qavlen-release-publish
       cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
@@ -362,21 +362,6 @@ jobs:
           name: portal-publication-log
           path: portal-publish.log
           if-no-files-found: error
-      - name: Sync the public GitHub Wiki
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          git clone "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki
-          python3 scripts/prepare_wiki.py "$RUNNER_TEMP/qavlen-wiki"
-          rsync -a --delete --exclude .git "$RUNNER_TEMP/qavlen-wiki/" wiki/
-          git -C wiki config user.name "github-actions[bot]"
-          git -C wiki config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git -C wiki add -A
-          if ! git -C wiki diff --cached --quiet; then
-            git -C wiki commit -m "Sync wiki for ${GITHUB_SHA::7}"
-            git -C wiki push
-          fi
       - name: Record release result
         env:
           GH_TOKEN: ${{ github.token }}
@@ -402,7 +387,6 @@ jobs:
             else
               echo "- Gradle Plugin Portal: submission succeeded but the version is not yet visible; check Portal status before retrying"
             fi
-            echo "- GitHub Wiki: synchronized"
           } >> "$notes"
           gh release edit "$TAG" --notes-file "$notes"
           rm -f "$notes"
@@ -416,5 +400,4 @@ jobs:
             else
               echo "- Gradle Plugin Portal: submission accepted and awaiting public approval"
             fi
-            echo "- GitHub Wiki: synchronized"
           } >> "$GITHUB_STEP_SUMMARY"

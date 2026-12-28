@@ -6,7 +6,7 @@ Der Updater prüft Releases von GitHub, Modrinth und Hangar. Eigene Quellen lass
 
 ## Einbinden
 
-Wähle im Qavlen-Gradle-Plugin im Block `modules` den Eintrag `updater()`. Für Paper genügt zusätzlich `platform("paper", "26.3")`. Die [Updater-Anleitung](../../docs/wiki/Updater.md) beschreibt Quellen, Prüfung und Wiederherstellung.
+Wähle im Qavlen-Gradle-Plugin im Block `modules` den Eintrag `updater()`. Für Paper genügt zusätzlich `platform("paper", "26.3")`. Die [Updater-Anleitung](../../docs/gitbook/de/module/updater.md) beschreibt Quellen, Prüfung und Wiederherstellung.
 
 ## Lokales Paper-Update
 
@@ -54,4 +54,4 @@ if (Test-Path -LiteralPath '.\updates\my-app.properties' -PathType Leaf) {
 exit $appStatus
 ```
 
-Der Installer prüft Prozesszustand und Prüfsummen. Starte die neue Version anschließend über deinen normalen Launcher. Die [Updater-Anleitung](../../docs/wiki/Updater.md) erklärt die Rückgabecodes und die Wiederherstellung aus Sicherungen.
+Der Installer prüft Prozesszustand und Prüfsummen. Starte die neue Version anschließend über deinen normalen Launcher. Die [Updater-Anleitung](../../docs/gitbook/de/module/updater.md) erklärt die Rückgabecodes und die Wiederherstellung aus Sicherungen.

@@ -6,7 +6,7 @@ The updater checks releases from GitHub, Modrinth and Hangar. Custom sources can
 
 ## Installation
 
-Select `updater()` in the Qavlen Gradle plugin's `modules` block. For Paper, also select `platform("paper", "26.3")`. The [updater guide](../../docs/wiki/Updater-EN.md) covers sources, checks and recovery.
+Select `updater()` in the Qavlen Gradle plugin's `modules` block. For Paper, also select `platform("paper", "26.3")`. The [updater guide](../../docs/gitbook/en/modules/updater.md) covers sources, checks and recovery.
 
 ## Local Paper updates
 
@@ -54,4 +54,4 @@ if (Test-Path -LiteralPath '.\updates\my-app.properties' -PathType Leaf) {
 exit $appStatus
 ```
 
-The installer checks the process state and checksums. Start the new version through the normal launcher afterwards. The [updater guide](../../docs/wiki/Updater-EN.md) explains exit codes and restoring backups.
+The installer checks the process state and checksums. Start the new version through the normal launcher afterwards. The [updater guide](../../docs/gitbook/en/modules/updater.md) explains exit codes and restoring backups.

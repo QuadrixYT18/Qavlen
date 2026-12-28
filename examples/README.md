@@ -6,7 +6,7 @@ Die Projekte sind Teil des Qavlen-Builds und benötigen JDK 25. Starte die Aufga
 
 ## Einstieg
 
-Das [JVM-Beispiel](../docs/wiki/Getting-Started.md) lädt eine Konfiguration ohne Plattformadapter. Für ein Server-Plugin beginne mit dem [Paper-Schnellstart](../docs/wiki/Paper-Quickstart.md).
+Das [JVM-Beispiel](../docs/gitbook/de/einfuhrung/quickstart.md) lädt eine Konfiguration ohne Plattformadapter. Für ein Server-Plugin beginne mit dem [Paper-Schnellstart](../docs/gitbook/de/plattformen/paper.md).
 
 ## Projekte
 
@@ -22,4 +22,4 @@ Für JDA setzt du unter PowerShell `$env:DISCORD_TOKEN = "dein-token"`. Optional
 
 ## Weitere Anleitungen
 
-Jedes Projekt enthält eine eigene README. Die Plattform-APIs werden im Beispiel deklariert. Siehe [Paper](../docs/wiki/Paper.md), [Velocity](../docs/wiki/Velocity.md) und [Spiele](../docs/wiki/Game-Framework.md). Kotlin verwendet bei annotierten Befehlen KSP, Java den javac-Prozessor.
+Jedes Projekt enthält eine eigene README. Die Plattform-APIs werden im Beispiel deklariert. Siehe [Paper](../docs/gitbook/de/plattformen/paper.md), [Velocity](../docs/gitbook/de/plattformen/velocity.md) und [Spiele](../docs/gitbook/de/module/game.md). Kotlin verwendet bei annotierten Befehlen KSP, Java den javac-Prozessor.

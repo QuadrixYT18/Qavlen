@@ -55,7 +55,7 @@
 - Use the Qavlen Gradle plugin in settings to configure dependency repositories, including restricted repository modes, and in the project to select modules and command processing.
 - Configure Shadow and JAR verification through task providers. Build against Java 25 with Kotlin or Java.
 - Config paths and typed JSON now share Jackson. Use resource factories on `SQLiteDatabase` and `MongoStorage`.
-- See the [migration guide](docs/wiki/Migration-Guides.md) for updated module coordinates.
+- See the migration guide (removed wiki page) for updated module coordinates.
 
 ## 0.5.9 - 2026-12-13
 
@@ -188,7 +188,7 @@ The local release candidate passed a clean Gradle 9.9.1 build without the build 
 
 ### Changed
 
-- Replaced the previous Paper-only `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler` and `Menus.install(plugin)` API with the unified session-based menu system. This is a source-breaking change for existing Paper menus; see [Migration Guides](docs/wiki/Migration-Guides.md) and [Inventory and Menus](docs/wiki/Inventory-and-Menus.md).
+- Replaced the previous Paper-only `Menu`, `PaginatedMenu`, `MenuClick`, `ClickHandler` and `Menus.install(plugin)` API with the unified session-based menu system. This is a source-breaking change for existing Paper menus; see Migration Guides (removed wiki page) and Inventory and Menus (removed wiki page).
 - Added the menu artifacts and constraints to the Qavlen BOM while keeping the published library group and Java/Kotlin packages unchanged.
 - Updated the Gradle plugin DSL, examples, compatibility notes and user documentation for the 0.5.6 release.
 - Improved translation resource failures and REST client request lifecycle handling, with regression tests.
