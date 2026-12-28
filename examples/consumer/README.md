@@ -10,6 +10,7 @@ Diese Gradle-Builds prüfen Qavlen wie in einer externen Anwendung. Sie benötig
 | `plugin-smoke` | Gradle-Plugin, automatische Repositories und Kotlin-Konfiguration |
 | [menus](menus/README.md) | Java und Kotlin auf Paper/Folia und Minestom mit zentralen Repositories |
 | [updater](updater/README.md) | Paper-Plugins mit Shadow und `PREFER_SETTINGS` |
+| [minestom-updater](minestom-updater/README.md) | Minestom-Server, der sich mit `StandaloneUpdates` und dem `UpdateLauncher` selbst aktualisiert |
 
 ## Lokale Veröffentlichung prüfen
 

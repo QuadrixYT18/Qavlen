@@ -8,6 +8,7 @@ These builds exercise the same dependencies as an application outside the Qavlen
 | `plugin-smoke` | Gradle plugin, automatic project repositories, and a runnable Kotlin configuration example |
 | [menus](menus/README.md) | Kotlin and Java on Paper/Folia and Minestom with strict central repositories |
 | [updater](updater/README.md) | Kotlin and Java Paper plugins with prefer-settings repository mode and Shadow |
+| [minestom-updater](minestom-updater/README.en.md) | A Minestom server that updates itself with `StandaloneUpdates` and the `UpdateLauncher` |
 
 ## Verify a local publication
 

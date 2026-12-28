@@ -24,3 +24,4 @@ consumer_args=(
 ./gradlew -p examples/consumer/menus build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "${consumer_args[@]}"
 ./gradlew -p examples/consumer/updater build :paper-java:qavlenVerifyJar :paper-kotlin:qavlenVerifyJar "${consumer_args[@]}"
 ./gradlew -p examples/consumer/auto-commands verifyDiscovery "${consumer_args[@]}"
+./gradlew -p examples/consumer/minestom-updater verifyBundle "${consumer_args[@]}"

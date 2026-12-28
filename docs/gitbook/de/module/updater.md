@@ -273,6 +273,8 @@ java -cp "launcher/*" de.quadrixyt.qavlen.updater.launcher.UpdateLauncher --app 
 
 Alles nach `--` geht an deine Anwendung, jedes `--jvm` ist eine Java-Option. Der Starter läuft weiter, solange dein Server läuft. Mit `--java <Befehl>` wählst du eine bestimmte Java-Installation.
 
+Ein vollständiger, lauffähiger Server mit `/version` und `/update check|restart` liegt im Repository: [`examples/consumer/minestom-updater`](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/consumer/minestom-updater).
+
 ### Was passiert
 
 1. **Prüfen und laden:** Der Workflow sucht ein neueres Release, lädt die passende Datei und prüft, dass sie eine **neuere Version derselben Anwendung** ist (gleiche `Main-Class`).
