@@ -84,6 +84,8 @@ jobs:
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Check library layout
         run: python3 scripts/check_module_layout.py
+      - name: Check scripts run on JitPack's Python
+        run: python3 scripts/check_jitpack_python.py
       - name: Check documentation links
         run: python3 scripts/check-doc-links.py
       - name: Test release metadata validation
