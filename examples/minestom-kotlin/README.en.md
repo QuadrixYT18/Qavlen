@@ -9,3 +9,5 @@ Run the application with:
 ```
 
 The example listens on `0.0.0.0:25565`. The `qavlen-game-minestom` dependency is explicit and optional; it does not add Minestom to Qavlen's platform-neutral game API.
+
+In game, `/menu` opens the welcome menu and `/tell <player> <text>` sends a private message. Both are registered with `MinestomCommands` from `qavlen-minestom`. The example allows every command for every player (`MinestomPermissions.ALLOW_ALL`), which is meant for development only.

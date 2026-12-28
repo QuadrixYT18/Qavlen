@@ -9,3 +9,5 @@ Run the application with:
 ```
 
 The example listens on `0.0.0.0:25565`. The adapter is an explicit dependency; the shared game API remains independent of Minestom.
+
+In game, `/menu` opens the welcome menu and `/tell <player> <text>` sends a private message. Both are registered with `MinestomCommands` from `qavlen-minestom`. The example allows every command for every player (`MinestomPermissions.ALLOW_ALL`), which is meant for development only.

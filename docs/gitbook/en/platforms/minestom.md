@@ -70,6 +70,90 @@ application { mainClass = 'example.Main' }
 Minestom is a standalone server, so you declare it yourself with `implementation` (Maven: normal compile scope). Qavlen does not add it.
 {% endhint %}
 
+## Quick start
+
+A complete Minestom server with two commands and a menu. Copy it, run it and join on `localhost:25565`.
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+fun main() {
+    val server = MinecraftServer.init()
+    val menus = MinestomMenus()
+    val welcome = menu<Player, ItemStack>("welcome", Component.text("Welcome"), 1) {
+        item(4, ItemStack.of(Material.DIAMOND)) { click ->
+            click.player.sendMessage(Component.text("Hello from the menu!"))
+            menus.runtime.close(click.player, closeInventory = true)
+        }
+    }
+
+    val commands = MinestomCommands(
+        MinecraftServer.getCommandManager(),
+        MinecraftServer.getConnectionManager(),
+        CommandDispatcher(),
+        MinestomPermissions.ALLOW_ALL, // development only, see "Permissions"
+    )
+    commands.register(
+        command("menu") { root ->
+            root.description("Opens the welcome menu")
+            root.executes { menus.open(it.sender(Player::class.java), welcome) }
+        },
+    )
+    commands.register(
+        command("tell") { root ->
+            root.argument("target", MinestomPlayerArgument(MinecraftServer.getConnectionManager()))
+            root.argument("message", ArgumentTypes.greedyString())
+            root.executes {
+                it.argument<Player>("target").sendMessage(Component.text("${it.source.name}: ${it.argument<String>("message")}"))
+                it.reply("Sent.")
+            }
+        },
+    )
+
+    server.start("0.0.0.0", 25565)
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public static void main(String[] args) {
+    MinecraftServer server = MinecraftServer.init();
+    MinestomMenus menus = new MinestomMenus();
+    MenuSpec<Player, ItemStack> welcome = MenusApi.<Player, ItemStack>builder("welcome", Component.text("Welcome"), 1)
+        .item(4, ItemStack.of(Material.DIAMOND), (MenuClickContext<Player, ItemStack> click) -> {
+            click.getPlayer().sendMessage(Component.text("Hello from the menu!"));
+            menus.getRuntime().close(click.getPlayer(), true);
+        })
+        .build();
+
+    MinestomCommands commands = new MinestomCommands(
+        MinecraftServer.getCommandManager(),
+        MinecraftServer.getConnectionManager(),
+        new CommandDispatcher(),
+        MinestomPermissions.ALLOW_ALL); // development only, see "Permissions"
+    commands.register(CommandDefinition.builder("menu")
+        .description("Opens the welcome menu")
+        .executes(context -> menus.open(context.sender(Player.class), welcome))
+        .build());
+    commands.register(CommandDefinition.builder("tell")
+        .argument("target", new MinestomPlayerArgument(MinecraftServer.getConnectionManager()), "")
+        .argument("message", ArgumentTypes.INSTANCE.greedyString(), "")
+        .executes(context -> {
+            Player target = context.argument("target", Player.class);
+            target.sendMessage(Component.text(context.getSource().getName() + ": " + context.argument("message", String.class)));
+            context.reply("Sent.");
+        })
+        .build());
+
+    server.start("0.0.0.0", 25565);
+}
+```
+{% endtab %}
+{% endtabs %}
+
+In game, type `/menu` to open the menu and `/tell <player> <text>` to message someone. The full runnable projects, including a game round with teams and a scoreboard, are in the repository under [`examples/minestom-kotlin`](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) and [`examples/minestom-java`](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java). Start them with `./gradlew :examples:minestom-kotlin:run`.
+
 ## What works on Minestom
 
 | Feature                         | How                                                              |
@@ -140,3 +224,13 @@ Minestom does not know Qavlen's argument structure. The client therefore shows e
 {% endhint %}
 
 The `player` argument type is added automatically; it resolves a player by exact name and suggests everyone who is online.
+
+## Troubleshooting
+
+| Problem                                                       | Cause and fix                                                                                                            |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Players get "You do not have permission to use this command." | The default is `MinestomPermissions.CONSOLE_ONLY`. Pass your own `MinestomPermissions`, or `ALLOW_ALL` while developing. |
+| A command is missing in the client's command list             | The client only shows commands the sender may use. Check the permission, then rejoin.                                    |
+| `NoClassDefFoundError` for MiniMessage                        | `qavlen-minestom` brings MiniMessage along. With Maven or a custom setup, make sure its dependencies are not excluded.   |
+| `IllegalStateException` when registering                      | Minestom allows each name once. Use `commands.unregister("name")` first or pick another name.                            |
+| Tab completion shows nothing                                  | Completion starts after the command name and one space. Types such as `player` suggest online players only.              |

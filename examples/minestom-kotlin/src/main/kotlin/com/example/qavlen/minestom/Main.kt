@@ -1,5 +1,9 @@
 package com.example.qavlen.minestom
 
+import de.quadrixyt.qavlen.commands.ArgumentTypes
+import de.quadrixyt.qavlen.commands.CommandDispatcher
+import de.quadrixyt.qavlen.commands.argument
+import de.quadrixyt.qavlen.commands.command
 import de.quadrixyt.qavlen.game.minestom.MinestomGamePlatform
 import de.quadrixyt.qavlen.game.model.ArenaDefinition
 import de.quadrixyt.qavlen.game.model.GameDefinition
@@ -11,6 +15,9 @@ import de.quadrixyt.qavlen.game.model.TeamId
 import de.quadrixyt.qavlen.game.runtime.GameTeam
 import de.quadrixyt.qavlen.menu.menu
 import de.quadrixyt.qavlen.menu.minestom.MinestomMenus
+import de.quadrixyt.qavlen.minestom.MinestomCommands
+import de.quadrixyt.qavlen.minestom.MinestomPermissions
+import de.quadrixyt.qavlen.minestom.MinestomPlayerArgument
 import net.minestom.server.MinecraftServer
 import net.minestom.server.entity.Player
 import net.minestom.server.event.player.PlayerDisconnectEvent
@@ -30,6 +37,32 @@ fun main() {
             menus.runtime.close(click.player, closeInventory = true)
         }
     }
+
+    // Commands: Minestom has no permission system, so a development server allows everything.
+    val commands = MinestomCommands(
+        MinecraftServer.getCommandManager(),
+        MinecraftServer.getConnectionManager(),
+        CommandDispatcher(),
+        MinestomPermissions.ALLOW_ALL,
+    )
+    commands.register(
+        command("menu") { root ->
+            root.description("Opens the welcome menu")
+            root.executes { menus.open(it.sender(Player::class.java), welcomeMenu) }
+        },
+    )
+    commands.register(
+        command("tell") { root ->
+            root.description("Sends a private message")
+            root.argument("target", MinestomPlayerArgument(MinecraftServer.getConnectionManager()))
+            root.argument("message", ArgumentTypes.greedyString())
+            root.executes {
+                it.argument<Player>("target").sendMessage(Component.text("${it.source.name}: ${it.argument<String>("message")}"))
+                it.reply("Sent.")
+            }
+        },
+    )
+
     val platform = MinestomGamePlatform()
     val arenaDefinition = ArenaDefinition(
         id = "example-arena",
@@ -106,6 +139,7 @@ fun main() {
 
     Runtime.getRuntime().addShutdownHook(Thread {
         reconnectTimeouts.values.forEach(AutoCloseable::close)
+        commands.unregisterAll()
         menus.close()
         platform.close()
         MinecraftServer.stopCleanly()

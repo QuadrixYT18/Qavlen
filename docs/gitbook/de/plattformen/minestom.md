@@ -70,6 +70,90 @@ application { mainClass = 'example.Main' }
 Minestom ist ein eigenständiger Server, du deklarierst ihn also selbst mit `implementation` (Maven: normaler Compile-Scope). Qavlen fügt ihn nicht hinzu.
 {% endhint %}
 
+## Schnellstart
+
+Ein kompletter Minestom-Server mit zwei Befehlen und einem Menü. Kopieren, starten und auf `localhost:25565` beitreten.
+
+{% tabs %}
+{% tab title="Kotlin" %}
+```kotlin
+fun main() {
+    val server = MinecraftServer.init()
+    val menus = MinestomMenus()
+    val welcome = menu<Player, ItemStack>("welcome", Component.text("Willkommen"), 1) {
+        item(4, ItemStack.of(Material.DIAMOND)) { click ->
+            click.player.sendMessage(Component.text("Hallo aus dem Menü!"))
+            menus.runtime.close(click.player, closeInventory = true)
+        }
+    }
+
+    val commands = MinestomCommands(
+        MinecraftServer.getCommandManager(),
+        MinecraftServer.getConnectionManager(),
+        CommandDispatcher(),
+        MinestomPermissions.ALLOW_ALL, // nur für die Entwicklung, siehe „Berechtigungen“
+    )
+    commands.register(
+        command("menu") { root ->
+            root.description("Öffnet das Willkommensmenü")
+            root.executes { menus.open(it.sender(Player::class.java), welcome) }
+        },
+    )
+    commands.register(
+        command("tell") { root ->
+            root.argument("target", MinestomPlayerArgument(MinecraftServer.getConnectionManager()))
+            root.argument("message", ArgumentTypes.greedyString())
+            root.executes {
+                it.argument<Player>("target").sendMessage(Component.text("${it.source.name}: ${it.argument<String>("message")}"))
+                it.reply("Gesendet.")
+            }
+        },
+    )
+
+    server.start("0.0.0.0", 25565)
+}
+```
+{% endtab %}
+
+{% tab title="Java" %}
+```java
+public static void main(String[] args) {
+    MinecraftServer server = MinecraftServer.init();
+    MinestomMenus menus = new MinestomMenus();
+    MenuSpec<Player, ItemStack> welcome = MenusApi.<Player, ItemStack>builder("welcome", Component.text("Willkommen"), 1)
+        .item(4, ItemStack.of(Material.DIAMOND), (MenuClickContext<Player, ItemStack> click) -> {
+            click.getPlayer().sendMessage(Component.text("Hallo aus dem Menü!"));
+            menus.getRuntime().close(click.getPlayer(), true);
+        })
+        .build();
+
+    MinestomCommands commands = new MinestomCommands(
+        MinecraftServer.getCommandManager(),
+        MinecraftServer.getConnectionManager(),
+        new CommandDispatcher(),
+        MinestomPermissions.ALLOW_ALL); // nur für die Entwicklung, siehe „Berechtigungen“
+    commands.register(CommandDefinition.builder("menu")
+        .description("Öffnet das Willkommensmenü")
+        .executes(context -> menus.open(context.sender(Player.class), welcome))
+        .build());
+    commands.register(CommandDefinition.builder("tell")
+        .argument("target", new MinestomPlayerArgument(MinecraftServer.getConnectionManager()), "")
+        .argument("message", ArgumentTypes.INSTANCE.greedyString(), "")
+        .executes(context -> {
+            Player target = context.argument("target", Player.class);
+            target.sendMessage(Component.text(context.getSource().getName() + ": " + context.argument("message", String.class)));
+            context.reply("Gesendet.");
+        })
+        .build());
+
+    server.start("0.0.0.0", 25565);
+}
+```
+{% endtab %}
+{% endtabs %}
+
+Im Spiel öffnet `/menu` das Menü, und `/tell <Spieler> <Text>` schreibt jemandem. Die vollständigen, lauffähigen Projekte samt Spielrunde mit Teams und Scoreboard liegen im Repository unter [`examples/minestom-kotlin`](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-kotlin) und [`examples/minestom-java`](https://github.com/QuadrixYT18/Qavlen/tree/master/examples/minestom-java). Starten mit `./gradlew :examples:minestom-kotlin:run`.
+
 ## Was auf Minestom funktioniert
 
 | Funktion                        | Wie                                                                                    |
@@ -140,3 +224,13 @@ Minestom kennt Qavlens Argumentstruktur nicht. Der Client zeigt jeden Befehl des
 {% endhint %}
 
 Der Argumenttyp `player` wird automatisch hinzugefügt; er löst einen Spieler über den exakten Namen auf und schlägt alle Online-Spieler vor.
+
+## Fehlerbehebung
+
+| Problem                                                          | Ursache und Lösung                                                                                                            |
+| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Spieler bekommen „Du hast keine Berechtigung für diesen Befehl.“ | Standard ist `MinestomPermissions.CONSOLE_ONLY`. Übergib ein eigenes `MinestomPermissions`, oder `ALLOW_ALL` zur Entwicklung. |
+| Ein Befehl fehlt in der Befehlsliste des Clients                 | Der Client zeigt nur Befehle, die der Absender nutzen darf. Prüfe die Berechtigung und betritt den Server neu.                |
+| `NoClassDefFoundError` für MiniMessage                           | `qavlen-minestom` bringt MiniMessage mit. Bei Maven oder eigenem Setup darf die Abhängigkeit nicht ausgeschlossen sein.       |
+| `IllegalStateException` beim Registrieren                        | Minestom erlaubt jeden Namen nur einmal. Rufe zuerst `commands.unregister("name")` auf oder wähle einen anderen Namen.        |
+| Tab-Vervollständigung zeigt nichts                               | Sie beginnt nach dem Befehlsnamen und einem Leerzeichen. Typen wie `player` schlagen nur Online-Spieler vor.                  |

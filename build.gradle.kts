@@ -16,15 +16,20 @@ val libraryVersion =
     }
 
 allprojects {
-    group = if (path.startsWith(":menu:")) "$qavlenGroup.menu" else qavlenGroup
+    // Projects that share a name across areas (menu:minestom, platform:minestom, game:minestom) need distinct groups.
+    group = when {
+        path.startsWith(":menu:") -> "$qavlenGroup.menu"
+        path.startsWith(":platform:") -> "$qavlenGroup.platform"
+        else -> qavlenGroup
+    }
     version = if (path == ":gradle-plugin") releaseVersion else libraryVersion
 }
 
 subprojects {
-    if (path.startsWith(":menu:")) {
+    if (path.startsWith(":menu:") || path.startsWith(":platform:")) {
         plugins.withId("base") {
             extensions.configure<org.gradle.api.plugins.BasePluginExtension> {
-                archivesName.set("qavlen-menu-$name")
+                archivesName.set(if (path.startsWith(":menu:")) "qavlen-menu-$name" else "qavlen-$name")
             }
         }
         plugins.withId("maven-publish") {

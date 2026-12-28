@@ -1,5 +1,8 @@
 package com.example.qavlen.minestom;
 
+import de.quadrixyt.qavlen.commands.ArgumentTypes;
+import de.quadrixyt.qavlen.commands.CommandDefinition;
+import de.quadrixyt.qavlen.commands.CommandDispatcher;
 import de.quadrixyt.qavlen.game.minestom.MinestomGamePlatform;
 import de.quadrixyt.qavlen.game.model.ArenaDefinition;
 import de.quadrixyt.qavlen.game.model.ArenaDefinitionBuilder;
@@ -19,6 +22,9 @@ import de.quadrixyt.qavlen.menu.MenuClickContext;
 import de.quadrixyt.qavlen.menu.MenuSpec;
 import de.quadrixyt.qavlen.menu.MenusApi;
 import de.quadrixyt.qavlen.menu.minestom.MinestomMenus;
+import de.quadrixyt.qavlen.minestom.MinestomCommands;
+import de.quadrixyt.qavlen.minestom.MinestomPermissions;
+import de.quadrixyt.qavlen.minestom.MinestomPlayerArgument;
 import net.minestom.server.MinecraftServer;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.player.PlayerSpawnEvent;
@@ -44,6 +50,28 @@ public final class Main {
                 menus.getRuntime().close(click.getPlayer(), true);
             })
             .build();
+
+        // Commands: Minestom has no permission system, so a development server allows everything.
+        MinestomCommands commands = new MinestomCommands(
+            MinecraftServer.getCommandManager(),
+            MinecraftServer.getConnectionManager(),
+            new CommandDispatcher(),
+            MinestomPermissions.ALLOW_ALL);
+        commands.register(CommandDefinition.builder("menu")
+            .description("Opens the welcome menu")
+            .executes(context -> menus.open(context.sender(Player.class), welcomeMenu))
+            .build());
+        commands.register(CommandDefinition.builder("tell")
+            .description("Sends a private message")
+            .argument("target", new MinestomPlayerArgument(MinecraftServer.getConnectionManager()), "")
+            .argument("message", ArgumentTypes.INSTANCE.greedyString(), "")
+            .executes(context -> {
+                Player target = context.argument("target", Player.class);
+                target.sendMessage(Component.text(context.getSource().getName() + ": " + context.argument("message", String.class)));
+                context.reply("Sent.");
+            })
+            .build());
+
         MinestomGamePlatform platform = new MinestomGamePlatform();
         ArenaDefinition definition = new ArenaDefinitionBuilder("java-example-arena", "java-example-world")
             .waitingSpawn(new GameLocation("java-example-world", 0.5, 65.0, 0.5, 0.0f, 0.0f))
@@ -114,6 +142,7 @@ public final class Main {
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             reconnectTimeouts.values().forEach(Main::closeQuietly);
+            commands.unregisterAll();
             menus.close();
             platform.close();
             MinecraftServer.stopCleanly();
