@@ -6,7 +6,7 @@ Releases are started by pushing one final commit to `master`. The release workfl
 
 1. Keep `gradle.properties` on the next `-SNAPSHOT` version while preparing development commits.
 2. Commit implementation, test, build, and documentation changes in separate Conventional Commits (`feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, or `ci`, as appropriate). Push these commits to `master` and let normal CI pass.
-3. Update the changelog with the complete English release notes and release date. Set `qavlenVersion` in `gradle.properties` to the stable version. Check the BOM, plugin metadata, examples, and documentation for version references.
+3. Update the changelog with the complete English release notes and release date. Set `qavlenVersion` in `gradle.properties` to the stable version. Run `python3 scripts/sync_changelog.py` to refresh the GitBook changelog pages from it; the unit tests fail while the pages are out of date. Check the BOM, plugin metadata, examples, and documentation for version references.
 4. Make the final commit with the exact subject and no body:
 
    ```text

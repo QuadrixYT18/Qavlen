@@ -9,6 +9,7 @@
 * [Module overview](introduction/modules.md)
 * [Java and Kotlin](introduction/java-and-kotlin.md)
 * [Compatibility](introduction/compatibility.md)
+* [Changelog](introduction/changelog.md)
 
 ## Modules
 

@@ -9,6 +9,7 @@
 * [Modulübersicht](einfuhrung/modules.md)
 * [Java und Kotlin](einfuhrung/java-and-kotlin.md)
 * [Kompatibilität](einfuhrung/compatibility.md)
+* [Changelog](einfuhrung/changelog.md)
 
 ## Module
 
